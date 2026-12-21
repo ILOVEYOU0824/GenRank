@@ -70,9 +70,9 @@ test('이름에 없으면 GenRank.com 검색, 같은 검색어는 저장해 둔 
   const r = await searchCategories(deps, '텀블러');
   assert.equal(r.source, 'search');
   assert.deepEqual(r.items.map((x) => x.key), ['products-home-kitchen'], '상품이 아닌 결과는 버림');
-  assert.equal(calls.filter((u) => u.searchParams.get('q')).length, 1);
+  assert.equal(calls.filter((u) => u.pathname.endsWith('/categories') && u.searchParams.get('q')).length, 1);
   await searchCategories(deps, ' 텀블러 ');
-  assert.equal(calls.filter((u) => u.searchParams.get('q')).length, 1, '두 번째는 캐시');
+  assert.equal(calls.filter((u) => u.pathname.endsWith('/categories') && u.searchParams.get('q')).length, 1, '두 번째는 캐시');
 });
 
 test('하루 검색 상한을 넘으면 GenRank.com을 부르지 않는다 (일요일은 더 적게)', async () => {
@@ -83,7 +83,7 @@ test('하루 검색 상한을 넘으면 GenRank.com을 부르지 않는다 (일�
   const { fetch, calls } = api((u) => (u.searchParams.get('q') ? { categories: [] } : listBody()));
   const r = await searchCategories({ kv, apiKey: GKEY, fetch, now: SUNDAY }, '무언가 특이한 선물');
   assert.equal(r.reason, 'DAILY_CAP');
-  assert.equal(calls.filter((u) => u.searchParams.get('q')).length, 0);
+  assert.equal(calls.filter((u) => u.pathname.endsWith('/categories') && u.searchParams.get('q')).length, 0);
 });
 
 test('처음 여는 카테고리는 하루 상한 안에서만', async () => {
@@ -119,4 +119,28 @@ test('직접 검색한 선물 주소도 링크 미리보기가 나온다', () =>
   assert.match(m.title, /^오디오 및 헤드폰 선물, 겹칠까\?/);
   assert.equal(m.preload, '/api/groups/products-electronics-audio');
   assert.equal(metaFor('/c/people-singers', 'https://x.test').status, 404);
+});
+
+test('브랜드 이름이면 그 브랜드가 들어 있는 선물 종류 (뜻만 비슷한 브랜드는 뺀다)', async () => {
+  const kv = memoryKV(() => MONDAY);
+  const LIST2 = [...LIST, { key: 'services-food', name_ko: '음식 배달 및 밀키트', level: 2, parent_key: 'services', brands: 199 }];
+  const { fetch, calls } = api((u) => {
+    if (u.pathname.endsWith('/entities/search')) {
+      if (u.searchParams.get('q').includes(' ')) return { entities: [] }; // 띄어 쓰면 못 찾는 경우
+      return { entities: [
+        { id: 'e1', name: '배달의민족', match: { kind: 'name', score: 1 }, categories: [{ key: 'services-food' }, { key: 'organizations-companies' }] },
+        { id: 'e2', name: '요기요', match: { kind: 'semantic', score: 0.6 }, categories: [{ key: 'products-home-kitchen' }] },
+      ] };
+    }
+    return { meta: {}, total: LIST2.length, categories: LIST2 };
+  });
+  const deps = { kv, apiKey: GKEY, fetch, now: MONDAY };
+  const r = await searchCategories(deps, '배달의 민족');
+  assert.equal(r.source, 'brand');
+  assert.deepEqual(r.items.map((x) => x.key), ['services-food']);
+  assert.equal(r.items[0].href, '/c/services-food?b=e1');
+  assert.equal(r.items[0].brand.name, '배달의민족');
+  assert.equal(calls.filter((u) => u.pathname.endsWith('/categories') && u.searchParams.get('q')).length, 0, '브랜드로 찾으면 질문 검색은 안 함');
+  await searchCategories(deps, '배달의민족');
+  assert.equal(calls.filter((u) => u.pathname.endsWith('/entities/search')).length, 2, '띄어 쓴 이름은 붙여서 한 번 더, 그다음은 캐시');
 });

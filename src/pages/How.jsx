@@ -35,6 +35,7 @@ export default function How() {
         <thead><tr><th>GenRank.com API</th><th>쓰는 곳</th></tr></thead>
         <tbody>
           <tr><td>카테고리 목록·검색 (categories)</td><td>직접 적은 선물에 맞는 선물 종류 찾기</td></tr>
+          <tr><td>브랜드 검색 (entities/search)</td><td>브랜드 이름으로 찾을 때, 그 브랜드가 들어 있는 선물 종류</td></tr>
           <tr><td>카테고리 순위 (rankings)</td><td>이번 주 순위, 지난주 순위</td></tr>
           <tr><td>순위 기록 (history)</td><td>요즘 뜨는 중, 순위 그래프</td></tr>
           <tr><td>AI 서비스별 언급 (matrix)</td><td>몇 곳의 AI 답변에 나왔는지, 언급 수 (최근 4주)</td></tr>
@@ -95,6 +96,7 @@ export default function How() {
 
       <h2>선물 직접 찾기</h2>
       <p>첫 화면에 적은 말로 GenRank.com 상품 카테고리를 찾아요. 먼저 카테고리 이름에서 찾고(이어폰처럼 흔한 말은 &lsquo;오디오&rsquo;로 바꿔 찾아요), 없으면 GenRank.com 검색으로 그 말이 들어간 질문이 있는 카테고리를 찾아요. 브랜드가 10개보다 적은 카테고리는 빼요.</p>
+      <p>&lsquo;배달의민족&rsquo;처럼 브랜드 이름을 적으면 GenRank.com 브랜드 검색으로 그 브랜드가 들어 있는 선물 종류를 보여 드려요. 결과 화면 맨 위에 그 브랜드의 이번 주 순위와 &lsquo;AI 몇 곳 중 몇 곳 답변에 나왔는지&rsquo;를 적어요. 순위는 받은 상위 50위 안에서만 찾아요.</p>
       <p>GenRank.com 이용 한도를 지키려고 하루에 처음 여는 선물 종류 수에 상한을 뒀어요. 한 번 연 선물 종류는 그 주 내내 저장해 둔 결과로 바로 보여 드려요.</p>
 
       <h2>얼마나 자주 바뀌나요</h2>

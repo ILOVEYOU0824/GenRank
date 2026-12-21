@@ -199,6 +199,13 @@ main { display: block; }
 .gs-name { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
 .gs-sub { grid-column: 1; font-size: 13px; color: var(--ink-2); }
 .gs-list svg { grid-column: 2; grid-row: 1 / span 2; width: 16px; height: 16px; color: var(--ink-2); }
+/* 검색한 브랜드의 자리 */
+.spot { width: calc(100% - 2 * var(--gutter)); max-width: 640px; margin: 8px auto 20px; padding: 18px 20px; border-radius: 22px; background: var(--g-soft, var(--tile)); color: var(--ink); }
+.spot p { font-size: 15px; color: var(--ink-2); }
+.spot .spot-title { font-size: 18px; line-height: 1.45; color: var(--ink); margin-bottom: 4px; }
+.spot .spot-title b { font-weight: 700; }
+.spot .num { color: var(--g, var(--ink)); font-size: 22px; }
+.card:target { outline: 2px solid var(--g-fill); outline-offset: 3px; }
 .tiles-title { margin: 44px 0 0; font-size: 21px; font-weight: 700; letter-spacing: -0.02em; text-align: center; }
 .tiles { list-style: none; margin: 20px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 @media (min-width: 834px) { .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; } }
