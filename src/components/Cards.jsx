@@ -4,7 +4,7 @@ import { shoppingSearchUrl } from '../../lib/naver.js';
 import { moveLabel, overlapLevel, RISK_TEXT, wa } from '../lib.js';
 import { IconImage, IconOut, IconBag, CatIcon } from '../icons.jsx';
 
-// 브랜드 사진: 카카오 이미지 검색 결과 (GenRank.com 데이터 아님). 원본이 막히면 카카오 썸네일, 그것도 안 되면 빈 칸
+// 브랜드 사진: 카카오 이미지 검색 결과 또는 직접 고른 사진 (GenRank.com 데이터 아님). 원본이 막히면 카카오 썸네일, 그것도 안 되면 빈 칸
 function Photo({ c, imgs }) {
   const [src, setSrc] = useState(0);
   if (!imgs || imgs.status === 'off') return null;

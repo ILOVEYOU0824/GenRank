@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { photoCandidates, buildImageUrl } from '../lib/kakao.js';
 import { titleOf, titleMatches, brandKeys, NEG_TECH, NEG_KIND } from '../lib/verify.js';
-import { getImages, IMG_TIMING } from '../lib/images.js';
+import { getImages, IMG_TIMING, withPicked } from '../lib/images.js';
+import { PICKED_PHOTOS } from '../lib/brand-photos.js';
 import { getGroups, weekStartMs } from '../lib/service.js';
 import { memoryKV } from '../lib/store.js';
 import { buildUrl } from '../lib/genrank.js';
@@ -124,7 +125,7 @@ function setup({ status = 200, kakaoKey = KKEY } = {}) {
       doc({ doc_url: `https://store.kakao.com/x/products/${encodeURIComponent(q)}`, image_url: `https://img.example.com/${encodeURIComponent(q)}.jpg` }),
     ] });
   };
-  const deps = () => ({ kv, apiKey: GKEY, kakaoKey, fetch, now });
+  const deps = () => ({ kv, apiKey: GKEY, kakaoKey, fetch, now, picked: {} }); // 직접 고른 사진은 따로 시험
   return { kv, deps, kakaoCalls, pageCalls, genrank, tick: (ms) => { now += ms; } };
 }
 
@@ -186,4 +187,23 @@ test('키 오류면 6시간 쉬고, 그동안 다시 부르지 않는다. 오류
 test('없는 선물 종류는 404', async () => {
   const s = setup();
   await assert.rejects(getImages(s.deps(), 'services-health-dental'), { status: 404 });
+});
+
+test('직접 고른 사진: 검사한 사진이 없는 카드에만 붙고, 카카오가 꺼져 있어도 나온다', () => {
+  const key = 'products-food-chocolate';
+  const [id, picked] = Object.entries(PICKED_PHOTOS[key])[0];
+  const auto = { image: 'https://img.example.com/a.jpg', link: 'https://store.kakao.com/x/products/1', site: '카카오 톡스토어' };
+  const on = withPicked(key, { available: true, state: 'fresh', items: { [id]: { query: 'q', photo: null }, other: { query: 'q', photo: auto } } });
+  assert.equal(on.items[id].photo, picked);
+  assert.equal(on.items.other.photo, auto, '검사한 사진은 그대로');
+  const kept = withPicked(key, { available: true, state: 'fresh', items: { [id]: { query: 'q', photo: auto } } });
+  assert.equal(kept.items[id].photo, auto, '검사한 사진이 있으면 직접 고른 사진보다 먼저');
+  const off = withPicked(key, { available: false, reason: 'NO_KEY', items: {} });
+  assert.deepEqual([off.available, off.state, off.items[id].photo.image.startsWith('/brand-photos/')], [true, 'fresh', true]);
+  assert.equal(withPicked('products-unknown', { available: false, items: {} }).available, false);
+  // 모든 직접 고른 사진: 파일이 있고 출처가 http(s)
+  for (const m of Object.values(PICKED_PHOTOS)) for (const p of Object.values(m)) {
+    assert.match(p.link, /^https?:\/\//);
+    assert.ok(p.site && p.title);
+  }
 });
