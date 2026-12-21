@@ -8,7 +8,7 @@ import {
   HeadphonesIcon, WatchIcon, SpeakerHifiIcon, GameControllerIcon, CameraIcon, BookOpenIcon,
   HandHeartIcon, MoonStarsIcon, HeartbeatIcon, BarbellIcon,
   CoffeeIcon, CookingPotIcon, ForkKnifeIcon, BedIcon, PottedPlantIcon, LampIcon,
-  ChatCircleDotsIcon, GlobeIcon,
+  ChatCircleDotsIcon, GlobeIcon, ChatCircleIcon,
   TentIcon, GolfIcon, NotebookIcon, PenNibIcon, SmileyIcon, DiceFiveIcon, PuzzlePieceIcon, PawPrintIcon,
 } from '@phosphor-icons/react';
 
@@ -25,6 +25,7 @@ export const IconOut = () => <ArrowUpRightIcon {...p} weight="bold" />;
 export const IconBag = () => <ShoppingBagIcon {...p} weight="duotone" />;
 export const IconRetry = () => <ArrowClockwiseIcon {...p} weight="bold" />;
 export const IconAsk = () => <ChatCircleDotsIcon {...p} weight="bold" />;
+export const IconKakao = () => <ChatCircleIcon {...p} weight="fill" />;
 export const IconGlobe = () => <GlobeIcon {...p} weight="bold" />;
 
 const CAT = {

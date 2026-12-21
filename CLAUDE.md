@@ -47,6 +47,12 @@ GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작. 마감 2027-0
 - 네이버 검색 API는 새로 신청할 수 없어(2026-12 확인) 상품 사진·가격을 직접 받지 않음
 - 광고·제휴 아님, GenRank.com 데이터 아님을 화면에 표기
 
+## 카카오톡 공유
+- 카카오 앱 '선물 겹침 방지기'(이미지 검색용 앱과 별개). JavaScript 키는 .env.local의 VITE_KAKAO_JS_KEY(빌드 때 들어감, 커밋 안 함)
+- SDK 2.8.5 + integrity 고정(src/kakao.js), 결과 화면 열릴 때 미리 받음. 등록 도메인: localhost:8788, gift-overlap.pages.dev
+- 메시지 안 링크·사진은 항상 배포 주소(로컬에서 보내도). SDK·키가 없으면 링크 보내기로 대신
+- 배포 주소가 바뀌면 카카오 콘솔 도메인과 SITE_ORIGIN을 같이 바꾼다
+
 ## 카카오 이미지 검색 (카드 사진)
 - `https://dapi.kakao.com/v2/search/image` 하나만, 서버(lib/kakao.js)에서만. 헤더 `Authorization: KakaoAK {KAKAO_REST_API_KEY}` (.dev.vars)
 - 카드 브랜드만 검색, `img12:{key}:{week}` KV에 3일 보관(규칙 바꾸면 버전 올림). 401·403·429면 쉼. /api/images 따로 응답

@@ -128,6 +128,10 @@ main { display: block; }
 .btn.ghost { background: transparent; color: var(--accent-ink); border-color: var(--accent-ink); }
 .btn.ghost:hover { background: var(--accent-soft); }
 .btn:disabled { opacity: 0.45; cursor: default; }
+/* 카카오톡 공유: 카카오 버튼 가이드의 노랑·검정 (라이트·다크 같음) */
+.btn.kakao { background: #fee500; border-color: #fee500; color: #191919; }
+.btn.kakao:hover { background: #f2d900; border-color: #f2d900; }
+.btn.kakao svg { color: #191919; }
 .btns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 .more { display: inline-flex; align-items: center; gap: 2px; font-size: 17px; min-height: 44px; }
 .more svg { width: 15px; height: 15px; }

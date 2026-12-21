@@ -118,7 +118,7 @@ export default function Result({ entry }) {
                 ) : (
                   <p className="v-line"><span className="v-name">이번 주 {entry.label}{eun(entry.label)}</span> <span className="v-tail">AI들이 한 브랜드로 몰리지 않았어요.</span></p>
                 )}
-                <ShareBar entry={entry} onStory={onStory} toast={toast} />
+                <ShareBar entry={entry} onStory={onStory} toast={toast} top={top} surfaces={S} week={data.week_start} />
               </section>
 
               <Group id="safe" cls="g-safe" icon={<IconShield />} title="겹침 주의."

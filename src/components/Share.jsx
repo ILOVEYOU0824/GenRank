@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { makeStory, GROUP_TEXT } from '../story.js';
-import { IconShare, IconImage } from '../icons.jsx';
+import { IconShare, IconImage, IconKakao } from '../icons.jsx';
+import { useKakao, kakaoFeed } from '../kakao.js';
+import { shortDate } from '../lib.js';
 
 export function useToast() {
   const [msg, setMsg] = useState('');
@@ -27,10 +29,21 @@ export async function shareLink(entry, toast) {
   }
 }
 
-export function ShareBar({ entry, onStory, toast }) {
+export function ShareBar({ entry, onStory, toast, top, surfaces, week }) {
+  const kakao = useKakao();
+  // 카카오 SDK가 준비됐으면 바로 공유 창을, 아니면 링크 보내기로
+  function onKakao() {
+    if (!kakao) { shareLink(entry, toast); return; }
+    try {
+      kakao.Share.sendDefault(kakaoFeed({ entry, top, surfaces, week: week ? shortDate(week) : null, origin: window.location.origin }));
+    } catch {
+      shareLink(entry, toast);
+    }
+  }
   return (
     <div className="share" aria-label="공유">
-      <button type="button" className="btn" onClick={() => shareLink(entry, toast)}><IconShare />링크 보내기</button>
+      <button type="button" className="btn kakao" onClick={onKakao}><IconKakao />카카오톡 공유</button>
+      <button type="button" className="btn ghost" onClick={() => shareLink(entry, toast)}><IconShare />링크 보내기</button>
       <button type="button" className="btn ghost" onClick={() => onStory(null)}><IconImage />스토리 이미지</button>
     </div>
   );
