@@ -176,6 +176,50 @@ main { display: block; }
 .tile-go svg { width: 14px; height: 14px; }
 .tile:hover .tile-go { background: var(--accent); color: var(--on-accent); }
 
+/* 분야 칩 + 분야별 한 줄 타일 */
+.picker-wrap { margin-top: 28px; }
+.seg {
+  position: sticky; top: 48px; z-index: 5; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+  margin: 0 calc(-1 * var(--gutter)); padding: 10px var(--gutter);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(16px); backdrop-filter: saturate(180%) blur(16px);
+}
+.seg::-webkit-scrollbar { display: none; }
+.seg button {
+  flex: 0 0 auto; min-height: 40px; padding: 0 16px; border-radius: 980px; border: 1px solid var(--line);
+  background: transparent; color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+.seg button:hover { background: var(--tile); }
+.seg button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.seg-n { font-weight: 500; opacity: 0.6; margin-left: 2px; }
+.krow { margin-top: 26px; }
+.krow h3 { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; display: flex; align-items: baseline; gap: 8px; }
+.krow h3 span { font-size: 14px; font-weight: 500; color: var(--ink-2); }
+.ktiles {
+  list-style: none; margin: 12px calc(-1 * var(--gutter)) 0; padding: 2px var(--gutter) 8px;
+  display: grid; grid-auto-flow: column; grid-auto-columns: 40%; gap: 10px;
+  overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 var(--gutter); scrollbar-width: none;
+}
+.ktiles::-webkit-scrollbar { display: none; }
+.ktiles li { scroll-snap-align: start; }
+.krow.is-one .ktiles { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; margin: 12px 0 0; padding: 0; }
+@media (min-width: 600px) { .ktiles { grid-auto-columns: 27%; } }
+@media (min-width: 834px) {
+  .ktiles, .krow.is-one .ktiles { grid-auto-flow: row; grid-template-columns: repeat(6, minmax(0, 1fr)); overflow: visible; margin: 12px 0 0; padding: 0; }
+  .krow:has(.ktiles li:nth-child(7)) .ktiles { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+}
+.ktile {
+  display: flex; flex-direction: column; align-items: flex-start; height: 100%;
+  min-height: 132px; padding: 16px 14px 14px; border-radius: 20px; background: var(--tile); color: var(--ink);
+  transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
+}
+.ktile:hover { text-decoration: none; transform: translateY(-2px); box-shadow: var(--shadow); }
+.ktile:active { transform: scale(0.97); }
+.ktile-ico svg { width: 30px; height: 30px; color: var(--accent); }
+.ktile strong { margin-top: auto; padding-top: 14px; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; }
+.ktile-hint { font-size: 13px; color: var(--ink-2); margin-top: 2px; line-height: 1.35; }
+
 /* ── 한 문장 섹션 ── */
 .statement { max-width: 900px; margin: 0 auto; padding: 88px var(--gutter); text-align: center; }
 .st-big { font-size: clamp(30px, 7.4vw, 56px); line-height: 1.14; font-weight: 700; letter-spacing: -0.035em; }
@@ -327,6 +371,7 @@ main { display: block; }
 .chips-scroll::-webkit-scrollbar { display: none; }
 .chips-scroll a { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 16px 0 12px; border-radius: 99px; background: var(--tile); color: var(--ink); font-size: 15px; font-weight: 600; white-space: nowrap; transition: background-color 0.2s; }
 .chips-scroll a svg { width: 20px; height: 20px; color: var(--accent); }
+.others-sub { margin-top: 4px; font-size: 15px; }
 .chips-scroll a:hover { background: var(--tile-2); text-decoration: none; }
 
 /* ── 로딩·오류 ── */

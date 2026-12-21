@@ -3,6 +3,12 @@ import {
   GiftIcon, CopyIcon, TrendUpIcon, BinocularsIcon, CaretLeftIcon, CaretRightIcon,
   CookieIcon, DropIcon, DiamondIcon, HandbagIcon, HandSoapIcon, WineIcon, BrandyIcon, PillIcon,
   ShareNetworkIcon, ImageSquareIcon, ShoppingBagIcon, ArrowUpRightIcon, ArrowClockwiseIcon,
+  CoffeeBeanIcon, TeaBagIcon, JarIcon, DropHalfIcon, SparkleIcon, HairDryerIcon, UserIcon,
+  BaseballCapIcon, ClockIcon, SneakerIcon, SunglassesIcon,
+  HeadphonesIcon, WatchIcon, SpeakerHifiIcon, GameControllerIcon, CameraIcon, BookOpenIcon,
+  HandHeartIcon, MoonStarsIcon, HeartbeatIcon, BarbellIcon,
+  CoffeeIcon, CookingPotIcon, ForkKnifeIcon, BedIcon, PottedPlantIcon, LampIcon,
+  TentIcon, GolfIcon, NotebookIcon, PenNibIcon, SmileyIcon, DiceFiveIcon, PuzzlePieceIcon, PawPrintIcon,
 } from '@phosphor-icons/react';
 
 const p = { 'aria-hidden': true, focusable: false };
@@ -19,8 +25,13 @@ export const IconBag = () => <ShoppingBagIcon {...p} weight="duotone" />;
 export const IconRetry = () => <ArrowClockwiseIcon {...p} weight="bold" />;
 
 const CAT = {
-  chocolate: CookieIcon, perfume: DropIcon, jewelry: DiamondIcon, accessories: HandbagIcon,
-  bodycare: HandSoapIcon, wine: WineIcon, whisky: BrandyIcon, vitamins: PillIcon,
+  chocolate: CookieIcon, coffee: CoffeeBeanIcon, tea: TeaBagIcon, wine: WineIcon, whisky: BrandyIcon, makgeolli: JarIcon,
+  perfume: DropIcon, bodycare: HandSoapIcon, skincare: DropHalfIcon, lip: SparkleIcon, 'beauty-device': HairDryerIcon, mens: UserIcon,
+  jewelry: DiamondIcon, accessories: BaseballCapIcon, bags: HandbagIcon, watches: ClockIcon, shoes: SneakerIcon, eyewear: SunglassesIcon,
+  audio: HeadphonesIcon, smartwatch: WatchIcon, speakers: SpeakerHifiIcon, gaming: GameControllerIcon, cameras: CameraIcon, ereader: BookOpenIcon,
+  vitamins: PillIcon, massage: HandHeartIcon, sleep: MoonStarsIcon, 'health-monitor': HeartbeatIcon, fitness: BarbellIcon,
+  'coffee-machine': CoffeeIcon, kitchen: CookingPotIcon, tableware: ForkKnifeIcon, bedding: BedIcon, decor: PottedPlantIcon, lighting: LampIcon,
+  camping: TentIcon, golf: GolfIcon, diary: NotebookIcon, pens: PenNibIcon, figures: SmileyIcon, boardgames: DiceFiveIcon, toys: PuzzlePieceIcon, 'pet-toys': PawPrintIcon,
 };
 export function CatIcon({ k }) {
   const C = CAT[k] ?? GiftIcon;

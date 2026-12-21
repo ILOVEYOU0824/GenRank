@@ -155,8 +155,10 @@ export default function Result({ entry }) {
       {status !== 'loading' ? (
         <section className="others" aria-labelledby="others">
           <h2 id="others">다른 선물도 확인해 보세요.</h2>
+          <p className="others-sub"><a href="/#pick">분야별로 전체 보기</a></p>
           <ul className="chips-scroll">
-            {CATALOG.filter((c) => c.key !== entry.key).map((c) => (
+            {/* 같은 분야를 먼저, 그다음 나머지 */}
+            {[...CATALOG.filter((c) => c.group === entry.group), ...CATALOG.filter((c) => c.group !== entry.group)].filter((c) => c.key !== entry.key).map((c) => (
               <li key={c.key}><a href={`/c/${c.slug}`}><CatIcon k={c.slug} />{c.label}</a></li>
             ))}
           </ul>
