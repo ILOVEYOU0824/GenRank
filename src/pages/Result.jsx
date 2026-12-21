@@ -143,7 +143,7 @@ export default function Result({ entry }) {
             <p className="src">출처: <a href={data.attribution.url} target="_blank" rel="noopener">GenRank.com<IconOut /></a></p>
             <p>{weekLabel(data.week_start)} 측정. AI 답변 속 언급 횟수 기준이며 품질 평가가 아닙니다. 판매 순위나 브랜드에 대한 평가도 아니에요.</p>
             {data.window ? <p>순위는 {shortDate(data.week_start)} 주, AI별 언급 수는 {shortDate(data.window.from_week)}~{shortDate(data.window.to_week)} 주(4주) 합계예요.</p> : null}
-            {imgs.status === 'done' ? <p>카드 사진은 GenRank.com 데이터가 아니라 &lsquo;브랜드 이름 + 선물 종류&rsquo;로 찾은 카카오 이미지 검색 결과예요. 사진 아래 사이트 이름을 누르면 원래 글이 열려요.</p> : null}
+            {imgs.status === 'done' ? <p>카드 사진은 GenRank.com 데이터가 아니라 카카오 이미지 검색으로 찾은 쇼핑몰 상품 사진이에요. 상품 이름에 그 브랜드와 선물 종류가 들어 있는 사진만 쓰고, 없으면 비워 둬요. 사진 아래 사이트 이름을 누르면 상품 페이지가 열려요.</p> : null}
             <p>&lsquo;네이버 쇼핑에서 가격 보기&rsquo;는 브랜드 이름으로 네이버 쇼핑을 검색한 화면으로 연결돼요. GenRank.com 데이터가 아니고, 광고나 제휴 링크도 아니에요.</p>
             <p><a href="/how">계산 방법 보기</a></p>
           </aside>

@@ -15,7 +15,7 @@ function Photo({ c, imgs }) {
   if (!list[src]) return Object.values(imgs.items ?? {}).some((i) => i.photo) ? <div className="photo none" aria-hidden="true"><CatIcon k={imgs.slug} /></div> : null;
   return (
     <figure className="photo">
-      <img src={list[src]} alt={`${c.name} 관련 사진`} width={p.width || 600} height={p.height || 600} loading="lazy" decoding="async"
+      <img src={list[src]} alt={p.title ? `${p.title} (상품 사진)` : `${c.name} 상품 사진`} width={p.width || 600} height={p.height || 600} loading="lazy" decoding="async"
         referrerPolicy="no-referrer" onError={() => setSrc((n) => n + 1)} />
       <figcaption><a href={p.link} target="_blank" rel="noopener noreferrer nofollow">사진: {p.site}<span className="sr-only"> (원문, 새 창)</span></a></figcaption>
     </figure>

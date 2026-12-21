@@ -45,7 +45,11 @@ GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작. 마감 2027-0
 
 ## 카카오 이미지 검색 (카드 사진)
 - `https://dapi.kakao.com/v2/search/image` 하나만, 서버(lib/kakao.js)에서만. 헤더 `Authorization: KakaoAK {KAKAO_REST_API_KEY}` (.dev.vars)
-- 카드 브랜드만 검색, `img:{key}:{week}` KV에 3일 보관. 401·403·429면 쉼. /api/images 따로 응답
+- 카드 브랜드만 검색, `img12:{key}:{week}` KV에 3일 보관(규칙 바꾸면 버전 올림). 401·403·429면 쉼. /api/images 따로 응답
+- 정확도: 상품 이름을 읽을 수 있는 쇼핑몰(톡스토어·선물하기·11번가 등) 사진만 후보 → 상품 페이지 og:title 검사(lib/verify.js)를 통과한 사진만. 통과 못 하면 사진 없이 아이콘
+  - 브랜드 이름(+GenRank.com aliases, /entities/{id} 30일 보관)이 첫 세 낱말 안에서 시작, 선물 종류 낱말(catalog WORDS) 포함, 부속품·중고 낱말 없음
+  - Cloudflare 함수 바깥 호출 한도 때문에 요청당 브랜드 3개씩 나눠 검사(pending), 화면이 다시 물어 채움
+  - 블로그·뉴스·쇼핑하우 사진은 검사할 수 없어서 쓰지 않음 (그래서 와인·향수·주얼리·스마트워치는 사진이 거의 없음)
 - 화면에 "사진: 사이트 이름"(원문 링크)과 "카카오 이미지 검색 결과, GenRank.com 데이터 아님" 표기
 
 ## 한도와 캐싱

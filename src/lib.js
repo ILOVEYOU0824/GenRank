@@ -38,10 +38,10 @@ export class ApiError extends Error {
     this.retryAfter = retryAfter;
   }
 }
-export async function getJSON(url, { signal } = {}) {
+export async function getJSON(url, { signal, cache } = {}) {
   let res;
   try {
-    res = await fetch(url, { signal, headers: { Accept: 'application/json' } });
+    res = await fetch(url, { signal, cache, headers: { Accept: 'application/json' } });
   } catch (e) {
     if (e.name === 'AbortError') throw e;
     throw new ApiError('OFFLINE', '인터넷 연결을 확인해 주세요');
@@ -106,9 +106,10 @@ export function useImages(key, enabled) {
     let alive = true;
     setSt({ status: 'loading' });
     (async () => {
-      for (let i = 0; i < 4; i++) {
+      // 서버가 브랜드 몇 개씩 나눠 검사하므로(pending) 다 될 때까지 몇 번 더 묻는다
+      for (let i = 0; i < 12; i++) {
         try {
-          const d = await getJSON(`/api/images/${key}`, { signal: ctrl.signal });
+          const d = await getJSON(`/api/images/${key}`, { signal: ctrl.signal, cache: i ? 'no-store' : 'default' });
           if (!alive) return;
           if (d.available && d.state === 'pending') { await new Promise((r) => setTimeout(r, 2500)); continue; }
           setSt(d.available ? { status: 'done', ...d } : { status: 'off' });

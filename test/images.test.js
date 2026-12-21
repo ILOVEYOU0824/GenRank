@@ -1,9 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pickImage, buildImageUrl } from '../lib/kakao.js';
+import { photoCandidates, buildImageUrl } from '../lib/kakao.js';
+import { titleOf, titleMatches, brandKeys, NEG_TECH, NEG_KIND } from '../lib/verify.js';
 import { getImages, IMG_TIMING } from '../lib/images.js';
 import { getGroups, weekStartMs } from '../lib/service.js';
 import { memoryKV } from '../lib/store.js';
+import { buildUrl } from '../lib/genrank.js';
+import { catalogEntry } from '../lib/catalog.js';
 import { makeResponses, fakeFetch, WEEK } from './fixtures.js';
 
 const CAT = 'products-food-chocolate';
@@ -13,27 +16,80 @@ const MONDAY = weekStartMs(WEEK) + 26 * 3600_000;
 
 const doc = (over = {}) => ({
   collection: 'blog', thumbnail_url: 'https://search1.kakaocdn.net/argon/130x130_85_c/abc', image_url: 'https://img.example.com/a.jpg',
-  width: 800, height: 800, display_sitename: '네이버블로그', doc_url: 'https://blog.naver.com/x/1', datetime: '2026-12-01T00:00:00.000+09:00', ...over,
+  width: 800, height: 800, display_sitename: '톡스토어', doc_url: 'https://store.kakao.com/x/products/1', datetime: '2026-12-01T00:00:00.000+09:00', ...over,
 });
 
-test('작거나 길쭉한 사진은 빼고, 쇼핑몰 상품 사진만 고른다', () => {
+test('후보: 상품 이름을 읽을 수 있는 쇼핑몰의 큼직한 사진만, 정사각형을 앞에', () => {
   const docs = [
+    doc({ doc_url: 'https://blog.naver.com/x/1' }), // 블로그
+    doc({ doc_url: 'https://shoppinghow.kakao.com/in/product?prodid=1' }), // 이름을 못 읽는 곳
     doc({ width: 120, height: 120 }), // 작음
-    doc({ width: 1200, height: 300 }), // 너무 길쭉
-    doc({ image_url: 'https://img.example.com/b.jpg' }), // 블로그
-    doc({ image_url: 'https://img.example.com/c.jpg', doc_url: 'https://www.coupang.com/vp/products/1', display_sitename: '쿠팡' }),
+    doc({ width: 1500, height: 800 }), // 길쭉 (1.88)
+    doc({ image_url: 'https://img.example.com/tall.jpg', width: 700, height: 1000 }), // 0.7
+    doc({ image_url: 'https://img.example.com/sq.jpg', width: 900, height: 860 }),
+    doc({ image_url: 'https://x/a.gif' }),
+    doc({ doc_url: 'javascript:alert(1)' }),
+    doc({ image_url: 'http://img.example.com/h.jpg', doc_url: 'https://www.11st.co.kr/products/9' }),
   ];
-  const p = pickImage(docs);
-  assert.equal(p.image, 'https://img.example.com/c.jpg');
-  assert.equal(p.site, '쿠팡');
-  assert.equal(pickImage(docs.slice(0, 3)), null, '블로그 사진뿐이면 비운다');
+  const c = photoCandidates(docs);
+  assert.deepEqual(c.map((d) => d.image_url), ['https://img.example.com/sq.jpg', 'http://img.example.com/h.jpg', 'https://img.example.com/tall.jpg']);
 });
 
-const shop = (o) => doc({ doc_url: 'https://shoppinghow.kakao.com/in/product?prodid=1', display_sitename: '쇼핑하우', ...o });
-test('http는 https로 올리고, gif·자바스크립트 주소는 버린다', () => {
-  assert.equal(pickImage([shop({ image_url: 'http://img.example.com/a.jpg' })]).image, 'https://img.example.com/a.jpg');
-  assert.equal(pickImage([shop({ image_url: 'https://x/a.gif' })]), null);
-  assert.equal(pickImage([shop({ doc_url: 'javascript:alert(1)' })]), null);
+test('상품 이름: og:title을 먼저, 없으면 title. 특수문자 풀기', () => {
+  assert.equal(titleOf('<meta property="og:title" content="린트 초콜릿 &amp; 트러플"><title>x</title>'), '린트 초콜릿 & 트러플');
+  assert.equal(titleOf('<title>[드롱기] 뉴데디카 커피머신</title>'), '[드롱기] 뉴데디카 커피머신');
+  assert.equal(titleOf(''), '');
+});
+
+test('검사: 브랜드(다른 이름 포함)와 선물 종류 낱말이 둘 다 있어야 통과', () => {
+  const choco = catalogEntry('products-food-chocolate');
+  const kind = { words: choco.words };
+  const godiva = brandKeys(['Godiva', '고디바']);
+  assert.equal(titleMatches('고디바 골드 컬렉션 초콜릿 12구', godiva, kind), true, '다른 이름으로도 맞음');
+  assert.equal(titleMatches('Godiva 마스터피스 초콜렛 트러플', godiva, kind), true);
+  assert.equal(titleMatches('커클랜드 하우스 블렌드 원두', brandKeys(['스타벅스']), { words: catalogEntry('products-food-coffee').words }), false, '다른 브랜드');
+  assert.equal(titleMatches('고디바 텀블러 500ml', godiva, kind), false, '다른 종류');
+  assert.equal(titleMatches('[중고] 고디바 초콜릿', godiva, kind), false, '중고');
+  // 짧은 영문 이름은 다른 낱말 속에 있으면 안 됨
+  const cos = brandKeys(['COS']);
+  const bag = { words: catalogEntry('products-fashion-bags').words };
+  assert.equal(titleMatches('코스알엑스 COSRX 파우치 가방', cos, bag), false);
+  assert.equal(titleMatches('COS 퀼팅 미니 토트백 가방', cos, bag), true);
+  // 이름이 곧 모델이면 모델 토큰만 맞아도 되고, 전자기기는 케이스를 뺀다
+  const sony = brandKeys(['Sony WF-1000XM5']);
+  const audio = { words: catalogEntry('products-electronics-audio').words, neg: NEG_TECH, needWord: false };
+  assert.equal(titleMatches('소니 WF-1000XM5 노이즈캔슬링 이어폰', sony, audio), true);
+  assert.equal(titleMatches('WF-1000XM5 실리콘 케이스', sony, audio), false);
+  // 실제로 잘못 통과했던 사진들
+  const cam = { words: catalogEntry('products-electronics-cameras').words, neg: [...NEG_TECH, ...NEG_KIND.cameras], needWord: false };
+  assert.equal(titleMatches('SMDV T815 인터벌 타이머 릴리즈 니콘 Z50 II Z5 II ZR', brandKeys(['Nikon Z50 II', '니콘 Z50 II']), cam), false, '카메라 부속품');
+  const golf = { words: catalogEntry('products-sports-golf').words, neg: NEG_KIND.golf };
+  assert.equal(titleMatches('골프피팅 드라이버 캘러웨이 슬리브어댑터', brandKeys(['Callaway', '캘러웨이']), golf), false, '골프 부속품');
+  assert.equal(titleMatches('캘러웨이 엘리트 드라이버 10.5도', brandKeys(['Callaway', '캘러웨이']), golf), true);
+  const sleep = { words: catalogEntry('products-health-sleep').words };
+  assert.equal(titleMatches('수면공감 우유러그 발매트 욕실', brandKeys(['수면공감']), sleep), false, '브랜드 이름 속 낱말은 종류 낱말로 치지 않음');
+  assert.equal(titleMatches('수면공감 메모리폼 경추 베개', brandKeys(['수면공감']), sleep), true);
+  const light = { words: catalogEntry('products-home-lighting').words };
+  assert.equal(titleMatches('헤이홈 조명 스마트 싱크라이트', brandKeys(['헤이']), light), false, '짧은 한글 이름이 다른 브랜드 속에');
+  assert.equal(titleMatches('[헤이] 포트어블 램프 조명', brandKeys(['헤이']), light), true);
+  const pens = { words: catalogEntry('products-office-pens').words, neg: NEG_KIND.pens };
+  assert.equal(titleMatches('블렌 에멀전 3색 볼펜 리필심 0.7', brandKeys(['블렌']), pens), false, '리필심은 펜이 아님');
+  assert.equal(titleMatches('만년필 제브라 짐노크 볼펜 적색 클립온 흑색 에멀젼 블렌 0.7mm 10개', brandKeys(['블렌', '제브라 블렌']), pens), false, '끝에 붙인 다른 브랜드 이름 (제조사 이름이 앞에 있어도)');
+  assert.equal(titleMatches('블렌 에멀젼 볼펜 0.7mm 흑색', brandKeys(['블렌']), pens), true);
+  const bed = { words: catalogEntry('products-home-bedding').words };
+  assert.equal(titleMatches('HSP 구름 푹신한 빨아쓰는 호텔 베개 가누다 기절 목베개', brandKeys(['가누다']), bed), false, '앞쪽에 다른 브랜드');
+  assert.equal(titleMatches('[롯데백화점/니콘]니콘 Z50 II BODY 단품', brandKeys(['Nikon Z50 II', '니콘 Z50 II']), cam), true, '대괄호 속 판매처 뒤 브랜드');
+  const bg = { words: catalogEntry('products-baby-boardgames').words };
+  assert.equal(titleMatches('버티고타워 블록쌓기 젠가 보드게임', brandKeys(['젠가']), bg), false, '흔한 낱말로 쓰인 브랜드 이름');
+  assert.equal(titleMatches('젠가 클래식 보드게임 해즈브로', brandKeys(['젠가']), bg), true);
+  assert.equal(titleMatches('파나소닉 루믹스 LUMIX DC-TZ99 광학 30배줌', brandKeys(['파나소닉 Lumix TZ99']), cam), true, '브랜드 첫 낱말이 앞에 있으면 모델명이 뒤에 있어도 됨');
+  assert.equal(titleMatches('[갤러리아] DCWA6F403R2 닥스 레드 3단 중지갑', brandKeys(['닥스']), { words: catalogEntry('products-fashion-accessories').words }), true, '셋째 낱말');
+});
+
+test('GenRank.com 브랜드 조회는 UUID 모양 id만 허용', () => {
+  assert.match(buildUrl('entity', { key: '6f7a9572-000e-4c68-8f8a-46cb8a8f74fb' }).href, /\/entities\/6f7a9572-000e-4c68-8f8a-46cb8a8f74fb\?language=ko$/);
+  assert.throws(() => buildUrl('entity', { key: '../categories' }), /브랜드 id/);
+  assert.throws(() => buildUrl('entity', { key: 'products-food-chocolate' }), /브랜드 id/);
 });
 
 test('검색 주소는 하나로 고정되고 검색어 길이를 검사한다', () => {
@@ -43,39 +99,69 @@ test('검색 주소는 하나로 고정되고 검색어 길이를 검사한다',
   assert.throws(() => buildImageUrl('x'.repeat(101)), /검색어/);
 });
 
+// 가짜 카카오 + 가짜 상품 페이지: 브랜드 "가리"만 상품 이름이 다른 브랜드라 검사에서 떨어진다
 function setup({ status = 200, kakaoKey = KKEY } = {}) {
   let now = MONDAY;
   const kv = memoryKV(() => now);
   const genrank = fakeFetch({ responses: makeResponses() });
   const kakaoCalls = [];
+  const pageCalls = [];
   const fetch = async (url, init) => {
     const u = new URL(url);
+    if (u.hostname === 'store.kakao.com') {
+      pageCalls.push(u.href);
+      const q = decodeURIComponent(u.pathname.split('/').at(-1));
+      const brand = q.split(' ')[0];
+      const name = brand === '가리' ? '나소 초콜릿 선물세트' : `${brand} 초콜릿 선물세트`;
+      return new Response(`<html><head><meta property="og:title" content="${name}"></head></html>`, { status: 200 });
+    }
     if (u.hostname !== 'dapi.kakao.com') return genrank(url, init);
     kakaoCalls.push({ q: u.searchParams.get('query'), auth: init.headers.Authorization });
     if (status !== 200) return new Response(JSON.stringify({ errorType: 'AccessDeniedError', message: 'x' }), { status });
-    return Response.json({ meta: { total_count: 1 }, documents: [doc({ doc_url: 'https://store.kakao.com/x/products/1', image_url: `https://img.example.com/${encodeURIComponent(u.searchParams.get('query'))}.jpg` })] });
+    const q = u.searchParams.get('query');
+    return Response.json({ meta: { total_count: 2 }, documents: [
+      doc({ doc_url: 'https://shoppinghow.kakao.com/in/product?prodid=1' }),
+      doc({ doc_url: `https://store.kakao.com/x/products/${encodeURIComponent(q)}`, image_url: `https://img.example.com/${encodeURIComponent(q)}.jpg` }),
+    ] });
   };
   const deps = () => ({ kv, apiKey: GKEY, kakaoKey, fetch, now });
-  return { kv, deps, kakaoCalls, genrank, tick: (ms) => { now += ms; } };
+  return { kv, deps, kakaoCalls, pageCalls, genrank, tick: (ms) => { now += ms; } };
 }
 
-test('카드 브랜드마다 한 번씩 찾고, 같은 주에는 캐시에서 준다', async () => {
+async function untilDone(s) {
+  for (let i = 0; i < 10; i++) {
+    const r = await getImages(s.deps(), CAT);
+    if (!r.available || r.state === 'fresh') return { r, rounds: i + 1 };
+  }
+  throw new Error('끝나지 않음');
+}
+
+test('브랜드 몇 개씩 나눠 검사하고, 상품 이름이 맞는 사진만 남긴다. 같은 주에는 캐시', async () => {
   const s = setup();
   const g = await getGroups(s.deps(), CAT);
-  const ids = new Set([...g.safe, ...g.rising, ...g.hidden].map((c) => c.id));
-  const a = await getImages(s.deps(), CAT);
-  assert.equal(a.available, true);
-  assert.equal(s.kakaoCalls.length, ids.size);
-  assert.deepEqual(new Set(Object.keys(a.items)), ids);
-  assert.equal(a.items[g.safe[0].id].query, `${g.safe[0].name} 초콜릿`);
+  const cards = [...g.safe, ...g.rising, ...g.hidden];
+  const ids = new Set(cards.map((c) => c.id));
+
+  const first = await getImages(s.deps(), CAT);
+  assert.equal(first.state, 'pending', '한 번에 다 하지 않음');
+  assert.ok(s.kakaoCalls.length <= IMG_TIMING.batch * 2);
+
+  const { r, rounds } = await untilDone(s);
+  assert.equal(rounds, Math.ceil(ids.size / IMG_TIMING.batch) - 1);
+  assert.deepEqual(new Set(Object.keys(r.items)), ids);
+  const ok = cards.find((c) => c.name !== '가리');
+  assert.equal(r.items[ok.id].photo.title, `${ok.name} 초콜릿 선물세트`);
+  assert.equal(r.items[ok.id].photo.link.startsWith('https://store.kakao.com/'), true, '쇼핑하우 사진은 쓰지 않음');
+  assert.equal(r.items[ok.id].photo.site, '카카오 톡스토어');
+  const bad = cards.find((c) => c.name === '가리');
+  if (bad) assert.equal(r.items[bad.id].photo, null, '다른 브랜드 상품이면 비움');
   assert.equal(s.kakaoCalls[0].auth, `KakaoAK ${KKEY}`);
 
-  const before = s.genrank.calls.length;
-  const b = await getImages(s.deps(), CAT);
-  assert.equal(s.kakaoCalls.length, ids.size, '두 번째는 카카오 호출 없음');
-  assert.equal(s.genrank.calls.length, before, 'GenRank.com 호출도 없음');
-  assert.deepEqual(b.items, a.items);
-  assert.ok(!JSON.stringify(b).includes(KKEY));
+  const calls = [s.kakaoCalls.length, s.pageCalls.length, s.genrank.calls.length];
+  const again = await getImages(s.deps(), CAT);
+  assert.deepEqual([s.kakaoCalls.length, s.pageCalls.length, s.genrank.calls.length], calls, '두 번째는 바깥 호출 없음');
+  assert.deepEqual(again.items, r.items);
+  assert.ok(!JSON.stringify(again).includes(KKEY));
 });
 
 test('카카오 키가 없으면 부르지 않고 available:false', async () => {
@@ -90,7 +176,7 @@ test('키 오류면 6시간 쉬고, 그동안 다시 부르지 않는다. 오류
   const r = await getImages(s.deps(), CAT);
   assert.deepEqual([r.available, r.reason], [false, 'KAKAO_AUTH']);
   const calls = s.kakaoCalls.length;
-  assert.ok(calls <= IMG_TIMING.concurrency);
+  assert.ok(calls <= IMG_TIMING.batch);
   assert.ok(!JSON.stringify(r).includes(KKEY));
   s.tick(3600_000);
   await getImages(s.deps(), CAT);
@@ -100,13 +186,4 @@ test('키 오류면 6시간 쉬고, 그동안 다시 부르지 않는다. 오류
 test('없는 선물 종류는 404', async () => {
   const s = setup();
   await assert.rejects(getImages(s.deps(), 'services-health-dental'), { status: 404 });
-});
-
-test('정사각형에 가까운 상품 사진을 먼저 고르고, 모델·배너처럼 길쭉한 사진은 뺀다', () => {
-  const wide = shop({ image_url: 'https://img.example.com/wide.jpg', width: 1500, height: 800 }); // 1.88
-  const tall = shop({ image_url: 'https://img.example.com/tall.jpg', width: 700, height: 1000 }); // 0.7
-  const sq = shop({ image_url: 'https://img.example.com/sq.jpg', width: 900, height: 860 });
-  assert.equal(pickImage([wide, tall, sq]).image, 'https://img.example.com/sq.jpg');
-  assert.equal(pickImage([wide, tall]).image, 'https://img.example.com/tall.jpg', '정사각형이 없으면 0.6~1.6 안의 사진');
-  assert.equal(pickImage([wide]), null);
 });
