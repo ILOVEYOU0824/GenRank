@@ -97,42 +97,6 @@ export const shortDate = (w) => {
   const [, m, d] = w.split('-').map(Number);
   return `${m}.${d}`;
 };
-// ISO 시각 → "12.21" (한국 시간)
-export const kstDay = (iso) => {
-  if (!iso) return '';
-  const d = new Date(new Date(iso).getTime() + 9 * 3600_000);
-  return `${d.getUTCMonth() + 1}.${d.getUTCDate()}`;
-};
-export const won = (n) => Number(n).toLocaleString('ko-KR');
-
-/** 카드에 붙일 상품 사진·가격 (네이버 쇼핑). 안 되면 status 'off'로 조용히 빠진다. */
-export function useShop(key, enabled) {
-  const [shop, setShop] = useState({ status: 'loading' });
-  useEffect(() => {
-    if (!enabled) return undefined;
-    const ctrl = new AbortController();
-    let alive = true;
-    setShop({ status: 'loading' });
-    (async () => {
-      for (let i = 0; i < 4; i++) {
-        try {
-          const d = await getJSON(`/api/shop/${key}`, { signal: ctrl.signal });
-          if (!alive) return;
-          if (d.available && d.state === 'pending') { await new Promise((r) => setTimeout(r, 2500)); continue; }
-          setShop(d.available ? { status: 'done', ...d } : { status: 'off' });
-          return;
-        } catch (e) {
-          if (alive && e.name !== 'AbortError') setShop({ status: 'off' });
-          return;
-        }
-      }
-      if (alive) setShop({ status: 'off' });
-    })();
-    return () => { alive = false; ctrl.abort(); };
-  }, [key, enabled]);
-  return shop;
-}
-
 export function moveLabel(prev, now) {
   if (prev == null) return { cls: 'new', text: 'NEW', aria: '지난주엔 순위 없음' };
   const d = prev - now;
