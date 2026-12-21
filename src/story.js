@@ -1,0 +1,125 @@
+// 인스타 스토리용 "내 선물 겹침 위험도" 이미지 (1080x1920, 기기 안 canvas에서 만듦)
+// 숫자는 화면과 같은 API 응답 값만 쓴다. 출처와 측정 주를 반드시 넣는다.
+import { overlapLevel, RISK_TEXT, weekLabel } from './lib.js';
+
+const W = 1080, H = 1920;
+const C = { paper: '#FBF6EE', card: '#FFFDF9', kraft: '#EFE2CD', line: '#E6D8C3', ink: '#2A2119', ink2: '#66584B', ribbon: '#C8402B', ribbonSoft: '#FBE5DD', leaf: '#2B6E4C', leafSoft: '#E1EFE5', gem: '#235F8A', gemSoft: '#E1ECF5' };
+const FONT = '"Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+const RISK_COLOR = { very_high: [C.ribbon, '#fff'], high: [C.ribbonSoft, '#A93220'], medium: [C.kraft, C.ink], low: [C.leafSoft, C.leaf] };
+export const GROUP_TEXT = { safe: '겹침 주의 브랜드', rising: '요즘 뜨는 브랜드', hidden: '아는 사람만 아는 브랜드' };
+
+function wrap(ctx, text, maxW) {
+  const words = String(text).split(/(\s+)/);
+  const lines = [];
+  let cur = '';
+  for (const w of words) {
+    const next = cur + w;
+    if (ctx.measureText(next).width <= maxW || !cur.trim()) { cur = next; continue; }
+    lines.push(cur.trim());
+    cur = w.trimStart();
+    // 한 단어가 너무 길면 글자 단위로 자름
+    while (ctx.measureText(cur).width > maxW) {
+      let i = cur.length;
+      while (i > 1 && ctx.measureText(cur.slice(0, i)).width > maxW) i--;
+      lines.push(cur.slice(0, i));
+      cur = cur.slice(i);
+    }
+  }
+  if (cur.trim()) lines.push(cur.trim());
+  return lines;
+}
+function rr(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+/** @returns {Promise<Blob>} */
+export async function makeStory({ label, card, group, surfaces, week, alternatives = [], host }) {
+  const cov = card.coverage;
+  const S = surfaces.length;
+  const lv = overlapLevel(cov) ?? 'medium';
+  const allText = `${label}${card.name}${RISK_TEXT[lv]}${alternatives.join('')}0123456789AI곳중답변에등장이번주위최근번언급출처측정덜흔한대안선물겹침방지기내품질평가아님기준횟수속요즘뜨는아는사람만브랜드`;
+  if (document.fonts?.load) {
+    await Promise.all([400, 600, 700, 800, 900].map((w) => document.fonts.load(`${w} 40px "Pretendard Variable"`, allText).catch(() => {})));
+  }
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d');
+  const font = (w, s) => { ctx.font = `${w} ${s}px ${FONT}`; };
+
+  // 배경: 포장지 + 위쪽 리본
+  ctx.fillStyle = C.paper; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = C.ribbon; ctx.fillRect(0, 0, W, 24);
+  ctx.fillStyle = C.kraft;
+  for (let y = 120; y < H; y += 90) for (let x = (y / 90) % 2 ? 60 : 105; x < W; x += 90) { ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill(); }
+
+  const X = 90, MAXW = W - 180;
+  let y = 190;
+  font(700, 40); ctx.fillStyle = C.ribbon; ctx.textBaseline = 'alphabetic';
+  ctx.fillText(`선물 겹침 방지기 · 내 ${label} 선물`, X, y);
+
+  // 카드 (높이는 내용에 맞춤)
+  const cardTop = 250;
+  font(900, 96);
+  const nameLines = wrap(ctx, card.name, MAXW - 60).slice(0, 3);
+  const cardH = 960 + (nameLines.length - 1) * 112;
+  ctx.fillStyle = C.card; rr(ctx, 60, cardTop, W - 120, cardH, 36); ctx.fill();
+  ctx.lineWidth = 6; ctx.strokeStyle = C.ink; ctx.stroke();
+  ctx.fillStyle = C.ribbon; ctx.fillRect(60 + 3, cardTop + 3, 22, cardH - 6);
+
+  y = cardTop + 130;
+  font(600, 40); ctx.fillStyle = C.ink2; ctx.fillText(GROUP_TEXT[group] ?? '', X + 30, y);
+  font(900, 96); ctx.fillStyle = C.ink;
+  y += 30;
+  for (const l of nameLines) { y += 112; ctx.fillText(l, X + 30, y); }
+
+  // 위험도 알약
+  y += 70;
+  font(800, 50);
+  const rt = RISK_TEXT[lv];
+  const pw = ctx.measureText(rt).width + 80;
+  const [bg, fg] = RISK_COLOR[lv];
+  ctx.fillStyle = bg; rr(ctx, X + 30, y, pw, 96, 48); ctx.fill();
+  ctx.fillStyle = fg; ctx.fillText(rt, X + 70, y + 66);
+
+  // 큰 숫자 + 막대
+  y += 250;
+  font(900, 170); ctx.fillStyle = C.ink;
+  const big = `${cov.surfaces_on}`;
+  ctx.fillText(big, X + 30, y);
+  const bw = ctx.measureText(big).width;
+  font(800, 64); ctx.fillStyle = C.ink2; ctx.fillText(`/${S}곳`, X + 40 + bw, y);
+  font(600, 40); ctx.fillStyle = C.ink2; ctx.fillText('AI 답변에 등장', X + 30, y + 70);
+  const on = new Set(cov.on ?? []);
+  const segY = y + 120, gap = 14, segW = (MAXW - 60 - gap * (S - 1)) / S;
+  surfaces.forEach((s, i) => {
+    ctx.fillStyle = on.has(s.model_id) ? C.ribbon : C.line;
+    rr(ctx, X + 30 + i * (segW + gap), segY, segW, 34, 10); ctx.fill();
+  });
+
+  y = segY + 120;
+  font(500, 38); ctx.fillStyle = C.ink2;
+  ctx.fillText(`이번 주 ${card.rank}위 · 최근 4주 답변 ${cov.trials}번 중 ${cov.mentions}번 언급`, X + 30, y);
+
+  // 대안
+  if (alternatives.length) {
+    const ay = cardTop + cardH + 60;
+    ctx.fillStyle = C.gemSoft; rr(ctx, 60, ay, W - 120, 200, 30); ctx.fill();
+    font(700, 38); ctx.fillStyle = C.gem; ctx.fillText('덜 흔한 대안', X + 10, ay + 72);
+    font(800, 46); ctx.fillStyle = C.ink;
+    const alt = wrap(ctx, alternatives.join(' · '), MAXW - 20).slice(0, 2);
+    alt.forEach((l, i) => ctx.fillText(l, X + 10, ay + 138 + i * 56));
+  }
+
+  // 출처
+  font(800, 40); ctx.fillStyle = C.ink; ctx.fillText(`출처: GenRank.com · ${weekLabel(week)} 측정`, X, H - 190);
+  font(500, 34); ctx.fillStyle = C.ink2; ctx.fillText('AI 답변 속 언급 횟수 기준 · 품질 평가가 아니에요', X, H - 138);
+  font(700, 34); ctx.fillStyle = C.ribbon; ctx.fillText(host, X, H - 84);
+
+  return new Promise((res, rej) => cv.toBlob((b) => (b ? res(b) : rej(new Error('이미지를 만들지 못했어요'))), 'image/png'));
+}

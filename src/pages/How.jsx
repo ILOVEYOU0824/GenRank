@@ -4,7 +4,7 @@ import { useApi, weekLabel } from '../lib.js';
 
 export default function How() {
   useEffect(() => { document.title = '계산 방법 — 선물 겹침 방지기'; }, []);
-  const { data } = useApi('/api/status');
+  const { data, status } = useApi('/api/status');
   const surfaces = data?.surfaces;
   const S = surfaces?.length;
   const Sx = S ?? 'S';
@@ -21,7 +21,7 @@ export default function How() {
       </p>
 
       <h2>어떤 AI에게 물었나요</h2>
-      {surfaces ? (
+      {status === 'loading' ? <div className="sk" style={{ height: 230 }} aria-hidden="true" /> : surfaces ? (
         <>
           <p>{weekLabel(data.surfaces_week)} 측정 기준, AI 서비스 {S}곳입니다. 목록은 GenRank.com이 정한 대로 매번 API에서 읽어 와요.</p>
           <ul>{surfaces.map((s) => <li key={s.model_id}>{s.name}</li>)}</ul>

@@ -1,8 +1,9 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { CATALOG } from '../../lib/catalog.js';
 import { useApi, weekLabel, shortDate, eun } from '../lib.js';
 import { SafeCard, RisingCard, HiddenCard } from '../components/Cards.jsx';
 import { IconShield, IconTrend, IconGem, IconBack } from '../icons.jsx';
+import { ShareBar, StoryDialog, useToast } from '../components/Share.jsx';
 
 const EMPTY = {
   safe: '이번 주에는 AI 대부분이 같이 꼽은 브랜드가 없어요. 겹칠 걱정이 덜한 카테고리예요.',
@@ -29,7 +30,7 @@ function Group({ id, cls, icon, title, desc, children, empty }) {
 
 function Loading({ slow, label }) {
   return (
-    <div aria-busy="true" aria-live="polite">
+    <div className="loading" aria-busy="true" aria-live="polite">
       <p className="loading-msg">{slow ? `처음 불러오는 ${label} 데이터라 몇 초 걸려요…` : 'AI 답변 속 언급을 세는 중…'}</p>
       <div className="sk" style={{ height: 120, marginBottom: 14 }} />
       <div className="sk" style={{ height: 160, marginBottom: 12 }} />
@@ -57,6 +58,9 @@ function ErrorBox({ error, retry }) {
 export default function Result({ entry }) {
   const { status, data, error, slow, retry } = useApi(`/api/groups/${entry.key}`);
   useEffect(() => { document.title = `${entry.label} 선물, 겹칠까? — 선물 겹침 방지기`; }, [entry]);
+  const [story, setStory] = useState({ open: false, id: null });
+  const onStory = (id) => setStory({ open: true, id });
+  const [toastNode, toast] = useToast();
 
   const S = data?.surfaces?.length ?? 0;
   const top = data?.safe?.[0];
@@ -93,6 +97,7 @@ export default function Result({ entry }) {
                   <p>이번 주 {entry.label} 선물로 가장 겹치기 쉬운 브랜드예요. 덜 흔한 걸 찾는다면 아래 &lsquo;아는 사람만 아는&rsquo; 브랜드를 보세요.</p>
                 </div>
               ) : null}
+              <ShareBar entry={entry} onStory={onStory} toast={toast} />
               <nav className="jump" aria-label="묶음 바로가기">
                 <a href="#safe">겹침 주의</a><a href="#rising">요즘 뜨는 중</a><a href="#hidden">아는 사람만 아는</a>
               </nav>
@@ -100,19 +105,19 @@ export default function Result({ entry }) {
               <Group id="safe" cls="g-safe" icon={<IconShield />} title="겹침 주의 · 안전빵"
                 desc={`AI ${S}곳 중 ${Math.max(1, S - data.rules.safe.missAllowed)}곳 이상이 답변에 꺼낸 ${data.rules.safe.maxRank}위 안 브랜드. 무난하지만 받는 사람도 이미 받았을 수 있어요.`}
                 empty={EMPTY.safe}>
-                {data.safe.length ? <ul className="cards">{data.safe.map((c) => <SafeCard key={c.id} c={c} surfaces={data.surfaces} />)}</ul> : null}
+                {data.safe.length ? <ul className="cards">{data.safe.map((c) => <SafeCard key={c.id} c={c} surfaces={data.surfaces} onStory={onStory} />)}</ul> : null}
               </Group>
 
               <Group id="rising" cls="g-rising" icon={<IconTrend />} title="요즘 뜨는 중"
                 desc={`${data.rising_base_week ? `${shortDate(data.rising_base_week)} 주(4주 전)` : '4주 전'}보다 ${data.rules.rising.minGain}계단 이상 오른 ${data.rules.rising.maxRank}위 안 브랜드.`}
                 empty={notes.has('NO_COMPARABLE_HISTORY') ? EMPTY.rising_nohist : EMPTY.rising}>
-                {data.rising.length ? <ul className="cards">{data.rising.map((c) => <RisingCard key={c.id} c={c} surfaces={data.surfaces} outside={data.rules.rising.outside} />)}</ul> : null}
+                {data.rising.length ? <ul className="cards">{data.rising.map((c) => <RisingCard key={c.id} c={c} surfaces={data.surfaces} outside={data.rules.rising.outside} onStory={onStory} />)}</ul> : null}
               </Group>
 
               <Group id="hidden" cls="g-hidden" icon={<IconGem />} title="아는 사람만 아는"
                 desc={`겹침 주의 브랜드와 같은 답변에 자주 나오지만, AI ${S}곳 중 ${Math.max(0, S - 2)}곳 이하에서만 나온 ${data.rules.hidden.minRank}~${data.rules.hidden.maxRank}위 브랜드.`}
                 empty={missing.has('graph') ? EMPTY.hidden_missing : EMPTY.hidden}>
-                {data.hidden.length ? <ul className="cards">{data.hidden.map((c) => <HiddenCard key={c.id} c={c} surfaces={data.surfaces} />)}</ul> : null}
+                {data.hidden.length ? <ul className="cards">{data.hidden.map((c) => <HiddenCard key={c.id} c={c} surfaces={data.surfaces} onStory={onStory} />)}</ul> : null}
               </Group>
             </>
           )}
@@ -123,17 +128,20 @@ export default function Result({ entry }) {
             {data.window ? <p>순위는 {shortDate(data.week_start)} 주, AI별 언급 수는 {shortDate(data.window.from_week)}~{shortDate(data.window.to_week)} 주(4주) 합계예요.</p> : null}
             <p><a href="/how">계산 방법 보기</a></p>
           </aside>
+          {!notes.has('TOO_FEW_BRANDS') ? <ShareBar entry={entry} onStory={onStory} toast={toast} /> : null}
+          <StoryDialog open={story.open} initialId={story.id} onClose={() => setStory({ open: false, id: null })} entry={entry} data={data} toast={toast} />
         </>
       ) : null}
 
-      <section className="pick" aria-labelledby="others">
+      {toastNode}
+      {status !== 'loading' ? <section className="pick" aria-labelledby="others">
         <h2 id="others">다른 선물도 확인해 보세요</h2>
         <ul className="tags">
           {CATALOG.filter((c) => c.key !== entry.key).map((c) => (
             <li key={c.key}><a className="tag" href={`/c/${c.slug}`}><strong>{c.label}</strong><span>{c.hint}</span></a></li>
           ))}
         </ul>
-      </section>
+      </section> : null}
     </>
   );
 }

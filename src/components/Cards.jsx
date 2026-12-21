@@ -1,12 +1,17 @@
 import { genrankBrandUrl } from '../../lib/catalog.js';
 import { moveLabel, overlapLevel, RISK_TEXT, wa } from '../lib.js';
 
+function Mine({ c, onStory }) {
+  if (!onStory || !c.coverage) return null;
+  return <button type="button" className="mini" onClick={() => onStory(c.id)}>이걸로 살 거라면? 겹침 위험도 이미지</button>;
+}
+
 function Top({ c }) {
   const mv = moveLabel(c.previous_rank, c.rank);
   return (
     <div className="card-top">
       <div className="rank num" aria-label={`이번 주 ${c.rank}위`}><small>이번 주</small>{c.rank}위</div>
-      <h3><a href={genrankBrandUrl(c.slug)} target="_blank" rel="noopener">{c.name}</a></h3>
+      <h3><a href={genrankBrandUrl(c.slug)} target="_blank" rel="noopener">{c.name}<span className="sr-only"> (GenRank.com 브랜드 페이지, 새 창)</span></a></h3>
       <span className={`move ${mv.cls}`} aria-label={mv.aria} title={mv.aria}>{mv.text}</span>
     </div>
   );
@@ -46,7 +51,7 @@ function Coverage({ c, surfaces, big = true }) {
   );
 }
 
-export function SafeCard({ c, surfaces }) {
+export function SafeCard({ c, surfaces, onStory }) {
   return (
     <li className="card">
       <Top c={c} />
@@ -55,6 +60,7 @@ export function SafeCard({ c, surfaces }) {
         <li>최근 4주 답변 <b className="num">{c.coverage.trials}</b>번 중 <b className="num">{c.coverage.mentions}</b>번 언급</li>
         {c.previous_rank != null ? <li>지난주 <b className="num">{c.previous_rank}</b>위</li> : null}
       </ul>
+      <Mine c={c} onStory={onStory} />
     </li>
   );
 }
@@ -92,7 +98,7 @@ export function Sparkline({ trend, outside = 50 }) {
   );
 }
 
-export function RisingCard({ c, surfaces, outside }) {
+export function RisingCard({ c, surfaces, outside, onStory }) {
   const from = c.is_new ? '새로 등장' : c.base_outside ? '4주 전 50위 밖' : `4주 전 ${c.base_rank}위`;
   return (
     <li className="card">
@@ -107,11 +113,12 @@ export function RisingCard({ c, surfaces, outside }) {
       <ul className="facts">
         {c.coverage ? <li>AI {surfaces.length}곳 중 <b>{c.coverage.surfaces_on}</b>곳, 최근 4주 <b className="num">{c.coverage.mentions}</b>번 언급</li> : null}
       </ul>
+      <Mine c={c} onStory={onStory} />
     </li>
   );
 }
 
-export function HiddenCard({ c, surfaces }) {
+export function HiddenCard({ c, surfaces, onStory }) {
   const [a, b] = c.co_with;
   return (
     <li className="card">
@@ -125,6 +132,7 @@ export function HiddenCard({ c, surfaces }) {
         <li>최근 4주 답변 <b className="num">{c.coverage.trials}</b>번 중 <b className="num">{c.coverage.mentions}</b>번 언급</li>
         {c.sources?.[0] ? <li>주로 인용된 곳: <b>{c.sources[0].domain}</b> ({c.sources[0].answers}번)</li> : null}
       </ul>
+      <Mine c={c} onStory={onStory} />
     </li>
   );
 }
