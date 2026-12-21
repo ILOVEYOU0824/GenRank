@@ -3,7 +3,7 @@ import { RULES, NOT_A_GIFT } from '../../lib/groups.js';
 import { useApi, weekLabel } from '../lib.js';
 
 export default function How() {
-  useEffect(() => { document.title = '계산 방법 — 선물 겹침 방지기'; }, []);
+  useEffect(() => { document.title = '계산 방법 | 선물 겹침 방지기'; }, []);
   const { data, status } = useApi('/api/status');
   const surfaces = data?.surfaces;
   const S = surfaces?.length;

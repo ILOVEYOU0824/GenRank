@@ -1,30 +1,73 @@
 import { useEffect } from 'react';
 import { CATALOG } from '../../lib/catalog.js';
+import { useApi, weekLabel } from '../lib.js';
+import { CatIcon, IconNext, IconShield, IconTrend, IconGem } from '../icons.jsx';
+import GiftStage from '../components/GiftStage.jsx';
+import Reveal from '../components/Reveal.jsx';
+
+const KINDS = [
+  { cls: 'g-safe', icon: <IconShield />, title: '겹침 주의', body: 'AI 대부분이 같이 꺼낸 브랜드예요. 무난하지만 받는 사람도 이미 받았을 수 있어요.' },
+  { cls: 'g-rising', icon: <IconTrend />, title: '요즘 뜨는 중', body: '4주 사이 AI 추천 순위가 크게 오른 브랜드예요.' },
+  { cls: 'g-hidden', icon: <IconGem />, title: '아는 사람만 아는', body: '같은 답변에 함께 나오지만 덜 흔하게 추천된 대안이에요.' },
+];
 
 export default function Home() {
-  useEffect(() => { document.title = '선물 겹침 방지기 — 남들도 AI한테 추천받은 선물인지 확인'; }, []);
+  useEffect(() => { document.title = '선물 겹침 방지기 | 남들도 AI한테 추천받은 선물인지 확인'; }, []);
+  const { data } = useApi('/api/status');
+  const surfaces = data?.surfaces ?? [];
   return (
     <>
       <section className="hero" aria-labelledby="hero-title">
-        <h1 id="hero-title">그 선물, 남들도 <mark>AI한테 추천받았을지</mark> 몰라요</h1>
-        <p>요즘은 다들 AI한테 선물을 물어봐요. AI들이 입을 모아 추천하는 브랜드일수록 받는 사람이 이미 받았을 확률이 커요. 사기 전에 확인해 보세요.</p>
-        <ol className="steps">
-          <li><b>1</b>선물 종류 고르기</li>
-          <li><b>2</b>겹칠 만한 브랜드 확인</li>
-          <li><b>3</b>덜 흔한 대안 찾기</li>
-        </ol>
+        <div className="hero-copy">
+          <h1 id="hero-title"><span>그 선물, 남들도</span> <span>AI한테 추천받았을지 몰라요.</span></h1>
+          <p className="sub">사기 전에, 겹칠 만한 브랜드인지 확인하세요.</p>
+          <div className="cta">
+            <a className="btn" href="#pick">선물 고르기</a>
+            <a className="more" href="/how">계산 방법 보기<IconNext /></a>
+          </div>
+        </div>
+        <GiftStage />
       </section>
 
-      <section className="pick" aria-labelledby="pick-title">
-        <h2 id="pick-title">어떤 선물을 고르고 있나요?</h2>
-        <ul className="tags">
-          {CATALOG.map((c) => (
-            <li key={c.key}>
-              <a className="tag" href={`/c/${c.slug}`}>
+      <section className="pick" id="pick" aria-labelledby="pick-title">
+        <Reveal as="h2" id="pick-title" className="sec-title">어떤 선물을 고르고 있나요?</Reveal>
+        <ul className="tiles">
+          {CATALOG.map((c, i) => (
+            <Reveal as="li" key={c.key} delay={i * 40}>
+              <a className="tile" href={`/c/${c.slug}`}>
+                <span className="tile-ico"><CatIcon k={c.slug} /></span>
                 <strong>{c.label}</strong>
-                <span>{c.hint}</span>
+                <span className="tile-hint">{c.hint}</span>
+                <span className="tile-go"><IconNext /></span>
               </a>
-            </li>
+            </Reveal>
+          ))}
+        </ul>
+      </section>
+
+      <section className="statement" aria-labelledby="st-title">
+        <Reveal as="h2" id="st-title" className="st-big">
+          {surfaces.length ? <>AI {surfaces.length}곳에 매주 물어본 답을<br />그대로 셉니다.</> : <>여러 AI에 매주 물어본 답을<br />그대로 셉니다.</>}
+        </Reveal>
+        <Reveal as="p" className="st-sub">
+          {data?.latest_week ? `${weekLabel(data.latest_week)} 측정 기준. ` : ''}AI가 많이 추천할수록 남들도 고를 가능성이 커요. 좋다 나쁘다는 판단하지 않아요.
+        </Reveal>
+        {surfaces.length ? (
+          <Reveal as="ul" className="chips" aria-label="측정한 AI 서비스">
+            {surfaces.map((s) => <li key={s.model_id}>{s.name}</li>)}
+          </Reveal>
+        ) : null}
+      </section>
+
+      <section className="kinds" aria-labelledby="kinds-title">
+        <Reveal as="h2" id="kinds-title" className="sec-title">결과는 세 묶음으로 보여 드려요.</Reveal>
+        <ul className="gallery">
+          {KINDS.map((k, i) => (
+            <Reveal as="li" key={k.title} className={`kind ${k.cls}`} delay={i * 80}>
+              <span className="kind-ico">{k.icon}</span>
+              <h3>{k.title}</h3>
+              <p>{k.body}</p>
+            </Reveal>
           ))}
         </ul>
       </section>

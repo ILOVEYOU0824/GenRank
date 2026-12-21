@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { makeStory, GROUP_TEXT } from '../story.js';
+import { IconShare, IconImage } from '../icons.jsx';
 
 export function useToast() {
   const [msg, setMsg] = useState('');
@@ -29,8 +30,8 @@ export async function shareLink(entry, toast) {
 export function ShareBar({ entry, onStory, toast }) {
   return (
     <div className="share" aria-label="공유">
-      <button type="button" className="btn" onClick={() => shareLink(entry, toast)}>친구에게 링크 보내기</button>
-      <button type="button" className="btn ghost" onClick={() => onStory(null)}>스토리 이미지 만들기</button>
+      <button type="button" className="btn" onClick={() => shareLink(entry, toast)}><IconShare />링크 보내기</button>
+      <button type="button" className="btn ghost" onClick={() => onStory(null)}><IconImage />스토리 이미지</button>
     </div>
   );
 }

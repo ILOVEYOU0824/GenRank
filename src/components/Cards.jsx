@@ -1,19 +1,30 @@
 import { genrankBrandUrl } from '../../lib/catalog.js';
 import { moveLabel, overlapLevel, RISK_TEXT, wa } from '../lib.js';
+import { IconImage, IconOut } from '../icons.jsx';
 
 function Mine({ c, onStory }) {
   if (!onStory || !c.coverage) return null;
-  return <button type="button" className="mini" onClick={() => onStory(c.id)}>이걸로 살 거라면? 겹침 위험도 이미지</button>;
+  return (
+    <button type="button" className="mini" onClick={() => onStory(c.id)}>
+      <IconImage />이걸로 살 거라면? 위험도 이미지
+    </button>
+  );
 }
 
 function Top({ c }) {
   const mv = moveLabel(c.previous_rank, c.rank);
   return (
-    <div className="card-top">
-      <div className="rank num" aria-label={`이번 주 ${c.rank}위`}><small>이번 주</small>{c.rank}위</div>
-      <h3><a href={genrankBrandUrl(c.slug)} target="_blank" rel="noopener">{c.name}<span className="sr-only"> (GenRank.com 브랜드 페이지, 새 창)</span></a></h3>
-      <span className={`move ${mv.cls}`} aria-label={mv.aria} title={mv.aria}>{mv.text}</span>
-    </div>
+    <>
+      <div className="card-top">
+        <span className="rank">이번 주 <b className="num">{c.rank}위</b></span>
+        <span className={`move ${mv.cls}`} aria-label={mv.aria} title={mv.aria}>{mv.text}</span>
+      </div>
+      <h3>
+        <a href={genrankBrandUrl(c.slug)} target="_blank" rel="noopener">
+          {c.name}<IconOut /><span className="sr-only"> (GenRank.com 브랜드 페이지, 새 창)</span>
+        </a>
+      </h3>
+    </>
   );
 }
 
@@ -27,24 +38,26 @@ export function Meter({ c, surfaces }) {
       <div className="meter-bar" role="img" aria-label={`AI ${S}곳 중 ${on.size}곳 답변에 등장`}>
         {surfaces.map((s) => <i key={s.model_id} className={on.has(s.model_id) ? 'on' : ''} title={`${s.name}: ${on.has(s.model_id) ? '나옴' : '안 나옴'}`} />)}
       </div>
-      <ul className="facts">
-        {off.length === 0 ? <li><b>{S}곳 모두</b> 답변에 나왔어요</li>
-          : yes.length > off.length ? <li>안 나온 곳: <b>{off.join(', ')}</b></li>
-          : <li>나온 곳: <b>{yes.join(', ') || '없음'}</b></li>}
-      </ul>
+      <p className="meter-note">
+        {off.length === 0 ? <><b>{S}곳 모두</b> 답변에 나왔어요</>
+          : yes.length > off.length ? <>안 나온 곳: <b>{off.join(', ')}</b></>
+          : <>나온 곳: <b>{yes.join(', ') || '없음'}</b></>}
+      </p>
     </div>
   );
 }
 
-function Coverage({ c, surfaces, big = true }) {
+function Coverage({ c, surfaces }) {
   const lv = overlapLevel(c.coverage);
   if (!c.coverage) return null;
   return (
     <>
       <div className="stat">
-        {big ? <span className="big num">{c.coverage.surfaces_on}<small>/{surfaces.length}곳</small></span> : null}
-        <span className="lbl">AI 답변에 등장</span>
-        {lv ? <span className={`risk ${lv}`}>{RISK_TEXT[lv]}</span> : null}
+        <span className="big num">{c.coverage.surfaces_on}<small>/{surfaces.length}곳</small></span>
+        <span className="stat-side">
+          <span className="lbl">AI 답변에 등장</span>
+          {lv ? <span className={`risk ${lv}`}>{RISK_TEXT[lv]}</span> : null}
+        </span>
       </div>
       <Meter c={c} surfaces={surfaces} />
     </>
@@ -69,7 +82,7 @@ export function Sparkline({ trend, outside = 50 }) {
   const pts = trend.map((t) => ({ ...t, y: t.rank == null ? null : Math.min(t.rank, outside + 1) }));
   const vals = pts.filter((p) => p.y != null).map((p) => p.y);
   if (vals.length < 2) return null;
-  const W = 300, H = 64, pad = 6;
+  const W = 300, H = 72, pad = 7;
   const maxY = Math.max(...vals), minY = Math.min(...vals);
   const span = Math.max(1, maxY - minY);
   const x = (i) => pad + (i * (W - pad * 2)) / Math.max(1, pts.length - 1);
@@ -81,17 +94,14 @@ export function Sparkline({ trend, outside = 50 }) {
   });
   if (cur.length) segs.push(cur);
   const last = pts.length - 1;
+  const lastPt = pts[last].y == null ? null : pts[last];
   const label = pts.map((p) => `${p.week_start.slice(5).replace('-', '.')} ${p.rank == null ? '순위 없음' : p.rank > outside ? `${outside}위 밖` : `${p.rank}위`}`).join(', ');
   return (
-    <figure className="spark" style={{ margin: '12px 0 2px' }}>
+    <figure className="spark">
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={`주별 순위: ${label}`}>
-        <line x1={pad} x2={W - pad} y1={y(minY)} y2={y(minY)} stroke="#e6d8c3" strokeDasharray="3 4" vectorEffect="non-scaling-stroke" />
-        {segs.map((s, i) => (
-          <polyline key={i} points={s.join(' ')} fill="none" stroke="#2b6e4c" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-        ))}
-        {pts.map((p, i) => (p.y == null ? null : (
-          <circle key={i} cx={x(i)} cy={y(p.y)} r={i === last ? 4.5 : 2.5} fill={i === last ? '#2b6e4c' : '#fffdf9'} stroke="#2b6e4c" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
-        )))}
+        <line className="spark-base" x1={pad} x2={W - pad} y1={y(minY)} y2={y(minY)} vectorEffect="non-scaling-stroke" />
+        {segs.map((s, i) => <polyline key={i} className="spark-line" points={s.join(' ')} vectorEffect="non-scaling-stroke" />)}
+        {lastPt ? <circle className="spark-dot" cx={x(last)} cy={y(lastPt.y)} r="4.5" vectorEffect="non-scaling-stroke" /> : null}
       </svg>
       <figcaption className="axis"><span>{pts[0].week_start.slice(5).replace('-', '.')}</span><span>위로 갈수록 높은 순위</span><span>{pts[last].week_start.slice(5).replace('-', '.')}</span></figcaption>
     </figure>
@@ -104,9 +114,8 @@ export function RisingCard({ c, surfaces, outside, onStory }) {
     <li className="card">
       <Top c={c} />
       <div className="climb">
-        <span className="from num">{from} →</span>
-        <span className="to num">{c.rank}위</span>
-        <span className="gain num">+{c.gain}계단</span>
+        <span className="gain num">+{c.gain}<small>계단</small></span>
+        <span className="from">{from}에서 <b className="num">{c.rank}위</b>로</span>
       </div>
       <Sparkline trend={c.trend} outside={outside} />
       {c.coverage ? <Meter c={c} surfaces={surfaces} /> : null}
@@ -125,7 +134,7 @@ export function HiddenCard({ c, surfaces, onStory }) {
       <Top c={c} />
       <p className="with">
         {a.name}{wa(a.name)} 같은 답변에 <b className="num">{a.answers}번</b>
-        {b ? <>, {b.name}{wa(b.name)} <b className="num">{b.answers}번</b></> : null} 함께 나왔어요
+        {b ? <>, {b.name}{wa(b.name)} <b className="num">{b.answers}번</b></> : null} 함께 나왔어요.
       </p>
       <Coverage c={c} surfaces={surfaces} />
       <ul className="facts">

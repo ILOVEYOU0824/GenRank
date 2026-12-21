@@ -15,7 +15,9 @@ export function go(to, { hash } = {}) {
   if (to === window.location.pathname && !hash) return;
   window.history.pushState({}, '', to + (hash ? `#${hash}` : ''));
   window.dispatchEvent(new PopStateEvent('popstate'));
-  if (!hash) window.scrollTo(0, 0);
+  if (!hash) { window.scrollTo(0, 0); return; }
+  // 다른 화면에서 온 '#…' 링크: 새 화면이 그려진 다음 그 위치로
+  requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById(hash)?.scrollIntoView()));
 }
 // 같은 사이트 안 링크는 새로고침 없이 이동
 export function onLinkClick(e) {
@@ -25,7 +27,7 @@ export function onLinkClick(e) {
   if (url.origin !== window.location.origin || url.pathname.startsWith('/api/')) return;
   if (url.pathname === window.location.pathname && url.hash) return; // 같은 페이지 안 이동
   e.preventDefault();
-  go(url.pathname);
+  go(url.pathname, { hash: url.hash.slice(1) || undefined });
 }
 
 // ── API ──
