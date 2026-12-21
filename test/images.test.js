@@ -101,3 +101,12 @@ test('없는 선물 종류는 404', async () => {
   const s = setup();
   await assert.rejects(getImages(s.deps(), 'services-health-dental'), { status: 404 });
 });
+
+test('정사각형에 가까운 상품 사진을 먼저 고르고, 모델·배너처럼 길쭉한 사진은 뺀다', () => {
+  const wide = shop({ image_url: 'https://img.example.com/wide.jpg', width: 1500, height: 800 }); // 1.88
+  const tall = shop({ image_url: 'https://img.example.com/tall.jpg', width: 700, height: 1000 }); // 0.7
+  const sq = shop({ image_url: 'https://img.example.com/sq.jpg', width: 900, height: 860 });
+  assert.equal(pickImage([wide, tall, sq]).image, 'https://img.example.com/sq.jpg');
+  assert.equal(pickImage([wide, tall]).image, 'https://img.example.com/tall.jpg', '정사각형이 없으면 0.6~1.6 안의 사진');
+  assert.equal(pickImage([wide]), null);
+});

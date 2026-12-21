@@ -16,3 +16,8 @@ test('링크는 네이버 쇼핑 검색 주소이고 검색어는 인코딩된�
   assert.equal(u.searchParams.get('query'), '조 말론 런던 향수');
   assert.equal(new URL(shoppingSearchUrl('A&B', '')).searchParams.get('query'), 'A&B');
 });
+
+test('숫자가 든 모델 이름에는 선물 종류를 붙이지 않는다', () => {
+  assert.equal(shopQuery('소니 WH-1000XM6', '이어폰'), '소니 WH-1000XM6');
+  assert.equal(shopQuery('Tory Burch', '가방'), 'Tory Burch 가방');
+});

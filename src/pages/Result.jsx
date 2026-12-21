@@ -65,7 +65,7 @@ export default function Result({ entry }) {
   const notes = new Set(data?.notes ?? []);
   const missing = new Set(data?.cache?.missing ?? []);
   const ok = status === 'done' && data && !notes.has('TOO_FEW_BRANDS');
-  const imgs = useImages(entry.key, ok);
+  const imgs = { ...useImages(entry.key, ok), slug: entry.slug };
 
   return (
     <>
