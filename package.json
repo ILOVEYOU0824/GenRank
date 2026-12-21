@@ -3,11 +3,20 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test test/*.test.js",
-    "dev:api": "wrangler pages dev public --port 8788",
+    "dev": "vite",
+    "dev:api": "wrangler pages dev --port 8788",
+    "build": "node scripts/clean-dist.mjs && vite build",
+    "preview": "npm run build && wrangler pages dev --port 8788",
+    "test": "node --test --test-reporter=spec test/*.test.js",
     "try": "node scripts/try-groups.mjs"
   },
   "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "vite": "^8.4.4",
     "wrangler": "^4.176.0"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   }
 }

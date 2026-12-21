@@ -1,0 +1,139 @@
+import { useEffect } from 'react';
+import { CATALOG } from '../../lib/catalog.js';
+import { useApi, weekLabel, shortDate, eun } from '../lib.js';
+import { SafeCard, RisingCard, HiddenCard } from '../components/Cards.jsx';
+import { IconShield, IconTrend, IconGem, IconBack } from '../icons.jsx';
+
+const EMPTY = {
+  safe: '이번 주에는 AI 대부분이 같이 꼽은 브랜드가 없어요. 겹칠 걱정이 덜한 카테고리예요.',
+  rising: '이번 주에는 4주 전보다 크게 오른 브랜드가 없어요.',
+  rising_nohist: '측정 방식이 바뀌었거나 기록이 부족해서 순위 변화는 다음 주부터 보여 드려요.',
+  hidden: '이번 주에는 겹침 주의 브랜드와 함께 나오면서 덜 흔한 브랜드를 찾지 못했어요.',
+  hidden_missing: '이번 주에는 함께 언급된 브랜드 정보를 받지 못했어요.',
+};
+
+function Group({ id, cls, icon, title, desc, children, empty }) {
+  return (
+    <section className={`group ${cls}`} id={id} aria-labelledby={`${id}-h`}>
+      <div className="group-head">
+        <span className="badge-ico">{icon}</span>
+        <div>
+          <h2 id={`${id}-h`}>{title}</h2>
+          <p>{desc}</p>
+        </div>
+      </div>
+      {children ?? <p className="empty">{empty}</p>}
+    </section>
+  );
+}
+
+function Loading({ slow, label }) {
+  return (
+    <div aria-busy="true" aria-live="polite">
+      <p className="loading-msg">{slow ? `처음 불러오는 ${label} 데이터라 몇 초 걸려요…` : 'AI 답변 속 언급을 세는 중…'}</p>
+      <div className="sk" style={{ height: 120, marginBottom: 14 }} />
+      <div className="sk" style={{ height: 160, marginBottom: 12 }} />
+      <div className="sk" style={{ height: 160 }} />
+    </div>
+  );
+}
+
+function ErrorBox({ error, retry }) {
+  const cooling = ['RATE_LIMITED', 'COOLDOWN', 'QUOTA_EXCEEDED', 'QUOTA_RESERVE', 'UNAVAILABLE'].includes(error.code);
+  const title = error.code === 'OFFLINE' ? '인터넷 연결이 끊겼어요' : cooling ? 'GenRank.com이 잠시 쉬는 중이에요' : '데이터를 불러오지 못했어요';
+  const mins = error.retryAfter ? Math.max(1, Math.ceil(error.retryAfter / 60)) : null;
+  return (
+    <div className="oops" role="alert">
+      <h2>{title}</h2>
+      <p>{error.code === 'OFFLINE' ? '연결을 확인한 뒤 다시 시도해 주세요.' : mins ? `약 ${mins}분 뒤에 다시 시도해 주세요.` : '조금 뒤에 다시 시도해 주세요.'}</p>
+      <div className="btns">
+        <button type="button" className="btn" onClick={retry}>다시 시도</button>
+        <a className="btn ghost" href="/">다른 선물 보기</a>
+      </div>
+    </div>
+  );
+}
+
+export default function Result({ entry }) {
+  const { status, data, error, slow, retry } = useApi(`/api/groups/${entry.key}`);
+  useEffect(() => { document.title = `${entry.label} 선물, 겹칠까? — 선물 겹침 방지기`; }, [entry]);
+
+  const S = data?.surfaces?.length ?? 0;
+  const top = data?.safe?.[0];
+  const notes = new Set(data?.notes ?? []);
+  const missing = new Set(data?.cache?.missing ?? []);
+
+  return (
+    <>
+      <a className="back" href="/"><IconBack />다른 선물</a>
+      <div className="head">
+        <p className="kicker">{entry.hint}</p>
+        <h1>{entry.label} 선물, 겹칠까?</h1>
+        {data ? <p className="meta">{weekLabel(data.week_start)} 측정 · AI 서비스 {S}곳 · 브랜드 {data.brands_total}개</p> : null}
+      </div>
+
+      {status === 'loading' ? <Loading slow={slow} label={entry.label} /> : null}
+      {status === 'error' ? <ErrorBox error={error} retry={retry} /> : null}
+
+      {status === 'done' && data ? (
+        <>
+          {data.cache.state === 'stale' ? (
+            <p className="notice" role="status">GenRank.com에서 새 데이터를 받지 못해 <b>{weekLabel(data.week_start)}</b> 결과를 보여 드려요.</p>
+          ) : null}
+          {data.cache.genrank_stale ? <p className="notice" role="status">GenRank.com이 미리 계산해 둔 답을 보여 드려요. 숫자는 {weekLabel(data.week_start)} 측정이에요.</p> : null}
+          {data.cache.state === 'partial' && missing.size ? <p className="notice" role="status">일부 데이터를 받지 못해 비어 있는 묶음이 있어요. 잠시 뒤 다시 확인해 주세요.</p> : null}
+
+          {notes.has('TOO_FEW_BRANDS') ? (
+            <div className="oops"><h2>아직 AI 답변에 나온 브랜드가 적어요</h2><p>이 선물 종류는 다음 주에 다시 확인해 주세요.</p><div className="btns"><a className="btn ghost" href="/">다른 선물 보기</a></div></div>
+          ) : (
+            <>
+              {top ? (
+                <div className="verdict">
+                  <p className="big">{top.name}{eun(top.name)} AI {S}곳 중 <em>{top.coverage.surfaces_on}곳</em> 답변에 나왔어요</p>
+                  <p>이번 주 {entry.label} 선물로 가장 겹치기 쉬운 브랜드예요. 덜 흔한 걸 찾는다면 아래 &lsquo;아는 사람만 아는&rsquo; 브랜드를 보세요.</p>
+                </div>
+              ) : null}
+              <nav className="jump" aria-label="묶음 바로가기">
+                <a href="#safe">겹침 주의</a><a href="#rising">요즘 뜨는 중</a><a href="#hidden">아는 사람만 아는</a>
+              </nav>
+
+              <Group id="safe" cls="g-safe" icon={<IconShield />} title="겹침 주의 · 안전빵"
+                desc={`AI ${S}곳 중 ${Math.max(1, S - data.rules.safe.missAllowed)}곳 이상이 답변에 꺼낸 ${data.rules.safe.maxRank}위 안 브랜드. 무난하지만 받는 사람도 이미 받았을 수 있어요.`}
+                empty={EMPTY.safe}>
+                {data.safe.length ? <ul className="cards">{data.safe.map((c) => <SafeCard key={c.id} c={c} surfaces={data.surfaces} />)}</ul> : null}
+              </Group>
+
+              <Group id="rising" cls="g-rising" icon={<IconTrend />} title="요즘 뜨는 중"
+                desc={`${data.rising_base_week ? `${shortDate(data.rising_base_week)} 주(4주 전)` : '4주 전'}보다 ${data.rules.rising.minGain}계단 이상 오른 ${data.rules.rising.maxRank}위 안 브랜드.`}
+                empty={notes.has('NO_COMPARABLE_HISTORY') ? EMPTY.rising_nohist : EMPTY.rising}>
+                {data.rising.length ? <ul className="cards">{data.rising.map((c) => <RisingCard key={c.id} c={c} surfaces={data.surfaces} outside={data.rules.rising.outside} />)}</ul> : null}
+              </Group>
+
+              <Group id="hidden" cls="g-hidden" icon={<IconGem />} title="아는 사람만 아는"
+                desc={`겹침 주의 브랜드와 같은 답변에 자주 나오지만, AI ${S}곳 중 ${Math.max(0, S - 2)}곳 이하에서만 나온 ${data.rules.hidden.minRank}~${data.rules.hidden.maxRank}위 브랜드.`}
+                empty={missing.has('graph') ? EMPTY.hidden_missing : EMPTY.hidden}>
+                {data.hidden.length ? <ul className="cards">{data.hidden.map((c) => <HiddenCard key={c.id} c={c} surfaces={data.surfaces} />)}</ul> : null}
+              </Group>
+            </>
+          )}
+
+          <aside className="source" aria-label="데이터 출처">
+            <p className="src">출처: <a href={data.attribution.url} target="_blank" rel="noopener">GenRank.com</a> · {weekLabel(data.week_start)} 측정</p>
+            <p>AI 답변 속 언급 횟수 기준이며 품질 평가가 아닙니다. 판매 순위나 브랜드에 대한 평가도 아니에요.</p>
+            {data.window ? <p>순위는 {shortDate(data.week_start)} 주, AI별 언급 수는 {shortDate(data.window.from_week)}~{shortDate(data.window.to_week)} 주(4주) 합계예요.</p> : null}
+            <p><a href="/how">계산 방법 보기</a></p>
+          </aside>
+        </>
+      ) : null}
+
+      <section className="pick" aria-labelledby="others">
+        <h2 id="others">다른 선물도 확인해 보세요</h2>
+        <ul className="tags">
+          {CATALOG.filter((c) => c.key !== entry.key).map((c) => (
+            <li key={c.key}><a className="tag" href={`/c/${c.slug}`}><strong>{c.label}</strong><span>{c.hint}</span></a></li>
+          ))}
+        </ul>
+      </section>
+    </>
+  );
+}
