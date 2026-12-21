@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { RULES, NOT_A_GIFT } from '../../lib/groups.js';
+import { MAX_Q } from '../../lib/insights.js';
 import { useApi, weekLabel } from '../lib.js';
 
 export default function How() {
@@ -81,6 +82,22 @@ export default function How() {
         <li>같은 브랜드로 보이는 이름(예: &lsquo;린트&rsquo;와 &lsquo;린트 엑설런스&rsquo;)은 한 번만 보여요. 숫자는 바꾸지 않아요.</li>
         <li>선물로 살 수 없는 이름은 빼요: {[...NOT_A_GIFT].join(', ')}</li>
         <li>상품 사진을 구하지 못한 브랜드 몇 개는 결과 화면에서 빼요. 빠진 자리는 다른 브랜드로 채우지 않고, 남은 브랜드의 순위 숫자도 바꾸지 않아요.</li>
+      </ul>
+
+      <h2>AI한테 실제로 물어본 질문</h2>
+      <p>GenRank.com은 매주 같은 질문을 AI 서비스마다 똑같이 물어봐요. 그 선물 종류의 질문 중 최대 {MAX_Q}개를 보여 줘요.</p>
+      <ul>
+        <li>지금 측정 중인 질문만 써요. &lsquo;선물&rsquo;이 들어간 질문을 먼저, 그다음 GenRank.com 질문 점수가 높은 순서로 골라요.</li>
+        <li>AI마다 답에 나온 이름을 AI가 꼽은 순서대로 최대 5개 보여 줘요. 이름은 AI가 답한 그대로라 상품 이름일 때도 있어요.</li>
+        <li>결과 카드에 있는 브랜드면 그 묶음 색으로 칠해요. &lsquo;N곳 중 M곳 답에 나왔어요&rsquo;는 그 질문에 답한 AI를 하나씩 세었어요.</li>
+      </ul>
+
+      <h2>AI가 보고 답한 곳</h2>
+      <p>그 선물 종류 질문의 AI 답들이 출처로 단 사이트예요(GenRank.com citations). 비율로 바꾸지 않고 개수 그대로 보여 줘요.</p>
+      <ul>
+        <li>&lsquo;N개 답&rsquo;: 그 주에 그 사이트를 인용한 답의 수. &lsquo;AI M곳&rsquo;: 그 사이트를 인용한 AI 서비스 수.</li>
+        <li>&lsquo;포털·블로그 5/8&rsquo;: 그 AI가 그 주에 한 답 8개 중 5개가 포털·블로그 유형 사이트를 인용했다는 뜻이에요. 한 답이 여러 유형을 인용할 수 있어서 더하면 답 수보다 클 수 있어요.</li>
+        <li>사이트 유형(포털·블로그, 쇼핑몰, 소셜·영상 등)은 GenRank.com이 나눈 그대로예요.</li>
       </ul>
 
       <h2>카드 사진</h2>

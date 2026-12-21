@@ -27,7 +27,11 @@ GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작. 마감 2027-0
   - `/categories/{key}/history` : `weeks[]`(주별 methodology_version), `points[]`(week_start, entity_id, rank, score). top ≤50
   - `/categories/{key}/matrix` : 최근 4주 창. `surfaces[]`, `rows[].cells[]` = {model_id, trials, mentions}. trials는 같은 카테고리에서 행마다 동일
   - `/categories/{key}/graph` : 최근 4주 함께 언급 그래프. `nodes[].answers`, `edges[]`{a,b,answers,questions,surfaces}, `sources`(도메인)
-  - `/categories/{key}/citations` : 주별 인용 출처 도메인 (출처 묶음에 쓸 수 있음)
+  - `/categories/{key}/citations` : 주별 인용 출처 도메인 . `answers[]`(AI별 답 수), `types[].by_model`, `domains[]`
+  - `/categories/{key}/questions`, `/questions/results?slugs=` (질문 하나 = 1건) : 실제 질문과 AI별 답에 나온 브랜드
+- 실제 질문·인용 출처 (lib/insights.js, /api/insights/{key}): 카테고리 × 주 한 번, 최대 6건(질문 목록 1 + 질문 4 + 출처 1)
+  - `ins1:{key}:{week}` KV 8일 보관, 하루 상한 `cap:ins:{day}` 평일 300·일요일 12 (세 묶음 몫을 남김)
+  - 실패해도 결과 화면은 그대로, 두 섹션만 안 보임
 - 비교 규칙
   - score는 같은 카테고리·같은 주 안에서만 비교
   - methodology 메이저 버전이 바뀐 주끼리는 순위 비교 금지(그래프·변화 계산을 거기서 끊음).

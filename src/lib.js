@@ -126,6 +126,21 @@ export function useImages(key, enabled) {
   return st;
 }
 
+/** 실제 질문·인용 출처. 실패하면 조용히 'off' (결과 화면은 그대로) */
+export function useInsights(key, enabled) {
+  const [st, setSt] = useState({ status: 'loading' });
+  useEffect(() => {
+    if (!enabled) return undefined;
+    const ctrl = new AbortController();
+    setSt({ status: 'loading' });
+    getJSON(`/api/insights/${key}`, { signal: ctrl.signal })
+      .then((d) => setSt(d.available ? { status: 'done', ...d } : { status: 'off' }))
+      .catch((e) => { if (e.name !== 'AbortError') setSt({ status: 'off' }); });
+    return () => ctrl.abort();
+  }, [key, enabled]);
+  return st;
+}
+
 export function moveLabel(prev, now) {
   if (prev == null) return { cls: 'new', text: 'NEW', aria: '지난주엔 순위 없음' };
   const d = prev - now;

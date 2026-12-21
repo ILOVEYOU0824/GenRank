@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { CATALOG } from '../../lib/catalog.js';
-import { useApi, useImages, weekLabel, shortDate, eun } from '../lib.js';
+import { useApi, useImages, useInsights, weekLabel, shortDate, eun } from '../lib.js';
 import { SafeCard, RisingCard, HiddenCard } from '../components/Cards.jsx';
 import { IconShield, IconTrend, IconGem, IconBack, IconRetry, CatIcon, IconOut } from '../icons.jsx';
 import { ShareBar, StoryDialog, useToast } from '../components/Share.jsx';
 import Reveal from '../components/Reveal.jsx';
+import { AskedQuestions, CitedSources } from '../components/Insights.jsx';
 
 const EMPTY = {
   safe: '이번 주에는 AI 대부분이 같이 꼽은 브랜드가 없어요. 겹칠 걱정이 덜한 카테고리예요.',
@@ -66,6 +67,7 @@ export default function Result({ entry }) {
   const missing = new Set(data?.cache?.missing ?? []);
   const ok = status === 'done' && data && !notes.has('TOO_FEW_BRANDS');
   const imgs = { ...useImages(entry.key, ok), slug: entry.slug };
+  const ins = useInsights(entry.key, ok);
 
   return (
     <>
@@ -136,6 +138,9 @@ export default function Result({ entry }) {
                 empty={missing.has('graph') ? EMPTY.hidden_missing : EMPTY.hidden}>
                 {data.hidden.length ? <ul className="cards">{data.hidden.map((c) => <HiddenCard key={c.id} c={c} surfaces={data.surfaces} onStory={onStory} shop={entry.shop} imgs={imgs} />)}</ul> : null}
               </Group>
+
+              {ins.status === 'done' ? <AskedQuestions ins={ins} data={data} /> : null}
+              {ins.status === 'done' ? <CitedSources ins={ins} data={data} /> : null}
             </>
           )}
 
