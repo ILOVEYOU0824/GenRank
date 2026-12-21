@@ -38,6 +38,15 @@ function Loading({ slow, label }) {
 }
 
 function ErrorBox({ error, retry }) {
+  if (error.code === 'UNKNOWN_CATEGORY' || error.code === 'DAILY_CAP') {
+    return (
+      <div className="oops" role="alert">
+        <h2>{error.code === 'DAILY_CAP' ? '오늘은 새 선물 종류를 더 불러올 수 없어요.' : 'GenRank.com에 없는 선물 종류예요.'}</h2>
+        <p>{error.code === 'DAILY_CAP' ? 'GenRank.com 하루 이용 한도를 지키려고 막아 뒀어요. 준비된 선물은 지금도 볼 수 있고, 내일 다시 열려요.' : '주소가 바뀌었거나 잘못 입력됐을 수 있어요.'}</p>
+        <div className="btns"><a className="btn" href="/#pick">다른 선물 보기</a></div>
+      </div>
+    );
+  }
   const cooling = ['RATE_LIMITED', 'COOLDOWN', 'QUOTA_EXCEEDED', 'QUOTA_RESERVE', 'UNAVAILABLE'].includes(error.code);
   const title = error.code === 'OFFLINE' ? '인터넷 연결이 끊겼어요.' : cooling ? 'GenRank.com이 잠시 쉬는 중이에요.' : '데이터를 불러오지 못했어요.';
   const mins = error.retryAfter ? Math.max(1, Math.ceil(error.retryAfter / 60)) : null;
@@ -53,9 +62,12 @@ function ErrorBox({ error, retry }) {
   );
 }
 
-export default function Result({ entry }) {
-  const { status, data, error, slow, retry } = useApi(`/api/groups/${entry.key}`);
-  useEffect(() => { document.title = `${entry.label} 선물, 겹칠까? | 선물 겹침 방지기`; }, [entry]);
+export default function Result({ entry: base }) {
+  const { status, data, error, slow, retry } = useApi(`/api/groups/${base.key}`);
+  // 직접 검색한 선물 종류는 이름·분류·쇼핑 검색어를 서버 응답에서 채운다
+  const dc = data?.category;
+  const entry = dc ? { ...base, label: base.label ?? dc.label, hint: base.hint || dc.hint, shop: base.shop ?? dc.shop } : { ...base, label: base.label ?? '이 선물' };
+  useEffect(() => { document.title = `${entry.label} 선물, 겹칠까? | 선물 겹침 방지기`; }, [entry.label]);
   const [story, setStory] = useState({ open: false, id: null });
   const onStory = (id) => setStory({ open: true, id });
   const [toastNode, toast] = useToast();
@@ -71,7 +83,7 @@ export default function Result({ entry }) {
     <>
       <nav className="lnav" aria-label="결과 바로가기">
         <div className="lnav-in">
-          <a className="lnav-title" href="/#pick" aria-label={`${entry.label}, 다른 선물 고르기`}><IconBack />{entry.label}</a>
+          <a className="lnav-title" href="/#pick" aria-label={`${entry.label}, 다른 선물 고르기`}><IconBack /><span className="lnav-t">{entry.label}</span></a>
           {ok ? (
             <div className="lnav-links">
               <a href="#safe">겹침 주의</a><a href="#rising">뜨는 중</a><a href="#hidden">아는 사람만</a>
@@ -83,7 +95,7 @@ export default function Result({ entry }) {
       <header className="r-head">
         <span className="r-ico"><CatIcon k={entry.slug} /></span>
         <p className="eyebrow">{entry.hint}</p>
-        <h1>{entry.label} 선물, 겹칠까?</h1>
+        <h1>{entry.label === '이 선물' ? '이 선물' : `${entry.label} 선물`}, 겹칠까?</h1>
         {data ? <p className="meta">{weekLabel(data.week_start)} 측정 · AI 서비스 {S}곳 · 브랜드 {data.brands_total}개</p> : null}
       </header>
 

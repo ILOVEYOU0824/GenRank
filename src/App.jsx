@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { usePath, onLinkClick } from './lib.js';
-import { catalogBySlug } from '../lib/catalog.js';
+import { catalogBySlug, isKeyFormat } from '../lib/catalog.js';
 import Home from './pages/Home.jsx';
 import Result from './pages/Result.jsx';
 import How from './pages/How.jsx';
@@ -17,13 +17,21 @@ function NotFound() {
   );
 }
 
+function searchedEntry(key) {
+  let label = null;
+  try { label = sessionStorage.getItem(`cat:${key}`); } catch { /* 없음 */ }
+  return { key, slug: key, label, hint: '', shop: null, searched: true };
+}
+
 export default function App() {
   const path = usePath();
   let page;
   let kind = 'other';
-  const m = path.match(/^\/c\/([a-z-]+)\/?$/);
+  const m = path.match(/^\/c\/([a-z0-9-]+)\/?$/);
   if (path === '/' || path === '') { page = <Home />; kind = 'home'; }
   else if (m && catalogBySlug(m[1])) { page = <Result key={m[1]} entry={catalogBySlug(m[1])} />; kind = 'result'; }
+  // 직접 검색해서 연 선물 종류: 이름은 검색 화면에서 기억해 둔 것, 없으면 서버 응답에서
+  else if (m && isKeyFormat(m[1])) { page = <Result key={m[1]} entry={searchedEntry(m[1])} />; kind = 'result'; }
   else if (path === '/how' || path === '/how/') { page = <How />; kind = 'how'; }
   else page = <NotFound />;
 
