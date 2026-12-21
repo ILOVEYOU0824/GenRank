@@ -2,7 +2,7 @@
 import {
   GiftIcon, CopyIcon, TrendUpIcon, BinocularsIcon, CaretLeftIcon, CaretRightIcon,
   CookieIcon, DropIcon, DiamondIcon, HandbagIcon, HandSoapIcon, WineIcon, BrandyIcon, PillIcon,
-  ShareNetworkIcon, ImageSquareIcon, ShoppingBagIcon, ArrowUpRightIcon, ArrowClockwiseIcon, MagnifyingGlassIcon,
+  ShareNetworkIcon, ImageSquareIcon, ShoppingBagIcon, ArrowUpRightIcon, ArrowClockwiseIcon,
 } from '@phosphor-icons/react';
 
 const p = { 'aria-hidden': true, focusable: false };
@@ -16,7 +16,6 @@ export const IconShare = () => <ShareNetworkIcon {...p} weight="bold" />;
 export const IconImage = () => <ImageSquareIcon {...p} weight="bold" />;
 export const IconOut = () => <ArrowUpRightIcon {...p} weight="bold" />;
 export const IconBag = () => <ShoppingBagIcon {...p} weight="duotone" />;
-export const IconSearch = () => <MagnifyingGlassIcon {...p} weight="bold" />;
 export const IconRetry = () => <ArrowClockwiseIcon {...p} weight="bold" />;
 
 const CAT = {

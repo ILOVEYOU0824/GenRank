@@ -4,7 +4,6 @@ import { useApi, weekLabel } from '../lib.js';
 import { CatIcon, IconNext, IconShield, IconTrend, IconGem } from '../icons.jsx';
 import GiftStage from '../components/GiftStage.jsx';
 import Reveal from '../components/Reveal.jsx';
-import GiftSearch from '../components/GiftSearch.jsx';
 
 const KINDS = [
   { cls: 'g-safe', icon: <IconShield />, title: '겹침 주의', body: 'AI 대부분이 같이 꺼낸 브랜드예요. 무난하지만 받는 사람도 이미 받았을 수 있어요.' },
@@ -32,8 +31,6 @@ export default function Home() {
 
       <section className="pick" id="pick" aria-labelledby="pick-title">
         <Reveal as="h2" id="pick-title" className="sec-title">어떤 선물을 고르고 있나요?</Reveal>
-        <GiftSearch />
-        <h3 className="tiles-title">많이 찾는 선물</h3>
         <ul className="tiles">
           {CATALOG.map((c, i) => (
             <Reveal as="li" key={c.key} delay={i * 40}>

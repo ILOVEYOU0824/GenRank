@@ -107,9 +107,6 @@ button { font: inherit; }
 .lnav-title { display: inline-flex; align-items: center; gap: 2px; color: var(--ink); font-size: 19px; font-weight: 700; letter-spacing: -0.02em; min-height: 44px; margin-left: -6px; }
 .lnav-title svg { width: 18px; height: 18px; color: var(--ink-2); }
 .lnav-title:hover { text-decoration: none; }
-.lnav-title { min-width: 0; }
-.lnav-t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lnav-links { flex-shrink: 0; }
 .lnav-links { display: flex; gap: 2px; }
 .lnav-links a { color: var(--ink); font-size: 13px; padding: 12px 7px; white-space: nowrap; opacity: 0.85; }
 .lnav-links a:hover { opacity: 1; text-decoration: none; color: var(--accent-ink); }
@@ -162,45 +159,7 @@ main { display: block; }
 
 /* ── 선물 고르기 타일 ── */
 .pick { max-width: var(--max); margin: 0 auto; padding: 72px var(--gutter) 24px; }
-/* 직접 찾기 */
-.gsearch { max-width: 640px; margin: 28px auto 0; }
-.gs-label { display: block; font-size: 15px; font-weight: 600; color: var(--ink); margin-bottom: 8px; }
-.gs-row { position: relative; }
-.gs-row input {
-  width: 100%; min-height: 56px; padding: 0 64px 0 20px; border-radius: 980px;
-  border: 1px solid var(--line); background: var(--tile); color: var(--ink);
-  font: inherit; font-size: 18px; letter-spacing: -0.01em; -webkit-appearance: none; appearance: none;
-  transition: border-color 0.2s, background-color 0.2s;
-}
-.gs-row input::placeholder { color: var(--ink-2); opacity: 1; }
-.gs-row input:focus { outline: none; border-color: var(--accent-ink); background: var(--bg); }
-.gs-row input::-webkit-search-cancel-button { display: none; }
-.gs-go {
-  position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; border-radius: 50%; border: 0;
-  background: var(--accent); color: var(--on-accent); display: grid; place-items: center; cursor: pointer;
-  transition: background-color 0.2s, transform 0.2s var(--ease);
-}
-.gs-go:hover { background: var(--accent-hover); }
-.gs-go:active { transform: scale(0.94); }
-.gs-go svg { width: 20px; height: 20px; }
-.gs-help { margin-top: 8px; font-size: 13px; color: var(--ink-2); }
-.gs-examples { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.gs-examples button {
-  min-height: 40px; padding: 0 16px; border-radius: 980px; border: 1px solid var(--line); background: transparent;
-  color: var(--ink); font: inherit; font-size: 15px; cursor: pointer; transition: background-color 0.2s;
-}
-.gs-examples button:hover { background: var(--tile); }
-.gs-out:empty { display: none; }
-.gs-msg { margin-top: 16px; font-size: 15px; color: var(--ink-2); }
-.gs-list { list-style: none; margin: 10px 0 0; padding: 0; border-radius: 22px; background: var(--tile); overflow: hidden; }
-.gs-list li + li { border-top: 1px solid var(--tile-2); }
-.gs-list a { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; padding: 14px 18px; min-height: 60px; color: var(--ink); }
-.gs-list a:hover { text-decoration: none; background: var(--tile-2); }
-.gs-name { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
-.gs-sub { grid-column: 1; font-size: 13px; color: var(--ink-2); }
-.gs-list svg { grid-column: 2; grid-row: 1 / span 2; width: 16px; height: 16px; color: var(--ink-2); }
-.tiles-title { margin: 44px 0 0; font-size: 21px; font-weight: 700; letter-spacing: -0.02em; text-align: center; }
-.tiles { list-style: none; margin: 20px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.tiles { list-style: none; margin: 32px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 @media (min-width: 834px) { .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; } }
 .tile {
   position: relative; display: flex; flex-direction: column; align-items: flex-start;
