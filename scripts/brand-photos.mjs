@@ -20,6 +20,20 @@ const EXCLUDE = {
   'products-home-decor|헤이': 'GenRank.com의 헤이는 HAY(덴마크 디자인 브랜드). 사진은 헤이홈(스마트홈)',
   'products-home-lighting|헤이': '같은 이유 (헤이홈 스마트 조명 광고)',
   'products-sports-camping|Campline': 'Campline은 캠프라인(등산화). 사진은 같은 이름의 캠핑장',
+  // 출처 링크를 열어 확인(2026-12-21): 상품이 다름
+  'products-food-wine|음mmm! 까바': '출처 글과 사진이 같은 브랜드의 까베르네멜롯(레드)',
+  'products-office-pens|라미 사파리': '출처가 삼성 라미 사파리 S펜(스타일러스)',
+  'products-electronics-ereaders|리디페이퍼5': '출처 글이 예전 리디페이퍼 후기',
+  // 출처 링크가 죽음 (매물 삭제·판매 종료·미노출)
+  'products-fashion-accessories|칼하트': '당근 매물 없음',
+  'products-fashion-accessories|쿠어': '당근 매물 없음',
+  'products-sports-camping|토요토미 옴니230': '당근 매물 없음',
+  'products-electronics-speakers|오디오테크니카 AT-LP60X': '중고나라 매물 없음',
+  'products-beauty-fragrance|이솝 테싯': 'SSG 판매 종료',
+  'products-baby-dolls|젤리캣': 'SSG 행사 기간 아님',
+  'products-baby-toys|그림스 빅레인보우': '컬리 구매 불가',
+  'products-pets-toys|앱코 오엘라 스마트 롤링볼': '새론장터 미노출 상품',
+  'products-beauty-devices|다이슨 에어랩 i.d.': '핀터레스트 핀이 다른 핀으로 넘어감',
 };
 
 const SITES = {
