@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { CATALOG } from '../../lib/catalog.js';
-import { useApi, weekLabel, shortDate, eun } from '../lib.js';
+import { useApi, useShop, weekLabel, shortDate, eun, kstDay } from '../lib.js';
 import { SafeCard, RisingCard, HiddenCard } from '../components/Cards.jsx';
 import { IconShield, IconTrend, IconGem, IconBack, IconRetry, CatIcon, IconOut } from '../icons.jsx';
 import { ShareBar, StoryDialog, useToast } from '../components/Share.jsx';
@@ -65,6 +65,7 @@ export default function Result({ entry }) {
   const notes = new Set(data?.notes ?? []);
   const missing = new Set(data?.cache?.missing ?? []);
   const ok = status === 'done' && data && !notes.has('TOO_FEW_BRANDS');
+  const shop = useShop(entry.key, ok);
 
   return (
     <>
@@ -121,19 +122,19 @@ export default function Result({ entry }) {
               <Group id="safe" cls="g-safe" icon={<IconShield />} title="겹침 주의."
                 desc={`AI ${S}곳 중 ${Math.max(1, S - data.rules.safe.missAllowed)}곳 이상이 답변에 꺼낸 ${data.rules.safe.maxRank}위 안 브랜드. 무난하지만 받는 사람도 이미 받았을 수 있어요.`}
                 empty={EMPTY.safe}>
-                {data.safe.length ? <ul className="cards">{data.safe.map((c) => <SafeCard key={c.id} c={c} surfaces={data.surfaces} onStory={onStory} />)}</ul> : null}
+                {data.safe.length ? <ul className="cards">{data.safe.map((c) => <SafeCard key={c.id} c={c} surfaces={data.surfaces} onStory={onStory} shop={shop} />)}</ul> : null}
               </Group>
 
               <Group id="rising" cls="g-rising" icon={<IconTrend />} title="요즘 뜨는 중."
                 desc={`${data.rising_base_week ? `${shortDate(data.rising_base_week)} 주(4주 전)` : '4주 전'}보다 ${data.rules.rising.minGain}계단 이상 오른 ${data.rules.rising.maxRank}위 안 브랜드.`}
                 empty={notes.has('NO_COMPARABLE_HISTORY') ? EMPTY.rising_nohist : EMPTY.rising}>
-                {data.rising.length ? <ul className="cards">{data.rising.map((c) => <RisingCard key={c.id} c={c} surfaces={data.surfaces} outside={data.rules.rising.outside} onStory={onStory} />)}</ul> : null}
+                {data.rising.length ? <ul className="cards">{data.rising.map((c) => <RisingCard key={c.id} c={c} surfaces={data.surfaces} outside={data.rules.rising.outside} onStory={onStory} shop={shop} />)}</ul> : null}
               </Group>
 
               <Group id="hidden" cls="g-hidden" icon={<IconGem />} title="아는 사람만 아는."
                 desc={`겹침 주의 브랜드와 같은 답변에 자주 나오지만, AI ${S}곳 중 ${Math.max(0, S - 2)}곳 이하에서만 나온 ${data.rules.hidden.minRank}~${data.rules.hidden.maxRank}위 브랜드.`}
                 empty={missing.has('graph') ? EMPTY.hidden_missing : EMPTY.hidden}>
-                {data.hidden.length ? <ul className="cards">{data.hidden.map((c) => <HiddenCard key={c.id} c={c} surfaces={data.surfaces} onStory={onStory} />)}</ul> : null}
+                {data.hidden.length ? <ul className="cards">{data.hidden.map((c) => <HiddenCard key={c.id} c={c} surfaces={data.surfaces} onStory={onStory} shop={shop} />)}</ul> : null}
               </Group>
             </>
           )}
@@ -142,6 +143,7 @@ export default function Result({ entry }) {
             <p className="src">출처: <a href={data.attribution.url} target="_blank" rel="noopener">GenRank.com<IconOut /></a></p>
             <p>{weekLabel(data.week_start)} 측정. AI 답변 속 언급 횟수 기준이며 품질 평가가 아닙니다. 판매 순위나 브랜드에 대한 평가도 아니에요.</p>
             {data.window ? <p>순위는 {shortDate(data.week_start)} 주, AI별 언급 수는 {shortDate(data.window.from_week)}~{shortDate(data.window.to_week)} 주(4주) 합계예요.</p> : null}
+            {shop.status === 'done' ? <p>상품 사진·가격은 GenRank.com 데이터가 아니라 <a href="https://shopping.naver.com" target="_blank" rel="noopener noreferrer">네이버 쇼핑</a> 검색 결과({kstDay(shop.fetched_at)} 기준)예요. 브랜드 이름으로 찾은 첫 상품이라 추천이나 보증이 아니에요.</p> : null}
             <p><a href="/how">계산 방법 보기</a></p>
           </aside>
           <StoryDialog open={story.open} initialId={story.id} onClose={() => setStory({ open: false, id: null })} entry={entry} data={data} toast={toast} />

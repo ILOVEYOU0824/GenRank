@@ -1,6 +1,37 @@
 import { genrankBrandUrl } from '../../lib/catalog.js';
-import { moveLabel, overlapLevel, RISK_TEXT, wa } from '../lib.js';
-import { IconImage, IconOut } from '../icons.jsx';
+import { moveLabel, overlapLevel, RISK_TEXT, wa, kstDay, won } from '../lib.js';
+import { IconImage, IconOut, IconBag } from '../icons.jsx';
+
+// 상품 사진·가격: 네이버 쇼핑 검색 결과 (GenRank.com 데이터 아님, 추천·보증 아님)
+function Product({ c, shop }) {
+  if (!shop || shop.status === 'off') return null;
+  if (shop.status === 'loading') return <div className="prod-img sk" aria-hidden="true" />;
+  const it = shop.items?.[c.id];
+  if (!it) return null;
+  const p = it.product;
+  if (!p) {
+    return (
+      <a className="prod none" href={it.search_url} target="_blank" rel="noopener noreferrer">
+        <span className="prod-img"><IconBag /></span>
+        <span className="prod-meta">
+          <span className="prod-title">네이버 쇼핑에서 찾아보기<IconOut /></span>
+          <span className="prod-src">{c.name} 상품을 바로 찾지 못했어요</span>
+        </span>
+      </a>
+    );
+  }
+  return (
+    <a className="prod" href={p.link} target="_blank" rel="noopener noreferrer">
+      <span className="prod-img"><img src={p.image} alt="" width="300" height="300" loading="lazy" decoding="async" referrerPolicy="no-referrer" /></span>
+      <span className="prod-meta">
+        <span className="prod-title">{p.title}</span>
+        {p.price ? <span className="prod-price">최저 <b className="num">{won(p.price)}</b>원</span> : null}
+        <span className="prod-src">네이버 쇼핑 검색 결과{p.mall ? ` · ${p.mall}` : ''} · {kstDay(shop.fetched_at)} 기준</span>
+      </span>
+      <span className="sr-only"> (네이버 쇼핑, 새 창)</span>
+    </a>
+  );
+}
 
 function Mine({ c, onStory }) {
   if (!onStory || !c.coverage) return null;
@@ -64,9 +95,10 @@ function Coverage({ c, surfaces }) {
   );
 }
 
-export function SafeCard({ c, surfaces, onStory }) {
+export function SafeCard({ c, surfaces, onStory, shop }) {
   return (
     <li className="card">
+      <Product c={c} shop={shop} />
       <Top c={c} />
       <Coverage c={c} surfaces={surfaces} />
       <ul className="facts">
@@ -108,10 +140,11 @@ export function Sparkline({ trend, outside = 50 }) {
   );
 }
 
-export function RisingCard({ c, surfaces, outside, onStory }) {
+export function RisingCard({ c, surfaces, outside, onStory, shop }) {
   const from = c.is_new ? '새로 등장' : c.base_outside ? '4주 전 50위 밖' : `4주 전 ${c.base_rank}위`;
   return (
     <li className="card">
+      <Product c={c} shop={shop} />
       <Top c={c} />
       <div className="climb">
         <span className="gain num">+{c.gain}<small>계단</small></span>
@@ -127,10 +160,11 @@ export function RisingCard({ c, surfaces, outside, onStory }) {
   );
 }
 
-export function HiddenCard({ c, surfaces, onStory }) {
+export function HiddenCard({ c, surfaces, onStory, shop }) {
   const [a, b] = c.co_with;
   return (
     <li className="card">
+      <Product c={c} shop={shop} />
       <Top c={c} />
       <p className="with">
         {a.name}{wa(a.name)} 같은 답변에 <b className="num">{a.answers}번</b>

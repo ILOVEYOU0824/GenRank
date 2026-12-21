@@ -35,6 +35,12 @@ GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작. 마감 2027-0
   - API는 개수만 줌. 화면엔 "N곳 중 M곳", "Y번 언급"처럼 실제 개수. 비율을 쓰면 계산식을 설명 화면에 공개
 - 주: 일요일 00:00 KST 시작, `YYYY-MM-DD`
 
+## 네이버 쇼핑 (상품 사진·가격)
+- `https://openapi.naver.com/v1/search/shop.json` 하나만, 서버(lib/naver.js)에서만. 헤더 X-Naver-Client-Id / X-Naver-Client-Secret, 키는 .dev.vars의 NAVER_CLIENT_ID / NAVER_CLIENT_SECRET
+- 하루 25,000회. 카드 브랜드만 검색, `shop:{key}:{week}` KV에 3일 보관. 401·403·429면 쉼
+- GenRank.com 데이터와 섞지 않음(/api/shop 따로). 화면에 "네이버 쇼핑 검색 결과 · 날짜 기준" 따로 표기, 추천·보증 아님
+- 이름이 안 맞으면 사진을 비우고 검색 링크만 (엉뚱한 상품 금지)
+
 ## 한도와 캐싱
 - 대회 키: 분당 30, 하루 1,000, 월 10,000 (2027-01-19까지). **일요일(KST)은 분당 10, 하루 100**
 - 429: `Retry-After` 만큼 기다림. 즉시 재시도 금지(재시도도 분당 카운트에 들어감). `RATE_LIMITED` / `QUOTA_EXCEEDED` 구분
