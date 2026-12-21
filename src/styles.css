@@ -276,6 +276,13 @@ main { display: block; }
 .meter-note { margin-top: 8px; font-size: 13px; color: var(--ink-2); }
 .meter-note b { color: var(--ink); font-weight: 600; }
 
+/* 브랜드 사진 (카카오 이미지 검색). 출처는 사진 위가 아니라 아래에 */
+.photo { margin: -10px -8px 0; display: grid; gap: 4px; }
+.photo img, .photo.none, .photo.sk { width: 100%; height: 180px; border-radius: 18px; object-fit: cover; display: block; background: var(--tile-2); }
+.photo figcaption { font-size: 11px; text-align: right; padding-right: 4px; }
+.photo figcaption a { color: var(--ink-2); display: inline-block; padding: 2px 0; }
+.photo.none { display: grid; place-items: center; }
+.photo.none svg { width: 44px; height: 44px; color: var(--ink-2); opacity: 0.5; }
 .facts { list-style: none; margin: 0; padding: 12px 0 0; border-top: 1px solid var(--tile-2); font-size: 14px; color: var(--ink-2); display: grid; gap: 3px; }
 .facts:empty { display: none; }
 .facts b { color: var(--ink); font-weight: 600; }

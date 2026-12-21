@@ -1,7 +1,26 @@
+import { useState } from 'react';
 import { genrankBrandUrl } from '../../lib/catalog.js';
 import { shoppingSearchUrl } from '../../lib/naver.js';
 import { moveLabel, overlapLevel, RISK_TEXT, wa } from '../lib.js';
 import { IconImage, IconOut, IconBag } from '../icons.jsx';
+
+// 브랜드 사진: 카카오 이미지 검색 결과 (GenRank.com 데이터 아님). 원본이 막히면 카카오 썸네일, 그것도 안 되면 빈 칸
+function Photo({ c, imgs }) {
+  const [src, setSrc] = useState(0);
+  if (!imgs || imgs.status === 'off') return null;
+  if (imgs.status === 'loading') return <div className="photo sk" aria-hidden="true" />;
+  const p = imgs.items?.[c.id]?.photo;
+  const list = p ? [p.image, p.thumb].filter(Boolean) : [];
+  // 이 선물 종류에 쇼핑몰 사진이 하나도 없으면 사진 칸을 통째로 빼고, 일부만 있으면 빈 판으로 높이를 맞춘다
+  if (!list[src]) return Object.values(imgs.items ?? {}).some((i) => i.photo) ? <div className="photo none" aria-hidden="true"><IconBag /></div> : null;
+  return (
+    <figure className="photo">
+      <img src={list[src]} alt={`${c.name} 관련 사진`} width={p.width || 600} height={p.height || 600} loading="lazy" decoding="async"
+        referrerPolicy="no-referrer" onError={() => setSrc((n) => n + 1)} />
+      <figcaption><a href={p.link} target="_blank" rel="noopener noreferrer nofollow">사진: {p.site}<span className="sr-only"> (원문, 새 창)</span></a></figcaption>
+    </figure>
+  );
+}
 
 // 네이버 쇼핑 검색 결과로 보내는 링크 (API 호출 없음, 광고·제휴 아님)
 function ShopLink({ c, shop }) {
@@ -74,9 +93,10 @@ function Coverage({ c, surfaces }) {
   );
 }
 
-export function SafeCard({ c, surfaces, onStory, shop }) {
+export function SafeCard({ c, surfaces, onStory, shop, imgs }) {
   return (
     <li className="card">
+      <Photo c={c} imgs={imgs} />
       <Top c={c} />
       <Coverage c={c} surfaces={surfaces} />
       <ul className="facts">
@@ -119,10 +139,11 @@ export function Sparkline({ trend, outside = 50 }) {
   );
 }
 
-export function RisingCard({ c, surfaces, outside, onStory, shop }) {
+export function RisingCard({ c, surfaces, outside, onStory, shop, imgs }) {
   const from = c.is_new ? '새로 등장' : c.base_outside ? '4주 전 50위 밖' : `4주 전 ${c.base_rank}위`;
   return (
     <li className="card">
+      <Photo c={c} imgs={imgs} />
       <Top c={c} />
       <div className="climb">
         <span className="gain num">+{c.gain}<small>계단</small></span>
@@ -139,10 +160,11 @@ export function RisingCard({ c, surfaces, outside, onStory, shop }) {
   );
 }
 
-export function HiddenCard({ c, surfaces, onStory, shop }) {
+export function HiddenCard({ c, surfaces, onStory, shop, imgs }) {
   const [a, b] = c.co_with;
   return (
     <li className="card">
+      <Photo c={c} imgs={imgs} />
       <Top c={c} />
       <p className="with">
         {a.name}{wa(a.name)} 같은 답변에 <b className="num">{a.answers}번</b>

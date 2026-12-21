@@ -40,6 +40,11 @@ GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작. 마감 2027-0
 - 네이버 검색 API는 새로 신청할 수 없어(2026-12 확인) 상품 사진·가격을 직접 받지 않음
 - 광고·제휴 아님, GenRank.com 데이터 아님을 화면에 표기
 
+## 카카오 이미지 검색 (카드 사진)
+- `https://dapi.kakao.com/v2/search/image` 하나만, 서버(lib/kakao.js)에서만. 헤더 `Authorization: KakaoAK {KAKAO_REST_API_KEY}` (.dev.vars)
+- 카드 브랜드만 검색, `img:{key}:{week}` KV에 3일 보관. 401·403·429면 쉼. /api/images 따로 응답
+- 화면에 "사진: 사이트 이름"(원문 링크)과 "카카오 이미지 검색 결과, GenRank.com 데이터 아님" 표기
+
 ## 한도와 캐싱
 - 대회 키: 분당 30, 하루 1,000, 월 10,000 (2027-01-19까지). **일요일(KST)은 분당 10, 하루 100**
 - 429: `Retry-After` 만큼 기다림. 즉시 재시도 금지(재시도도 분당 카운트에 들어감). `RATE_LIMITED` / `QUOTA_EXCEEDED` 구분

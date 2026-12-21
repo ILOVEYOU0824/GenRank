@@ -97,6 +97,34 @@ export const shortDate = (w) => {
   const [, m, d] = w.split('-').map(Number);
   return `${m}.${d}`;
 };
+/** 카드에 붙일 브랜드 사진 (카카오 이미지 검색). 안 되면 status 'off'로 조용히 빠진다. */
+export function useImages(key, enabled) {
+  const [st, setSt] = useState({ status: 'loading' });
+  useEffect(() => {
+    if (!enabled) return undefined;
+    const ctrl = new AbortController();
+    let alive = true;
+    setSt({ status: 'loading' });
+    (async () => {
+      for (let i = 0; i < 4; i++) {
+        try {
+          const d = await getJSON(`/api/images/${key}`, { signal: ctrl.signal });
+          if (!alive) return;
+          if (d.available && d.state === 'pending') { await new Promise((r) => setTimeout(r, 2500)); continue; }
+          setSt(d.available ? { status: 'done', ...d } : { status: 'off' });
+          return;
+        } catch (e) {
+          if (alive && e.name !== 'AbortError') setSt({ status: 'off' });
+          return;
+        }
+      }
+      if (alive) setSt({ status: 'off' });
+    })();
+    return () => { alive = false; ctrl.abort(); };
+  }, [key, enabled]);
+  return st;
+}
+
 export function moveLabel(prev, now) {
   if (prev == null) return { cls: 'new', text: 'NEW', aria: '지난주엔 순위 없음' };
   const d = prev - now;
