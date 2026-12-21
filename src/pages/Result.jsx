@@ -111,7 +111,7 @@ export default function Result({ entry }) {
                       <span className="v-num num">{top.coverage.surfaces_on}곳</span>{' '}
                       <span className="v-tail">답변에 나왔어요.</span>
                     </p>
-                    <p className="v-body">이번 주 {entry.label} 선물로 가장 겹치기 쉬운 브랜드예요. 덜 흔한 걸 찾는다면 아래 &lsquo;아는 사람만 아는&rsquo; 브랜드를 보세요.</p>
+                    <p className="v-body">{notes.has('BRANDS_HIDDEN') && top.rank !== 1 ? `이번 주 ${entry.label} 순위 ${top.rank}위로, 이 화면에서 가장 겹치기 쉬운 브랜드예요.` : `이번 주 ${entry.label} 선물로 가장 겹치기 쉬운 브랜드예요.`} 덜 흔한 걸 찾는다면 아래 &lsquo;아는 사람만 아는&rsquo; 브랜드를 보세요.</p>
                   </>
                 ) : (
                   <p className="v-line"><span className="v-name">이번 주 {entry.label}{eun(entry.label)}</span> <span className="v-tail">AI들이 한 브랜드로 몰리지 않았어요.</span></p>
@@ -142,6 +142,7 @@ export default function Result({ entry }) {
           <aside className="source" aria-label="데이터 출처">
             <p className="src">출처: <a href={data.attribution.url} target="_blank" rel="noopener">GenRank.com<IconOut /></a></p>
             <p>{weekLabel(data.week_start)} 측정. AI 답변 속 언급 횟수 기준이며 품질 평가가 아닙니다. 판매 순위나 브랜드에 대한 평가도 아니에요.</p>
+            {notes.has('BRANDS_HIDDEN') ? <p>상품 사진을 구하지 못한 일부 브랜드는 이 화면에서 뺐어요. 순위 숫자는 GenRank.com 그대로예요.</p> : null}
             {data.window ? <p>순위는 {shortDate(data.week_start)} 주, AI별 언급 수는 {shortDate(data.window.from_week)}~{shortDate(data.window.to_week)} 주(4주) 합계예요.</p> : null}
             {imgs.status === 'done' ? <p>카드 사진은 GenRank.com 데이터가 아니에요. 카카오 이미지 검색에서 상품 이름에 그 브랜드와 선물 종류가 들어 있는 쇼핑몰 사진을 먼저 쓰고, 없으면 따로 골라 둔 사진을 써요. 사진 아래 사이트 이름을 누르면 원래 페이지가 열려요.</p> : null}
             <p>&lsquo;네이버 쇼핑에서 가격 보기&rsquo;는 브랜드 이름으로 네이버 쇼핑을 검색한 화면으로 연결돼요. GenRank.com 데이터가 아니고, 광고나 제휴 링크도 아니에요.</p>

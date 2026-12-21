@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildUrl, callGenRank } from '../lib/genrank.js';
-import { getGroups, latestWeek, weekStartMs } from '../lib/service.js';
+import { getGroups, latestWeek, weekStartMs, withoutHidden } from '../lib/service.js';
+import { HIDDEN_BRANDS } from '../lib/hidden-brands.js';
 import { memoryKV } from '../lib/store.js';
 import { makeResponses, fakeFetch, WEEK } from './fixtures.js';
 import { onRequestGet as groupsRoute } from '../functions/api/groups/[key].js';
@@ -180,4 +181,12 @@ test('라우트: 없는 카테고리 404, 없는 경로 404, POST 405', async ()
   const boom = await middleware({ request: new Request('https://x/api/status'), next: () => { throw new Error(`secret ${KEY}`); } });
   assert.equal(boom.status, 500);
   assert.ok(!(await boom.text()).includes(PREFIX));
+});
+
+test('빼기로 한 브랜드는 세 묶음에서 빠지고, 나머지는 순서 그대로', () => {
+  const g = { safe: [{ id: 'a' }, { id: 'b' }], rising: [{ id: 'c' }], hidden: [], notes: [] };
+  const r = withoutHidden('k', g, { k: new Set(['a', 'c']) });
+  assert.deepEqual([r.safe.map((c) => c.id), r.rising, r.notes], [['b'], [], ['BRANDS_HIDDEN']]);
+  assert.equal(withoutHidden('other', g, { k: new Set(['a']) }), g);
+  assert.equal(Object.values(HIDDEN_BRANDS).reduce((n, s) => n + s.size, 0), 15);
 });
