@@ -1,0 +1,183 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { buildUrl, callGenRank } from '../lib/genrank.js';
+import { getGroups, latestWeek, weekStartMs } from '../lib/service.js';
+import { memoryKV } from '../lib/store.js';
+import { makeResponses, fakeFetch, WEEK } from './fixtures.js';
+import { onRequestGet as groupsRoute } from '../functions/api/groups/[key].js';
+import { onRequest as catchAll } from '../functions/api/[[path]].js';
+import { onRequest as middleware } from '../functions/api/_middleware.js';
+
+const PREFIX = ['grk', ''].join('_'); // 키 접두어를 소스에 그대로 쓰지 않으려고 실행 중에 만든 가짜 키
+const KEY = PREFIX + 'test_' + '0'.repeat(40);
+const CAT = 'products-food-chocolate';
+const HOUR = 3600_000, DAY = 24 * HOUR;
+const MONDAY = weekStartMs(WEEK) + DAY + 2 * HOUR; // 측정 주 다음 날 (월요일 오전)
+
+function setup(over = {}) {
+  let now = over.now ?? MONDAY;
+  const state = { responses: makeResponses(), ...over.state };
+  const kv = memoryKV(() => now);
+  const fetch = fakeFetch(state);
+  const deps = () => ({ kv, apiKey: KEY, fetch, now });
+  return { state, kv, fetch, deps, tick: (ms) => { now += ms; }, get now() { return now; } };
+}
+
+test('허용된 엔드포인트·카테고리·파라미터만 URL로 만든다', () => {
+  const u = buildUrl('rankings', { key: CAT, params: { limit: 50 } });
+  assert.equal(u.searchParams.get('language'), 'ko');
+  assert.throws(() => buildUrl('entities', { key: CAT }), /허용되지 않은/);
+  assert.throws(() => buildUrl('rankings', { key: 'services-health-dental' }), /허용되지 않은/);
+  assert.throws(() => buildUrl('rankings', { key: '../../x' }), /허용되지 않은/);
+  assert.throws(() => buildUrl('rankings', { key: CAT, params: { limit: 500 } }), /허용되지 않은/);
+  assert.throws(() => buildUrl('rankings', { key: CAT, params: { region_id: 'x' } }), /허용되지 않은/);
+});
+
+test('키는 Authorization 헤더로만 보내고 오류 메시지에 들어가지 않는다', async () => {
+  const s = setup({ state: { fail: { rankings: 500 } } });
+  await assert.rejects(callGenRank(s.deps(), 'rankings', { key: CAT }), (e) => !JSON.stringify({ m: e.message, ...e }).includes(PREFIX));
+  assert.equal(s.fetch.calls[0].auth, `Bearer ${KEY}`);
+  assert.ok(!s.fetch.calls[0].url.includes(PREFIX));
+});
+
+test('429면 Retry-After 동안 다시 호출하지 않는다', async () => {
+  const s = setup({ state: { fail: { rankings: 429 }, retryAfter: 40 } });
+  await assert.rejects(callGenRank(s.deps(), 'rankings', { key: CAT }), { code: 'RATE_LIMITED' });
+  await assert.rejects(callGenRank(s.deps(), 'rankings', { key: CAT }), { code: 'COOLDOWN' });
+  assert.equal(s.fetch.calls.length, 1, '쉬는 동안 호출 없음');
+  s.tick(41_000);
+  s.state.fail = {};
+  await callGenRank(s.deps(), 'rankings', { key: CAT });
+  assert.equal(s.fetch.calls.length, 2);
+});
+
+test('하루 남은 양이 바닥나면 KST 자정까지 쉰다', async () => {
+  const s = setup({ state: { quotaLeft: 3 } });
+  await callGenRank(s.deps(), 'rankings', { key: CAT });
+  await assert.rejects(callGenRank(s.deps(), 'matrix', { key: CAT }), { code: 'COOLDOWN' });
+  assert.equal((await s.kv.getJSON('cooldown')).code, 'QUOTA_RESERVE');
+});
+
+test('처음 한 번만 API 5건(runs+4), 그 뒤 방문 100번은 0건', async () => {
+  const s = setup();
+  const first = await getGroups(s.deps(), CAT);
+  assert.equal(first.cache.state, 'fresh');
+  assert.equal(first.week_start, WEEK);
+  assert.deepEqual(s.fetch.calls.map((c) => c.name).sort(), ['graph', 'history', 'matrix', 'rankings', 'runs']);
+  for (let i = 0; i < 100; i++) { s.tick(60_000); await getGroups(s.deps(), CAT); }
+  assert.equal(s.fetch.calls.length, 5, '100분 동안 추가 호출 없음 (/runs 재확인은 6시간 간격)');
+  assert.ok(await s.kv.getJSON(`raw:${CAT}:${WEEK}`), '원본 응답을 숫자 대조용으로 보관');
+});
+
+test('다음 주 측정이 끝나기 전에는 /runs도 6시간에 한 번만', async () => {
+  const s = setup();
+  await latestWeek(s.deps());
+  for (let i = 0; i < 5; i++) { s.tick(HOUR); await latestWeek(s.deps()); }
+  assert.equal(s.fetch.calls.length, 1);
+  s.tick(HOUR);
+  await latestWeek(s.deps());
+  assert.equal(s.fetch.calls.length, 2);
+});
+
+test('주가 바뀌면 새로 받는다 (그 전까지는 지난주 캐시)', async () => {
+  const s = setup();
+  await getGroups(s.deps(), CAT);
+  s.tick(6 * DAY); // 다음 주 일요일 이후, 아직 측정 안 끝남
+  const next = '2026-12-27';
+  const before = await getGroups(s.deps(), CAT);
+  assert.equal(before.week_start, WEEK);
+  s.state.responses = makeResponses({ week: next, weeks: ['2026-11-08', '2026-11-15', '2026-11-22', '2026-11-29', '2026-12-06', '2026-12-13', '2026-12-20', next] });
+  s.tick(31 * 60_000);
+  const n = s.fetch.calls.length;
+  const after = await getGroups(s.deps(), CAT);
+  assert.equal(after.week_start, next);
+  assert.equal(s.fetch.calls.length - n, 5);
+});
+
+test('API 실패: 캐시가 있으면 오래된 캐시를 측정 주와 함께, 없으면 503', async () => {
+  const s = setup({ state: { fail: { rankings: 500 } } });
+  await assert.rejects(getGroups(s.deps(), CAT), (e) => e.status === 503 && e.retryAfter >= 60);
+  const n = s.fetch.calls.length;
+  await assert.rejects(getGroups(s.deps(), CAT), { status: 503 });
+  assert.equal(s.fetch.calls.length, n, '실패 후 5분은 다시 호출하지 않음');
+
+  const t = setup();
+  await getGroups(t.deps(), CAT);
+  t.tick(7 * DAY + HOUR);
+  t.state.responses.runs = { runs: [{ week_start: '2026-12-27', scope: 'national', language: 'ko', status: 'completed' }] };
+  t.state.fail = { rankings: 503 };
+  t.state.retryAfter = 120;
+  const r = await getGroups(t.deps(), CAT);
+  assert.equal(r.cache.state, 'stale');
+  assert.equal(r.week_start, WEEK);
+  assert.equal(r.safe.length, 3);
+});
+
+test('일부 응답만 실패(캐시 없음): 받은 만큼 보여 주고 15분 뒤 다시', async () => {
+  const s = setup({ state: { fail: { matrix: 500 } } });
+  const r = await getGroups(s.deps(), CAT);
+  assert.equal(r.cache.state, 'partial');
+  assert.deepEqual(r.cache.missing, ['matrix']);
+  assert.equal(r.safe.length, 0);
+  assert.ok(r.rising.length > 0);
+  s.state.fail = {};
+  s.tick(16 * 60_000);
+  assert.equal((await getGroups(s.deps(), CAT)).cache.state, 'fresh');
+});
+
+test('X-GenRank-Stale 응답은 표시하고 1시간 뒤 다시 받는다', async () => {
+  const s = setup({ state: { stale: { rankings: '2026-12-20T10:00:00Z' } } });
+  const r = await getGroups(s.deps(), CAT);
+  assert.equal(r.cache.genrank_stale, '2026-12-20T10:00:00Z');
+  assert.equal(r.cache.reason, 'GENRANK_STALE');
+  s.state.stale = {};
+  s.tick(61 * 60_000);
+  assert.equal((await getGroups(s.deps(), CAT)).cache.state, 'fresh');
+});
+
+test('목록에 없는 카테고리는 GenRank.com을 부르지 않고 404', async () => {
+  const s = setup();
+  await assert.rejects(getGroups(s.deps(), 'services-health-dental'), { status: 404 });
+  assert.equal(s.fetch.calls.length, 0);
+});
+
+// ── Functions 라우트 ──
+function fakeEnv() {
+  const m = new Map();
+  return {
+    GENRANK_API_KEY: KEY,
+    CACHE: {
+      get: async (k) => (m.has(k) ? JSON.parse(m.get(k)) : null),
+      put: async (k, v) => { m.set(k, v); },
+      delete: async (k) => { m.delete(k); },
+    },
+  };
+}
+
+test('라우트: 정상 응답에 출처가 있고 키가 없다', async () => {
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = fakeFetch({ responses: makeResponses() });
+  try {
+    const res = await groupsRoute({ params: { key: CAT }, env: fakeEnv() });
+    const text = await res.text();
+    assert.equal(res.status, 200);
+    assert.ok(!text.includes(PREFIX));
+    const data = JSON.parse(text);
+    assert.equal(data.attribution.text, '출처: GenRank.com');
+    assert.equal(data.safe.length, 3);
+    assert.match(res.headers.get('cache-control'), /max-age=/);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
+test('라우트: 없는 카테고리 404, 없는 경로 404, POST 405', async () => {
+  const res = await groupsRoute({ params: { key: 'nope' }, env: fakeEnv() });
+  assert.equal(res.status, 404);
+  assert.equal((await catchAll()).status, 404);
+  const post = await middleware({ request: new Request('https://x/api/groups/a', { method: 'POST' }), next: () => assert.fail() });
+  assert.equal(post.status, 405);
+  const boom = await middleware({ request: new Request('https://x/api/status'), next: () => { throw new Error(`secret ${KEY}`); } });
+  assert.equal(boom.status, 500);
+  assert.ok(!(await boom.text()).includes(PREFIX));
+});

@@ -1,1 +1,13 @@
-{"type":"module"}
+{
+  "name": "gift-overlap",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "dev:api": "wrangler pages dev public --port 8788",
+    "try": "node scripts/try-groups.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.176.0"
+  }
+}

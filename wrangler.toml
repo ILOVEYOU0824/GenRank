@@ -1,0 +1,8 @@
+name = "gift-overlap"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"
+
+# 응답 캐시. 배포 전에 `wrangler kv namespace create CACHE` 로 만든 id로 바꾼다 (로컬 dev는 이 값과 상관없이 로컬 저장소 사용)
+[[kv_namespaces]]
+binding = "CACHE"
+id = "00000000000000000000000000000000"
