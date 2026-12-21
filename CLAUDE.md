@@ -32,6 +32,13 @@ GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작. 마감 2027-0
 - 실제 질문·인용 출처 (lib/insights.js, /api/insights/{key}): 카테고리 × 주 한 번, 최대 6건(질문 목록 1 + 질문 4 + 출처 1)
   - `ins1:{key}:{week}` KV 8일 보관, 하루 상한 `cap:ins:{day}` 평일 300·일요일 12 (세 묶음 몫을 남김)
   - 실패해도 결과 화면은 그대로, 두 섹션만 안 보임
+- 동네 꽃집 (lib/local.js, /api/local, /api/local/{slug}, 화면 /local): GenRank.com 지역 지수 중 선물과 맞는 건 `services-events-florists`(꽃집)뿐
+  - 지역 데이터는 질문 경로로만 읽힘(순위·matrix는 전국만). 질문 slug `{leaf}--{지역 slug}`, `/questions/results`의 `cells_4w`로 4주 AI별 언급
+  - `/regions` 주 1번(`reg1:{week}`), 지역 결과 `loc1:{slug}:{week}` 8일, 하루 상한 `cap:loc:{day}` 평일 150·일요일 10. 목록에 없는 지역은 GenRank.com을 부르지 않음
+  - 출처 링크 `/ko-kr/c/services-events-florists/r/{지역 slug}`. '네이버 지도에서 찾기'는 검색 링크만(GenRank.com 데이터 아님)
+- 설 특집 (lib/overview.js, /api/overview, 화면 /seollal): API를 새로 부르지 않음. 결과 화면이 저장한 `groups:{key}:{week}`·`raw:{key}:{week}`의 matrix만 읽음
+  - 종류별 "AI 모두의 답에 나온 브랜드 수" → 같으면 "S-1곳 이상" 순. 종류끼리 score 비교 금지. 이번 주 데이터 없는 종류는 빼고 화면에 적음
+  - `ov1:{week}`: 43개 다 모이면 8일, 모자라면 10분
 - 비교 규칙
   - score는 같은 카테고리·같은 주 안에서만 비교
   - methodology 메이저 버전이 바뀐 주끼리는 순위 비교 금지(그래프·변화 계산을 거기서 끊음).
@@ -71,6 +78,8 @@ GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작. 마감 2027-0
 - KV 캐시 키에 week_start 포함. `/runs`로 최신 완료 주를 보고 주가 바뀐 경우에만 새로 받기
 - 세 묶음 계산 결과도 "카테고리 × 주" 단위로 KV 저장 → 방문자가 늘어도 API 호출은 늘지 않음
 - 캐시가 있으면 오래된 캐시라도 보여 주고 측정 주 표시
+- 미리 채우기: `scripts/warm.mjs`(GitHub Actions `.github/workflows/warm.yml`, 월~토 00:20 KST). 배포 주소의 /api를 종류마다 차례로 불러 KV를 채움. 새로 받은 종류 뒤에만 25초 쉼, 503이면 멈춤. 일요일은 한도가 작아 돌리지 않음
+  - 로컬 시험은 `WARM_ONLY=coffee,pens node scripts/warm.mjs http://localhost:8788`처럼 몇 개만 (로컬·배포를 같은 날 전부 돌리면 하루 한도를 넘김)
 
 ## 보안
 - 키는 로컬 `.dev.vars`(GENRANK_API_KEY=...)에만. 배포는 `wrangler pages secret put GENRANK_API_KEY`

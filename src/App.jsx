@@ -4,6 +4,8 @@ import { catalogBySlug } from '../lib/catalog.js';
 import Home from './pages/Home.jsx';
 import Result from './pages/Result.jsx';
 import How from './pages/How.jsx';
+import { LocalIndex, LocalResult } from './pages/Local.jsx';
+import Seollal from './pages/Seollal.jsx';
 import { Logo } from './icons.jsx';
 
 function NotFound() {
@@ -25,6 +27,9 @@ export default function App() {
   if (path === '/' || path === '') { page = <Home />; kind = 'home'; }
   else if (m && catalogBySlug(m[1])) { page = <Result key={m[1]} entry={catalogBySlug(m[1])} />; kind = 'result'; }
   else if (path === '/how' || path === '/how/') { page = <How />; kind = 'how'; }
+  else if (/^\/local\/?$/.test(path)) { page = <LocalIndex />; kind = 'local'; }
+  else if (/^\/local\/[a-z0-9-]{1,60}\/?$/.test(path)) { const s = path.split('/')[2]; page = <LocalResult key={s} slug={s} />; kind = 'result'; }
+  else if (/^\/seollal\/?$/.test(path)) { page = <Seollal />; kind = 'seollal'; }
   else page = <NotFound />;
 
   return (
@@ -36,7 +41,8 @@ export default function App() {
           <a className="brand" href="/"><Logo />선물 겹침 방지기</a>
           <nav aria-label="사이트">
             <a href="/#pick">선물 고르기</a>
-            <a href="/how" aria-current={kind === 'how' ? 'page' : undefined}>계산 방법</a>
+            <a href="/seollal" aria-current={kind === 'seollal' ? 'page' : undefined}>설 특집</a>
+            <a className="nav-how" href="/how" aria-current={kind === 'how' ? 'page' : undefined}>계산 방법</a>
           </nav>
         </div>
       </header>

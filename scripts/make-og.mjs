@@ -62,6 +62,16 @@ for (const c of CATALOG) {
     size: 76,
   }));
 }
+render('local', svg({
+  lines: ['우리 동네 꽃집, 겹칠까?'],
+  sub: 'AI들이 같은 꽃집만 추천하는지 확인해 보세요.',
+  size: 70,
+}));
+render('seollal', svg({
+  lines: ['설 선물, 어떤 종류가', 'AI 추천이 몰릴까?'],
+  sub: '선물 종류마다 AI들이 같은 브랜드로 몰리는지 비교해 보세요.',
+  size: 62,
+}));
 export const _url = pathToFileURL(OUT).href;
 
 // 스토리 이미지 아래쪽에 쓰는 선물 상자 그림 (상자만 잘라 낸 투명 PNG, 1000x440)

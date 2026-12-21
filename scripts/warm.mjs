@@ -1,0 +1,70 @@
+// 선물 종류 43개를 한 번씩 열어 배포된 사이트의 KV 캐시를 미리 채운다.
+// - GitHub Actions가 월~토 00:20 KST에 돌린다 (.github/workflows/warm.yml). 손으로: node scripts/warm.mjs [사이트 주소]
+// - 사이트 API만 부른다 (GenRank.com 키 필요 없음). 이미 이번 주 캐시가 있으면 GenRank.com 호출은 0건
+// - 새로 받은 종류 뒤에만 쉬어서 GenRank.com 분당 한도(대회 키 30건) 안에 머문다: 한 종류 = 최대 10건
+// - 한도 때문에 쉬라는 답(503)이 오면 더 부르지 않고 멈춘다
+import { CATALOG } from '../lib/catalog.js';
+
+const BASE = (process.argv[2] ?? 'https://gift-overlap.pages.dev').replace(/\/$/, '');
+const GAP_MS = Number(process.env.WARM_GAP_MS ?? 25_000);
+// 시험용: WARM_ONLY=chocolate,pens 처럼 일부 종류만
+const ONLY = new Set((process.env.WARM_ONLY ?? '').split(',').map((x) => x.trim()).filter(Boolean));
+const LIST = ONLY.size ? CATALOG.filter((c) => ONLY.has(c.slug)) : CATALOG;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function get(path) {
+  const res = await fetch(BASE + path, { headers: { Accept: 'application/json', 'Cache-Control': 'no-cache' } });
+  const body = await res.json().catch(() => null);
+  return { status: res.status, body };
+}
+
+class Stop extends Error {}
+
+async function groups(key) {
+  for (let i = 0; i < 6; i++) {
+    const { status, body } = await get(`/api/groups/${key}`);
+    if (status === 200) return { ok: true, fetched: !!body?.cache?.fetched_now, state: body?.cache?.state, week: body?.week_start };
+    if (status === 202) { await sleep(Math.min(15, body?.retry_after ?? 5) * 1000); continue; }
+    if (status === 503) throw new Stop(`${key}: ${body?.code ?? 503} (다시 시도까지 ${body?.retry_after ?? '?'}초)`);
+    return { ok: false, status, code: body?.code };
+  }
+  return { ok: false, code: 'STILL_WARMING' };
+}
+
+async function insights(key) {
+  const { status, body } = await get(`/api/insights/${key}`);
+  if (status !== 200 || !body?.available) return { ok: false, code: body?.reason ?? status };
+  return { ok: true, fetched: !!body.fetched_now, state: body.state };
+}
+
+// 카드 사진 (카카오 이미지 검색, GenRank.com 호출 아님): 서버가 몇 개씩 나눠 검사하므로 끝날 때까지 다시 묻는다
+async function images(key) {
+  for (let i = 0; i < 15; i++) {
+    const { status, body } = await get(`/api/images/${key}`);
+    if (status !== 200 || !body?.available) return { ok: false, code: body?.reason ?? status };
+    if (body.state !== 'pending') return { ok: true };
+    await sleep(2500);
+  }
+  return { ok: false, code: 'STILL_PENDING' };
+}
+
+const t0 = Date.now();
+let fetched = 0, failed = 0;
+try {
+  for (const [n, c] of LIST.entries()) {
+    const g = await groups(c.key);
+    const ins = g.ok ? await insights(c.key) : { ok: false, code: 'SKIPPED' };
+    const img = g.ok ? await images(c.key) : { ok: false, code: 'SKIPPED' };
+    const called = (g.fetched ? 1 : 0) + (ins.fetched ? 1 : 0);
+    if (!g.ok) failed++;
+    console.log(`${String(n + 1).padStart(2)}/${LIST.length} ${c.label.padEnd(8)} 세 묶음 ${g.ok ? `${g.state}${g.fetched ? ' (새로 받음)' : ''}` : `실패 ${g.code ?? g.status}`}`
+      + ` | 질문·출처 ${ins.ok ? `${ins.state}${ins.fetched ? ' (새로 받음)' : ''}` : ins.code} | 사진 ${img.ok ? 'ok' : img.code}`);
+    if (called) { fetched++; await sleep(GAP_MS); }
+  }
+} catch (e) {
+  if (!(e instanceof Stop)) throw e;
+  console.log(`멈춤: ${e.message}`);
+  failed++;
+}
+console.log(`끝: 새로 받은 종류 ${fetched}개, 실패 ${failed}개, ${Math.round((Date.now() - t0) / 1000)}초`);
+process.exitCode = failed > 5 ? 1 : 0;

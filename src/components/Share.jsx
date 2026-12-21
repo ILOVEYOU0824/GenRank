@@ -16,10 +16,12 @@ export function useToast() {
 }
 
 export async function shareLink(entry, toast) {
-  const url = `${window.location.origin}/c/${entry.slug}`;
-  const text = `${entry.label} 선물, 겹칠까? AI들이 입 모아 추천한 브랜드인지 사기 전에 확인해 봐`;
+  // 결과 화면 말고 다른 화면(동네 꽃집·설 특집)은 entry에 path·shareTitle·shareText를 넣어 보낸다
+  const url = `${window.location.origin}${entry.path ?? `/c/${entry.slug}`}`;
+  const title = entry.shareTitle ?? `${entry.label} 선물, 겹칠까?`;
+  const text = entry.shareText ?? `${entry.label} 선물, 겹칠까? AI들이 입 모아 추천한 브랜드인지 사기 전에 확인해 봐`;
   if (navigator.share) {
-    try { await navigator.share({ title: `${entry.label} 선물, 겹칠까?`, text, url }); return; } catch (e) { if (e.name === 'AbortError') return; }
+    try { await navigator.share({ title, text, url }); return; } catch (e) { if (e.name === 'AbortError') return; }
   }
   try {
     await navigator.clipboard.writeText(`${text}\n${url}`);
@@ -44,7 +46,7 @@ export function ShareBar({ entry, onStory, toast, top, surfaces, week }) {
     <div className="share" aria-label="공유">
       <button type="button" className="btn kakao" onClick={onKakao}><IconKakao />카카오톡 공유</button>
       <button type="button" className="btn ghost" onClick={() => shareLink(entry, toast)}><IconShare />링크 보내기</button>
-      <button type="button" className="btn ghost" onClick={() => onStory(null)}><IconImage />스토리 이미지</button>
+      {onStory ? <button type="button" className="btn ghost" onClick={() => onStory(null)}><IconImage />스토리 이미지</button> : null}
     </div>
   );
 }

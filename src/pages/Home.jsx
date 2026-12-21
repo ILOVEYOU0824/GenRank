@@ -1,9 +1,10 @@
 import { useEffect } from 'react';
 import { useApi, weekLabel } from '../lib.js';
-import { IconNext, IconShield, IconTrend, IconGem } from '../icons.jsx';
+import { IconNext, IconShield, IconTrend, IconGem, IconSeason, IconFlower } from '../icons.jsx';
 import GiftStage from '../components/GiftStage.jsx';
 import Reveal from '../components/Reveal.jsx';
 import GiftPicker from '../components/GiftPicker.jsx';
+import { CATALOG } from '../../lib/catalog.js';
 
 const KINDS = [
   { cls: 'g-safe', icon: <IconShield />, title: '겹침 주의', body: 'AI 대부분이 같이 꺼낸 브랜드예요. 무난하지만 받는 사람도 이미 받았을 수 있어요.' },
@@ -32,6 +33,21 @@ export default function Home() {
       <section className="pick" id="pick" aria-labelledby="pick-title">
         <Reveal as="h2" id="pick-title" className="sec-title">어떤 선물을 고르고 있나요?</Reveal>
         <GiftPicker />
+      </section>
+
+      <section className="more-ways" aria-label="다른 방법으로 보기">
+        <a className="mw mw-season" href="/seollal">
+          <span className="mw-ico"><IconSeason /></span>
+          <strong>설 선물, 어떤 종류가 겹칠까?</strong>
+          <span>선물 종류 {CATALOG.length}개를 한 번에 비교해요.</span>
+          <span className="mw-go">설 특집 보기<IconNext /></span>
+        </a>
+        <a className="mw mw-local" href="/local">
+          <span className="mw-ico"><IconFlower /></span>
+          <strong>꽃 선물이라면, 우리 동네 꽃집도.</strong>
+          <span>AI들이 같은 꽃집만 추천하는지 지역별로 확인해요.</span>
+          <span className="mw-go">동네 꽃집 보기<IconNext /></span>
+        </a>
       </section>
 
       <section className="statement" aria-labelledby="st-title">

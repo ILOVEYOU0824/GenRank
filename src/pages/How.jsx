@@ -41,6 +41,8 @@ export default function How() {
           <tr><td>함께 언급 (graph)</td><td>아는 사람만 아는, 주로 인용된 출처</td></tr>
           <tr><td>질문·질문별 결과 (questions, questions/results)</td><td>AI한테 실제로 물어본 질문과 AI별 답에 나온 브랜드</td></tr>
           <tr><td>인용 출처 (citations)</td><td>AI가 보고 답한 사이트와 사이트 유형</td></tr>
+          <tr><td>지역 목록 (regions)</td><td>동네 꽃집: 꽃집을 측정한 지역</td></tr>
+          <tr><td>지역 질문 결과 (questions/results)</td><td>동네 꽃집: 지역마다 AI가 꼽은 꽃집, 최근 4주 AI별 언급 수</td></tr>
         </tbody>
       </table>
 
@@ -100,6 +102,25 @@ export default function How() {
         <li>&lsquo;N개 답&rsquo;: 그 주에 그 사이트를 인용한 답의 수. &lsquo;AI M곳&rsquo;: 그 사이트를 인용한 AI 서비스 수.</li>
         <li>&lsquo;포털·블로그 5/8&rsquo;: 그 AI가 그 주에 한 답 8개 중 5개가 포털·블로그 유형 사이트를 인용했다는 뜻이에요. 한 답이 여러 유형을 인용할 수 있어서 더하면 답 수보다 클 수 있어요.</li>
         <li>사이트 유형(포털·블로그, 쇼핑몰, 소셜·영상 등)은 GenRank.com이 나눈 그대로예요.</li>
+      </ul>
+
+      <h2 id="seollal">설 특집: 어떤 종류가 몰리나</h2>
+      <p>선물 종류마다 GenRank.com이 준 상위 브랜드(최대 50개)의 AI 서비스별 언급 수(matrix, 최근 4주 합계)를 봐요. 새로 API를 부르지 않고 결과 화면이 이미 받아 둔 같은 주 응답만 써요.</p>
+      <ul>
+        <li><b>몰림 숫자</b> = AI 서비스 모두의 답에 한 번 이상 나온 브랜드 수. 이 숫자가 큰 종류부터 줄 세워요.</li>
+        <li>같으면 AI 서비스 하나만 빼고 모두의 답에 나온 브랜드 수(겹침 주의 묶음과 같은 기준)가 큰 순서예요.</li>
+        <li>브랜드 점수(score)는 종류끼리 비교하지 않아요. 종류 사이에는 &lsquo;몇 곳의 AI가 같은 브랜드를 꼽았나&rsquo;라는 개수만 비교해요.</li>
+        <li>이번 주 데이터를 아직 받지 못한 종류는 비교에서 빼고 화면에 적어 둬요.</li>
+      </ul>
+
+      <h2 id="local">동네 꽃집</h2>
+      <p>GenRank.com 지역 지수는 지역마다 &lsquo;강남 꽃집 추천해 줘&rsquo; 같은 질문을 AI 서비스마다 똑같이 물어요. 그 질문 하나의 결과(questions/results)를 그대로 써요.</p>
+      <ul>
+        <li>꽃집 순서 = 최근 4주 동안 몇 곳의 AI 답에 한 번 이상 나왔는지 → 같으면 언급 수가 많은 순이에요.</li>
+        <li>&lsquo;답변 N번 중 M번&rsquo;: 4주 동안 AI들이 그 질문에 답한 횟수(N) 중 그 꽃집이 나온 횟수(M)예요.</li>
+        <li>겹침 표시는 선물 카드와 같은 기준이에요. AI 서비스 모두면 &lsquo;매우 높음&rsquo;, 하나만 빠지면 &lsquo;높음&rsquo;, 절반 이상이면 &lsquo;보통&rsquo;.</li>
+        <li>GenRank.com이 꽃집을 측정하고 공개한 지역만 고를 수 있어요. 지역 목록은 매주 한 번, 지역 결과는 지역마다 매주 한 번만 받아요.</li>
+        <li>&lsquo;네이버 지도에서 찾기&rsquo;는 꽃집 이름으로 네이버 지도를 검색한 화면이에요. GenRank.com 데이터가 아니고 광고·제휴도 아니에요.</li>
       </ul>
 
       <h2>카드 사진</h2>

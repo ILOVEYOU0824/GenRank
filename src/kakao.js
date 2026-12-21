@@ -52,17 +52,17 @@ export const shareOrigin = (origin) => (!origin || isLocal(origin) ? SITE_ORIGIN
 /** 공유 메시지 (피드형). 숫자는 화면 결론과 같은 값만 쓴다 */
 export function kakaoFeed({ entry, top, surfaces, week, origin }) {
   const base = shareOrigin(origin);
-  const url = `${base}/c/${entry.slug}`;
+  const url = `${base}${entry.path ?? `/c/${entry.slug}`}`;
   const link = { mobileWebUrl: url, webUrl: url };
-  const desc = top
+  const desc = entry.shareDesc ?? (top
     ? `${top.name}, AI ${surfaces}곳 중 ${top.coverage.surfaces_on}곳 답변에 나왔어요. 출처: GenRank.com${week ? ` ${week} 주` : ''}`
-    : `AI들이 많이 추천해서 남들도 살 만한 브랜드인지 확인해 보세요. 출처: GenRank.com`;
+    : `AI들이 많이 추천해서 남들도 살 만한 브랜드인지 확인해 보세요. 출처: GenRank.com`);
   return {
     objectType: 'feed',
     content: {
-      title: `${entry.label} 선물, 겹칠까?`,
+      title: entry.shareTitle ?? `${entry.label} 선물, 겹칠까?`,
       description: desc,
-      imageUrl: `${base}/og/${entry.slug}.png`,
+      imageUrl: `${base}${entry.image ?? `/og/${entry.slug}.png`}`,
       imageWidth: 1200,
       imageHeight: 630,
       link,

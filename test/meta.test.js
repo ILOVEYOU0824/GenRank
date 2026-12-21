@@ -28,3 +28,12 @@ test('첫 화면과 계산 방법은 200', () => {
   assert.equal(metaFor('/how', O).status, 200);
   assert.equal(metaFor('/how', O).url, `${O}/how`);
 });
+
+test('동네 꽃집·설 특집 주소도 미리보기와 200', () => {
+  const O2 = 'https://x.test';
+  assert.equal(metaFor('/local', O2).status, 200);
+  assert.equal(metaFor('/local', O2).image, `${O2}/og/local.png`);
+  assert.equal(metaFor('/local/seoul-gangnam', O2).preload, '/api/local/seoul-gangnam');
+  assert.equal(metaFor('/seollal', O2).image, `${O2}/og/seollal.png`);
+  assert.equal(metaFor('/local/Bad_Slug', O2).status, 404);
+});
