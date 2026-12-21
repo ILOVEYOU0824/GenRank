@@ -39,6 +39,8 @@ export default function How() {
           <tr><td>순위 기록 (history)</td><td>요즘 뜨는 중, 순위 그래프</td></tr>
           <tr><td>AI 서비스별 언급 (matrix)</td><td>몇 곳의 AI 답변에 나왔는지, 언급 수 (최근 4주)</td></tr>
           <tr><td>함께 언급 (graph)</td><td>아는 사람만 아는, 주로 인용된 출처</td></tr>
+          <tr><td>질문·질문별 결과 (questions, questions/results)</td><td>AI한테 실제로 물어본 질문과 AI별 답에 나온 브랜드</td></tr>
+          <tr><td>인용 출처 (citations)</td><td>AI가 보고 답한 사이트와 사이트 유형</td></tr>
         </tbody>
       </table>
 
