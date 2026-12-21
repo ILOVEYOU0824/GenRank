@@ -12,7 +12,7 @@ export function usePath() {
   return path;
 }
 export function go(to, { hash } = {}) {
-  if (to === window.location.pathname + window.location.search && !hash) return;
+  if (to === window.location.pathname && !hash) return;
   window.history.pushState({}, '', to + (hash ? `#${hash}` : ''));
   window.dispatchEvent(new PopStateEvent('popstate'));
   if (!hash) { window.scrollTo(0, 0); return; }
@@ -27,7 +27,7 @@ export function onLinkClick(e) {
   if (url.origin !== window.location.origin || url.pathname.startsWith('/api/')) return;
   if (url.pathname === window.location.pathname && url.hash) return; // 같은 페이지 안 이동
   e.preventDefault();
-  go(url.pathname + url.search, { hash: url.hash.slice(1) || undefined });
+  go(url.pathname, { hash: url.hash.slice(1) || undefined });
 }
 
 // ── API ──

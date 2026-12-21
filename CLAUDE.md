@@ -37,8 +37,7 @@ GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작. 마감 2027-0
 
 ## 선물 직접 찾기 (/api/search)
 - 상품 카테고리 목록(`/categories?limit=1000`)을 `cats:list`에 7일 보관. 이름·별칭(lib/categories.js ALIASES)으로 먼저 찾고, 없으면 `/categories?q=`(검색어별 7일 캐시)
-- 브랜드 이름이면 `/entities/search`(검색어별 7일 캐시 `b:`)로 그 브랜드의 카테고리 → `/c/{key}?b={entity_id}`, 결과 화면에 그 브랜드 순위·AI 몇 곳(받은 50위 안 lookup)
-- 결과 화면은 준비된 8개 + 목록에 있는 products·services·places·software·content·events 카테고리만 허용 (lib/catalog.js GIFT_ROOTS, 브랜드 10개 미만 제외). 네이버 쇼핑 링크는 products만. 주소는 `/c/{key}`
+- 결과 화면은 준비된 8개 + 목록에 있는 `products-*` 카테고리만 허용 (브랜드 10개 미만 제외). 주소는 `/c/{key}`
 - 하루 상한: 검색 150회·새 카테고리 120개, 일요일(KST)은 15회·8개 (`cap:q:`, `cap:new:`)
 
 ## 네이버 쇼핑 링크

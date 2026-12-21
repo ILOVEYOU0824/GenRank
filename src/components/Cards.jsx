@@ -24,7 +24,6 @@ function Photo({ c, imgs }) {
 
 // 네이버 쇼핑 검색 결과로 보내는 링크 (API 호출 없음, 광고·제휴 아님)
 function ShopLink({ c, shop }) {
-  if (shop == null) return null; // 서비스·장소 등은 쇼핑 링크 없음
   return (
     <a className="mini shop" href={shoppingSearchUrl(c.name, shop)} target="_blank" rel="noopener noreferrer">
       <IconBag />네이버 쇼핑에서 가격 보기<IconOut /><span className="sr-only"> (새 창)</span>
@@ -96,7 +95,7 @@ function Coverage({ c, surfaces }) {
 
 export function SafeCard({ c, surfaces, onStory, shop, imgs }) {
   return (
-    <li className="card" id={`card-${c.id}`}>
+    <li className="card">
       <Photo c={c} imgs={imgs} />
       <Top c={c} />
       <Coverage c={c} surfaces={surfaces} />
@@ -143,7 +142,7 @@ export function Sparkline({ trend, outside = 50 }) {
 export function RisingCard({ c, surfaces, outside, onStory, shop, imgs }) {
   const from = c.is_new ? '새로 등장' : c.base_outside ? '4주 전 50위 밖' : `4주 전 ${c.base_rank}위`;
   return (
-    <li className="card" id={`card-${c.id}`}>
+    <li className="card">
       <Photo c={c} imgs={imgs} />
       <Top c={c} />
       <div className="climb">
@@ -164,7 +163,7 @@ export function RisingCard({ c, surfaces, outside, onStory, shop, imgs }) {
 export function HiddenCard({ c, surfaces, onStory, shop, imgs }) {
   const [a, b] = c.co_with;
   return (
-    <li className="card" id={`card-${c.id}`}>
+    <li className="card">
       <Photo c={c} imgs={imgs} />
       <Top c={c} />
       <p className="with">

@@ -99,5 +99,5 @@ test('키 오류면 6시간 쉬고, 그동안 다시 부르지 않는다. 오류
 
 test('없는 선물 종류는 404', async () => {
   const s = setup();
-  await assert.rejects(getImages(s.deps(), 'people-singers'), { status: 404 });
+  await assert.rejects(getImages(s.deps(), 'services-health-dental'), { status: 404 });
 });

@@ -31,13 +31,13 @@ export default function GiftSearch() {
   return (
     <div className="gsearch">
       <form className="gs-form" role="search" onSubmit={onSubmit}>
-        <label htmlFor="gs-q" className="gs-label">고민 중인 선물이나 브랜드를 적어 보세요</label>
+        <label htmlFor="gs-q" className="gs-label">고민 중인 선물을 적어 보세요</label>
         <div className="gs-row">
           <input id="gs-q" type="search" inputMode="search" enterKeyHint="search" autoComplete="off" maxLength={30}
-            value={q} onChange={(e) => setQ(e.target.value)} placeholder="예: 무선 이어폰, 배달의민족" aria-describedby="gs-help" />
+            value={q} onChange={(e) => setQ(e.target.value)} placeholder="예: 무선 이어폰" aria-describedby="gs-help" />
           <button type="submit" className="gs-go" aria-label="선물 종류 찾기"><IconSearch /></button>
         </div>
-        <p id="gs-help" className="gs-help">선물 종류나 브랜드 이름으로 GenRank.com에서 찾아요.</p>
+        <p id="gs-help" className="gs-help">GenRank.com이 AI에게 묻는 상품 종류 중에서 찾아요.</p>
       </form>
 
       {st.status === 'idle' ? (
@@ -64,13 +64,13 @@ function Results({ query, data }) {
   }
   return (
     <>
-      <p className="gs-msg">{data.source === 'brand' ? `‘${data.items[0].brand.name}’이(가) 들어 있는 선물 종류예요. 누르면 이 브랜드가 얼마나 흔한지 보여 드려요.` : data.source === 'search' ? `‘${query}’ 관련 질문이 있는 선물 종류예요.` : `‘${query}’에 맞는 선물 종류예요.`}</p>
+      <p className="gs-msg">{data.source === 'search' ? `‘${query}’ 관련 질문이 있는 선물 종류예요.` : `‘${query}’에 맞는 선물 종류예요.`}</p>
       <ul className="gs-list">
         {data.items.map((c) => (
           <li key={c.key}>
             <a href={c.href} onClick={() => rememberLabel(c.key, c.label)}>
               <span className="gs-name">{c.label}</span>
-              {c.brand || c.parent ? <span className="gs-sub">{[c.brand && c.brand.name !== data.items[0].brand?.name ? c.brand.name : null, c.parent, c.brands ? `브랜드 ${c.brands.toLocaleString('ko-KR')}개` : null].filter(Boolean).join(', ')}</span> : null}
+              {c.parent ? <span className="gs-sub">{c.parent}{c.brands ? `, 브랜드 ${c.brands.toLocaleString('ko-KR')}개` : ''}</span> : null}
               <IconNext />
             </a>
           </li>

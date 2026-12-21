@@ -62,43 +62,12 @@ function ErrorBox({ error, retry }) {
   );
 }
 
-const GROUP_NAME = { safe: '겹침 주의', rising: '요즘 뜨는 중', hidden: '아는 사람만 아는' };
-
-/** 브랜드 이름으로 찾아 들어왔을 때: 그 브랜드가 이번 주 어디쯤인지 (받은 순위 안에서) */
-function BrandSpot({ id, data, label }) {
-  const S = data.surfaces.length;
-  const group = ['safe', 'rising', 'hidden'].find((g) => data[g].some((c) => c.id === id));
-  const card = group ? data[group].find((c) => c.id === id) : null;
-  const row = data.lookup?.find((r) => r.id === id) ?? null;
-  const name = card?.name ?? row?.name;
-  if (!name) {
-    return (
-      <div className="spot" role="status">
-        <p className="spot-title">찾은 브랜드는 이번 주 {label} 순위({data.lookup?.length ?? 0}위까지)에 없어요.</p>
-        <p>이 선물 종류에서는 AI 답변에 자주 나오지 않았어요. 남들과 겹칠 가능성은 위에 나온 브랜드보다 낮은 편이에요.</p>
-      </div>
-    );
-  }
-  const on = card?.coverage?.surfaces_on ?? row?.on;
-  const rank = card?.rank ?? row?.rank;
-  return (
-    <div className={`spot${group ? ` g-${group}` : ''}`} role="status">
-      <p className="spot-title"><b>{name}</b>{eun(name)} 이번 주 {label}에서 <b className="num">{rank}</b>위{on != null ? <>, AI {S}곳 중 <b className="num">{on}</b>곳 답변에 나왔어요.</> : '예요.'}</p>
-      {group
-        ? <p>&lsquo;{GROUP_NAME[group]}&rsquo; 묶음에 있어요. <a href={`#card-${id}`}>카드 보기</a></p>
-        : <p>세 묶음에는 들지 않았어요. 묶음 기준은 <a href="/how">계산 방법</a>에 있어요.</p>}
-    </div>
-  );
-}
-
 export default function Result({ entry: base }) {
-  const brandId = (() => { try { return new URLSearchParams(window.location.search).get('b'); } catch { return null; } })();
   const { status, data, error, slow, retry } = useApi(`/api/groups/${base.key}`);
   // 직접 검색한 선물 종류는 이름·분류·쇼핑 검색어를 서버 응답에서 채운다
   const dc = data?.category;
   const entry = dc ? { ...base, label: base.label ?? dc.label, hint: base.hint || dc.hint, shop: base.shop ?? dc.shop } : { ...base, label: base.label ?? '이 선물' };
-  const titleText = entry.label === '이 선물' ? '이 선물' : `${entry.label} 선물`;
-  useEffect(() => { document.title = `${titleText}, 겹칠까? | 선물 겹침 방지기`; }, [titleText]);
+  useEffect(() => { document.title = `${entry.label} 선물, 겹칠까? | 선물 겹침 방지기`; }, [entry.label]);
   const [story, setStory] = useState({ open: false, id: null });
   const onStory = (id) => setStory({ open: true, id });
   const [toastNode, toast] = useToast();
@@ -126,7 +95,7 @@ export default function Result({ entry: base }) {
       <header className="r-head">
         <span className="r-ico"><CatIcon k={entry.slug} /></span>
         <p className="eyebrow">{entry.hint}</p>
-        <h1>{titleText}, 겹칠까?</h1>
+        <h1>{entry.label === '이 선물' ? '이 선물' : `${entry.label} 선물`}, 겹칠까?</h1>
         {data ? <p className="meta">{weekLabel(data.week_start)} 측정 · AI 서비스 {S}곳 · 브랜드 {data.brands_total}개</p> : null}
       </header>
 
@@ -135,7 +104,6 @@ export default function Result({ entry: base }) {
 
       {status === 'done' && data ? (
         <>
-          {brandId ? <BrandSpot id={brandId} data={data} label={entry.label} /> : null}
           {data.cache.state === 'stale' ? (
             <p className="notice" role="status">GenRank.com에서 새 데이터를 받지 못해 <b>{weekLabel(data.week_start)}</b> 결과를 보여 드려요.</p>
           ) : null}

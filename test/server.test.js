@@ -27,7 +27,7 @@ test('허용된 엔드포인트·카테고리·파라미터만 URL로 만든다'
   const u = buildUrl('rankings', { key: CAT, params: { limit: 50 } });
   assert.equal(u.searchParams.get('language'), 'ko');
   assert.throws(() => buildUrl('entities', { key: CAT }), /허용되지 않은/);
-  assert.throws(() => buildUrl('rankings', { key: 'people-singers' }), /허용되지 않은/);
+  assert.throws(() => buildUrl('rankings', { key: 'services-health-dental' }), /허용되지 않은/);
   assert.throws(() => buildUrl('rankings', { key: '../../x' }), /허용되지 않은/);
   assert.throws(() => buildUrl('rankings', { key: CAT, params: { limit: 500 } }), /허용되지 않은/);
   assert.throws(() => buildUrl('rankings', { key: CAT, params: { region_id: 'x' } }), /허용되지 않은/);
@@ -137,7 +137,7 @@ test('X-GenRank-Stale 응답은 표시하고 1시간 뒤 다시 받는다', asyn
 
 test('목록에 없는 카테고리는 GenRank.com을 부르지 않고 404', async () => {
   const s = setup();
-  await assert.rejects(getGroups(s.deps(), 'people-singers'), { status: 404 });
+  await assert.rejects(getGroups(s.deps(), 'services-health-dental'), { status: 404 });
   assert.equal(s.fetch.calls.length, 0);
 });
 

@@ -8,5 +8,5 @@ export async function onRequestGet({ request, env }) {
   if (q.length > 60) return json({ error: '검색어가 너무 길어요', code: 'BAD_QUERY' }, 400, { 'Cache-Control': 'no-store' });
   const deps = { kv: kvStore(env.CACHE), apiKey: env.GENRANK_API_KEY, now: Date.now() };
   const data = await searchCategories(deps, q);
-  return json(data, 200, { 'Cache-Control': data.reason || !data.items.length ? 'no-store' : 'public, max-age=600' });
+  return json(data, 200, { 'Cache-Control': data.reason ? 'no-store' : 'public, max-age=600' });
 }
