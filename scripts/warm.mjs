@@ -12,10 +12,17 @@ const ONLY = new Set((process.env.WARM_ONLY ?? '').split(',').map((x) => x.trim(
 const LIST = ONLY.size ? CATALOG.filter((c) => ONLY.has(c.slug)) : CATALOG;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function get(path) {
-  const res = await fetch(BASE + path, { headers: { Accept: 'application/json', 'Cache-Control': 'no-cache' } });
-  const body = await res.json().catch(() => null);
-  return { status: res.status, body };
+// 연결이 끊기면(절전·와이파이 등) 10초 뒤 한 번만 다시. 그래도 안 되면 그 종류만 실패로 넘어간다
+async function get(path, retry = true) {
+  try {
+    const res = await fetch(BASE + path, { headers: { Accept: 'application/json', 'Cache-Control': 'no-cache' } });
+    const body = await res.json().catch(() => null);
+    return { status: res.status, body };
+  } catch (e) {
+    if (!retry) return { status: 0, body: { code: `NETWORK ${e.cause?.code ?? e.message}` } };
+    await sleep(10_000);
+    return get(path, false);
+  }
 }
 
 class Stop extends Error {}
