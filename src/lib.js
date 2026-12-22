@@ -52,6 +52,36 @@ export async function getJSON(url, { signal, cache } = {}) {
   return body;
 }
 
+/** 선물 방 쓰기 (같은 사이트에서만, 작은 JSON) */
+export async function postJSON(url, body) {
+  let res;
+  try {
+    res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) });
+  } catch {
+    throw new ApiError('OFFLINE', '인터넷 연결을 확인해 주세요');
+  }
+  const data = await res.json().catch(() => null);
+  if (!res.ok) { const e = new ApiError(data?.code ?? `HTTP_${res.status}`, data?.error ?? '잠시 문제가 생겼어요'); e.by = data?.by; throw e; }
+  return data;
+}
+
+// 이 기기를 알아보는 표 (선물 방에서 '내 선택'을 알아보는 용도). 서버에는 해시로만 남는다
+export function roomToken() {
+  try {
+    let t = localStorage.getItem('gr-room-token');
+    if (!t || !/^[A-Za-z0-9_-]{16,64}$/.test(t)) {
+      const b = crypto.getRandomValues(new Uint8Array(18));
+      t = btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      localStorage.setItem('gr-room-token', t);
+    }
+    return t;
+  } catch {
+    return null;
+  }
+}
+export const savedNick = () => { try { return localStorage.getItem('gr-nick') ?? ''; } catch { return ''; } };
+export const saveNick = (n) => { try { localStorage.setItem('gr-nick', n); } catch { /* 저장 못 해도 괜찮음 */ } };
+
 /** 준비 중(202)이면 몇 번 기다렸다가 다시 묻는다 */
 export function useApi(url) {
   const [state, setState] = useState({ status: 'loading', data: null, error: null, slow: false });
@@ -177,6 +207,7 @@ export function hasBatchim(word) {
 }
 export const wa = (word) => (hasBatchim(word) ? '과' : '와');
 export const eun = (word) => (hasBatchim(word) ? '은' : '는');
+export const eul = (word) => (hasBatchim(word) ? '을' : '를');
 // 로/으로: 받침이 없거나 ㄹ 받침이면 '로'
 export function ro(word) {
   const w = String(word).replace(/\s*[([][^)\]]*[)\]]\s*$/, '').trim();

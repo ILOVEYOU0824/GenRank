@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { CATALOG } from '../../lib/catalog.js';
 import { useApi, useImages, useInsights, usePicks, weekLabel, shortDate, eun } from '../lib.js';
-import { SafeCard, RisingCard, HiddenCard, CardRail } from '../components/Cards.jsx';
+import { SafeCard, RisingCard, HiddenCard, CardRail, Photo } from '../components/Cards.jsx';
+import AiTops from '../components/AiTops.jsx';
+import RoomStart from '../components/RoomStart.jsx';
 import { IconShield, IconTrend, IconGem, IconBack, IconRetry, CatIcon, IconOut } from '../icons.jsx';
 import { ShareBar, StoryDialog, useToast } from '../components/Share.jsx';
 import Reveal from '../components/Reveal.jsx';
@@ -109,7 +111,9 @@ export default function Result({ entry }) {
             <div className="oops"><h2>아직 AI 답변에 나온 브랜드가 적어요.</h2><p>이 선물 종류는 다음 주에 다시 확인해 주세요.</p><div className="btns"><a className="btn ghost" href="/#pick">다른 선물 보기</a></div></div>
           ) : (
             <>
-              <section className="verdict" aria-label="이번 주 결론">
+              <section className={`verdict${top && imgs.items?.[top.id]?.photo ? ' has-photo' : ''}`} aria-label="이번 주 결론">
+                {top ? <Photo c={top} imgs={imgs} bare /> : null}
+                <div className="v-main">
                 {top ? (
                   <>
                     <p className="v-line">
@@ -123,7 +127,8 @@ export default function Result({ entry }) {
                 ) : (
                   <p className="v-line"><span className="v-name">이번 주 {entry.label}{eun(entry.label)}</span> <span className="v-tail">AI들이 한 브랜드로 몰리지 않았어요.</span></p>
                 )}
-                <ShareBar entry={entry} onStory={onStory} toast={toast} top={top} surfaces={S} week={data.week_start} />
+                <ShareBar entry={entry} onStory={onStory} toast={toast} top={top} surfaces={S} week={data.week_start}><RoomStart entry={entry} /></ShareBar>
+                </div>
               </section>
 
               {picks.status === 'done' ? <WeeklyLine picks={picks} /> : null}
@@ -157,6 +162,7 @@ export default function Result({ entry }) {
                 {data.hidden.length ? <CardRail label="아는 사람만 아는 브랜드">{data.hidden.map((c) => <HiddenCard key={c.id} c={c} surfaces={data.surfaces} onStory={onStory} shop={entry.shop} imgs={imgs} />)}</CardRail> : null}
               </Group>
 
+              {picks.status === 'done' ? <AiTops picks={picks} imgs={imgs} label={entry.label} /> : null}
               {ins.status === 'done' ? <AskedQuestions ins={ins} data={data} /> : null}
               {ins.status === 'done' ? <CitedSources ins={ins} data={data} /> : null}
             </>

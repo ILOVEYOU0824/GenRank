@@ -39,6 +39,10 @@ GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작. 마감 2027-0
 - 내가 고른 브랜드·지난주보다 (lib/picks.js, /api/picks/{key}, 결과 화면 #check): API를 새로 부르지 않음. `raw:{key}:{week}`의 rankings·matrix·graph·history만 읽음
   - 50위 안 브랜드마다 overlapLevel(세 묶음과 같은 식), 위험 높음 이상이면 graph로 대안(함께 2번+, AI S-2곳 이하, 흔한 브랜드 변형 제외) 최대 3개. HIDDEN_BRANDS·NOT_A_GIFT 제외
   - 지난주 비교는 10위 안만(1위 변화·들어옴·나감), 메이저 버전 끊기면 비교 안 함. 공유 링크 `/c/{slug}?b={brand slug}`
+- AI마다 1순위 (lib/picks.js topByAI, 결과 화면 #ai): picks 응답의 by_ai. matrix cells 그대로(mentions/trials), 같은 수면 최대 3개
+- 선물 방 (lib/room.js, /api/room, 화면 /room/{id}): Cloudflare D1 바인딩 ROOMS (KV는 하루 쓰기 한도가 작아 캐시와 나누지 않음). 표는 코드가 처음 쓸 때 만듦
+  - 쓰기만 POST 허용(_middleware: 같은 사이트 Origin·JSON·2KB), 브랜드는 저장된 이번 주 순위 목록에 있는 것만, 한 기기 한 개, 이미 고른 브랜드는 409 TAKEN
+  - 방 이름·별명·브랜드만 30일. 하루 방 만들기 IP 해시(날짜 섞음)당 10개·전체 2000개, 고르기 IP당 시간 60번, 방당 30명
 - 설 특집 (lib/overview.js, /api/overview, 화면 /seollal): API를 새로 부르지 않음. 결과 화면이 저장한 `groups:{key}:{week}`·`raw:{key}:{week}`의 matrix만 읽음
   - 종류별 "AI 모두의 답에 나온 브랜드 수" → 같으면 "S-1곳 이상" 순. 종류끼리 score 비교 금지. 이번 주 데이터 없는 종류는 빼고 화면에 적음
   - `ov1:{week}`: 43개 다 모이면 8일, 모자라면 10분

@@ -1,0 +1,47 @@
+// 결과 화면 공유 버튼 옆 "선물 방": 여럿이 각자 선물을 살 때 겹치지 않게. 누르면 아래에서 올라오는 시트로 방을 만든다
+import { useEffect, useRef, useState } from 'react';
+import { go, postJSON } from '../lib.js';
+import { IconRoom } from '../icons.jsx';
+
+export default function RoomStart({ entry }) {
+  const ref = useRef(null);
+  const [open, setOpen] = useState(false);
+  const [title, setTitle] = useState('');
+  const [st, setSt] = useState({ busy: false, error: null });
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (open && !d.open) d.showModal();
+    if (!open && d.open) d.close();
+  }, [open]);
+  async function make(e) {
+    e.preventDefault();
+    setSt({ busy: true, error: null });
+    try {
+      const { id } = await postJSON('/api/room', { key: entry.key, title: title.trim() });
+      setOpen(false);
+      go(`/room/${id}`);
+    } catch (err) {
+      setSt({ busy: false, error: err.message });
+    }
+  }
+  return (
+    <>
+      <button type="button" className="btn ghost" onClick={() => setOpen(true)}><IconRoom />선물 방</button>
+      <dialog ref={ref} className="sheet room-sheet" aria-labelledby="rs-h" onClose={() => setOpen(false)} onCancel={() => setOpen(false)}>
+        <div className="sheet-head">
+          <h2 id="rs-h">{entry.label} 선물 방</h2>
+          <button type="button" className="x" onClick={() => setOpen(false)}>닫기</button>
+        </div>
+        <p className="rs-sub">여럿이 각자 선물한다면, 방을 만들어 단톡방에 보내세요. 누가 어떤 브랜드를 골랐는지 보여서 같은 선물을 두 번 사지 않아요.</p>
+        <form className="rs-form" onSubmit={make}>
+          <label htmlFor="rs-title">방 이름 <span className="opt">(적지 않아도 돼요)</span></label>
+          <input id="rs-title" className="pick-q" maxLength={20} placeholder="예: 민지 생일" value={title} onChange={(e) => setTitle(e.target.value)} autoComplete="off" />
+          {st.error ? <p className="form-err" role="alert">{st.error}</p> : null}
+          <button className="btn" type="submit" disabled={st.busy}>{st.busy ? '만드는 중' : '방 만들기'}</button>
+        </form>
+        <p className="sheet-note">방에는 방 이름, 별명, 고른 브랜드만 저장하고 30일 뒤 지워요.</p>
+      </dialog>
+    </>
+  );
+}

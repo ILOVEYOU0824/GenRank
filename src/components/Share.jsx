@@ -31,7 +31,7 @@ export async function shareLink(entry, toast) {
   }
 }
 
-export function ShareBar({ entry, onStory, toast, top, surfaces, week, storyId = null, storyLabel = "스토리 이미지" }) {
+export function ShareBar({ entry, onStory, toast, top, surfaces, week, storyId = null, storyLabel = "스토리 이미지", children = null }) {
   const kakao = useKakao();
   // 카카오 SDK가 준비됐으면 바로 공유 창을, 아니면 링크 보내기로
   function onKakao() {
@@ -47,6 +47,7 @@ export function ShareBar({ entry, onStory, toast, top, surfaces, week, storyId =
       <button type="button" className="btn kakao" onClick={onKakao}><IconKakao />카카오톡 공유</button>
       <button type="button" className="btn ghost" onClick={() => shareLink(entry, toast)}><IconShare />링크 보내기</button>
       {onStory ? <button type="button" className="btn ghost" onClick={() => onStory(storyId)}><IconImage />{storyLabel}</button> : null}
+      {children}
     </div>
   );
 }

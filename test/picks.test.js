@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { computeBrands, weeklyChange, getPicks } from '../lib/picks.js';
+import { computeBrands, weeklyChange, getPicks, topByAI } from '../lib/picks.js';
 import { getGroups, weekStartMs } from '../lib/service.js';
 import { memoryKV } from '../lib/store.js';
 import { CATALOG } from '../lib/catalog.js';
@@ -82,4 +82,19 @@ test('저장된 원본만 읽음: 없으면 available:false, GenRank.com 순위 
   assert.ok(p.brands.length > 10);
   assert.ok(p.brands.every((b) => b.coverage == null || b.level));
   await assert.rejects(getPicks(deps, 'nope'), { code: 'UNKNOWN_CATEGORY' });
+});
+
+test('AI마다 1순위: 그 AI 답에 가장 많이 나온 브랜드, 같은 수면 함께, 뺀 브랜드·기관 이름 제외', () => {
+  const m = {
+    surfaces: [{ model_id: 'x', name: 'X' }, { model_id: 'y', name: 'Y' }, { model_id: 'z', name: 'Z' }],
+    rows: [
+      { id: 'a', name: '가나', cells: [{ model_id: 'x', trials: 8, mentions: 5 }, { model_id: 'y', trials: 8, mentions: 2 }, { model_id: 'z', trials: 8, mentions: 0 }] },
+      { id: 'b', name: '다라', cells: [{ model_id: 'x', trials: 8, mentions: 1 }, { model_id: 'y', trials: 8, mentions: 2 }, { model_id: 'z', trials: 8, mentions: 0 }] },
+      { id: 'e', name: '자차', cells: [{ model_id: 'x', trials: 8, mentions: 9 }, { model_id: 'y', trials: 8, mentions: 9 }, { model_id: 'z', trials: 8, mentions: 0 }] },
+      { id: 'g', name: '식품안전나라', cells: [{ model_id: 'x', trials: 8, mentions: 9 }, { model_id: 'y', trials: 8, mentions: 9 }, { model_id: 'z', trials: 8, mentions: 0 }] },
+    ],
+  };
+  const t = topByAI(m, rankings, new Set(['e']));
+  assert.deepEqual(t.map((x) => [x.model_id, x.mentions, x.trials, x.brands.map((b) => b.id)]), [['x', 5, 8, ['a']], ['y', 2, 8, ['a', 'b']], ['z', 0, 8, []]]);
+  assert.equal(t[0].brands[0].rank, 1);
 });

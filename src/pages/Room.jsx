@@ -1,0 +1,207 @@
+// 함께 고르는 선물 방: /room/:id
+// 방 정보는 /api/room (D1), 브랜드 목록·겹침 위험도는 /api/picks/{key} (저장된 GenRank.com 응답)
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ApiError, getJSON, postJSON, roomToken, savedNick, saveNick, usePicks, RISK_TEXT, eul, shortDate } from '../lib.js';
+import { catalogBySlug, genrankCategoryUrl } from '../../lib/catalog.js';
+import { ShareBar, useToast } from '../components/Share.jsx';
+import { CatIcon, IconRoom, IconDone, IconClose, IconOut, IconFind } from '../icons.jsx';
+
+const POLL = 15000;
+const FIRST = 16;
+
+function useRoom(id, token) {
+  const [st, setSt] = useState({ status: 'loading', room: null, error: null });
+  const load = useCallback(async (quiet = false) => {
+    if (!quiet) setSt((s) => ({ ...s, status: s.room ? 'done' : 'loading' }));
+    try {
+      const res = await fetch(`/api/room/${id}`, { headers: { Accept: 'application/json', ...(token ? { 'X-Room-Token': token } : {}) }, cache: 'no-store' });
+      const body = await res.json().catch(() => null);
+      if (!res.ok) throw new ApiError(body?.code ?? 'HTTP', body?.error ?? '방을 불러오지 못했어요');
+      setSt({ status: 'done', room: body, error: null });
+    } catch (e) {
+      setSt((s) => (s.room && quiet ? s : { status: 'error', room: null, error: e }));
+    }
+  }, [id, token]);
+  useEffect(() => {
+    load();
+    const t = setInterval(() => { if (document.visibilityState === 'visible') load(true); }, POLL);
+    const on = () => { if (document.visibilityState === 'visible') load(true); };
+    document.addEventListener('visibilitychange', on);
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', on); };
+  }, [load]);
+  return [st, setSt, load];
+}
+
+export default function Room({ id }) {
+  const token = useMemo(() => roomToken(), []);
+  const [st, setSt, load] = useRoom(id, token);
+  const room = st.room;
+  const entry = room ? catalogBySlug(room.category.slug) : null;
+  const picks = usePicks(room?.category.key, !!room);
+  const [toastNode, toast] = useToast();
+  const [nick, setNick] = useState(savedNick);
+  const [q, setQ] = useState('');
+  const [all, setAll] = useState(false);
+  const [sel, setSel] = useState(null);
+  const [changing, setChanging] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState(null);
+
+  const name = room ? (room.title || `${room.category.label} 선물 방`) : '선물 방';
+  useEffect(() => { document.title = `${name} | 선물 겹침 방지기`; }, [name]);
+
+  if (st.status === 'loading') {
+    return <div className="room"><div className="room-head"><div className="sk sk-line" /><div className="sk sk-title" /></div><div className="sk sk-verdict" /></div>;
+  }
+  if (st.status === 'error') {
+    const gone = st.error?.code === 'ROOM_GONE';
+    return (
+      <section className="oops page-oops" role="alert">
+        <h1>{gone ? '없거나 닫힌 방이에요.' : '방을 불러오지 못했어요.'}</h1>
+        <p>{gone ? '선물 방은 만든 날부터 30일 동안 열려 있어요. 주소가 맞는지 확인해 주세요.' : st.error?.message}</p>
+        <div className="btns">{gone ? null : <button type="button" className="btn" onClick={() => load()}>다시 시도</button>}<a className="btn ghost" href="/#pick">선물 고르기</a></div>
+      </section>
+    );
+  }
+
+  const brands = picks.status === 'done' ? picks.brands : [];
+  const S = picks.status === 'done' ? picks.surfaces.length : 0;
+  const byId = new Map(brands.map((b) => [b.id, b]));
+  const takenBy = new Map(room.picks.map((p) => [p.brand_id, p]));
+  const mine = room.picks.find((p) => p.mine);
+  const choosing = !mine || changing;
+  const norm = (s) => s.toLowerCase().replace(/\s+/g, '');
+  const list = q ? brands.filter((b) => norm(b.name).includes(norm(q))) : brands;
+  const shown = q || all ? list : list.slice(0, FIRST);
+  const chosen = sel ? byId.get(sel) : null;
+
+  async function confirm() {
+    const n = nick.trim();
+    if (!n) { setErr('별명을 먼저 적어 주세요'); document.getElementById('room-nick')?.focus(); return; }
+    setBusy(true); setErr(null);
+    try {
+      const r = await postJSON(`/api/room/${id}/pick`, { brand_id: sel, nick: n, token });
+      saveNick(n);
+      setSt({ status: 'done', room: r, error: null });
+      setSel(null); setChanging(false); setQ('');
+      toast(`${chosen.name}${eul(chosen.name)} 골랐어요`);
+    } catch (e) {
+      setErr(e.message);
+      if (e.code === 'TAKEN') load(true);
+    } finally { setBusy(false); }
+  }
+  async function cancel() {
+    setBusy(true); setErr(null);
+    try {
+      const r = await postJSON(`/api/room/${id}/unpick`, { token });
+      setSt({ status: 'done', room: r, error: null });
+      setChanging(false);
+      toast('내 선택을 지웠어요');
+    } catch (e) { setErr(e.message); } finally { setBusy(false); }
+  }
+
+  const share = entry ? {
+    ...entry,
+    path: `/room/${id}`,
+    shareTitle: `${name}: 각자 살 선물 골라 줘`,
+    shareText: `${name}. 각자 살 ${room.category.label} 브랜드를 골라 두면, 이미 누가 고른 건 겹치지 않게 보여 줘`,
+    shareDesc: `각자 살 ${room.category.label} 브랜드를 골라 두세요. 이미 고른 브랜드가 보여서 같은 선물을 두 번 사지 않아요.`,
+  } : null;
+
+  return (
+    <div className="room">
+      <header className="room-head">
+        <span className="r-ico"><CatIcon k={room.category.slug} /></span>
+        <p className="eyebrow"><IconRoom />{room.category.label} 선물 방</p>
+        <h1>{name}</h1>
+        <p className="meta"><b className="num">{room.picks.length}명</b>이 골랐어요 · {shortDate(room.expires_at.slice(0, 10))}까지 열려 있어요</p>
+        {share ? <ShareBar entry={share} toast={toast} /> : null}
+      </header>
+
+      <section className="room-picks" aria-labelledby="rp-h">
+        <h2 id="rp-h">지금까지 고른 선물</h2>
+        {room.picks.length ? (
+          <ul className="rp-list">
+            {room.picks.map((p) => {
+              const b = byId.get(p.brand_id);
+              return (
+                <li key={p.brand_id} className={p.mine ? 'is-mine' : ''}>
+                  <span className="rp-nick">{p.nick}{p.mine ? <span className="rp-me">나</span> : null}</span>
+                  <b className="rp-brand">{p.name}</b>
+                  {b?.level ? <span className={`risk ${b.level}`}>{RISK_TEXT[b.level]}</span> : null}
+                </li>
+              );
+            })}
+          </ul>
+        ) : <p className="empty">아직 아무도 고르지 않았어요. 먼저 골라 보세요.</p>}
+        {mine && !changing ? (
+          <div className="rp-mine">
+            <p><IconDone /><span>나는 <b>{mine.name}</b>{eul(mine.name)} 골랐어요.</span></p>
+            <div className="btns">
+              <button type="button" className="btn ghost" onClick={() => setChanging(true)}>다른 걸로 바꾸기</button>
+              <button type="button" className="btn ghost" onClick={cancel} disabled={busy}><IconClose />지우기</button>
+            </div>
+          </div>
+        ) : null}
+      </section>
+
+      {choosing ? (
+        <section className="room-choose" aria-labelledby="rc-h">
+          <h2 id="rc-h">{mine ? '다른 브랜드로 바꾸기' : '나는 뭘 살까?'}</h2>
+          <div className="rc-field">
+            <label htmlFor="room-nick">내 별명</label>
+            <input id="room-nick" className="pick-q" maxLength={room.rules.nick_max} placeholder="예: 지수" value={nick} onChange={(e) => setNick(e.target.value)} autoComplete="nickname" />
+          </div>
+          {picks.status === 'loading' ? <div className="sk sk-line" /> : null}
+          {picks.status === 'off' ? <p className="empty">이번 주 브랜드 목록을 아직 받지 못했어요. 잠시 뒤 다시 열어 주세요.</p> : null}
+          {picks.status === 'done' ? (
+            <>
+              <div className="rc-field">
+                <label htmlFor="room-q"><IconFind />브랜드 찾기 <span className="opt">이번 주 순위 안 {brands.length}개</span></label>
+                <input id="room-q" className="pick-q" type="search" placeholder="브랜드 이름" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" />
+              </div>
+              {shown.length ? (
+                <ul className="pick-chips rc-chips" aria-label="브랜드 고르기">
+                  {shown.map((b) => {
+                    const t = takenBy.get(b.id);
+                    const other = t && !t.mine;
+                    return (
+                      <li key={b.id}>
+                        <button type="button" aria-pressed={b.id === sel} disabled={other} onClick={() => { setSel(b.id); setErr(null); }}
+                          aria-label={other ? `${b.name}, ${t.nick}님이 이미 고름` : undefined}>
+                          <span className="pc-rank num">{b.rank}<span className="sr-only">위</span></span>{b.name}
+                          {other ? <span className="rc-taken">{t.nick}</span> : null}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : <p className="empty">&lsquo;{q}&rsquo; 브랜드는 이 목록에 없어요.</p>}
+              {!q && brands.length > FIRST ? (
+                <button type="button" className="btn ghost pick-more" onClick={() => setAll((v) => !v)} aria-expanded={all}>{all ? '접기' : `전체 ${brands.length}개 보기`}</button>
+              ) : null}
+              {chosen ? (
+                <div className="rc-confirm" aria-live="polite">
+                  <p className="rc-name"><b>{chosen.name}</b> <span className="rc-rank">이번 주 {chosen.rank}위</span></p>
+                  {chosen.coverage ? <p className="rc-say">AI {S}곳 중 <b className="num">{chosen.coverage.surfaces_on}곳</b> 답변에 나왔어요. {chosen.level ? <span className={`risk ${chosen.level}`}>{RISK_TEXT[chosen.level]}</span> : null}</p> : null}
+                  {chosen.alternatives?.length ? <p className="rc-alt">덜 흔한 대안: {chosen.alternatives.map((a) => a.name).join(', ')}</p> : null}
+                  <button type="button" className="btn" onClick={confirm} disabled={busy}>{busy ? '고르는 중' : '이걸로 할게요'}</button>
+                </div>
+              ) : <p className="pick-hint">살 브랜드를 눌러 보세요. 이미 누가 고른 브랜드는 회색이에요.</p>}
+              {err ? <p className="form-err" role="alert">{err}</p> : null}
+              {mine ? <button type="button" className="btn ghost" onClick={() => { setChanging(false); setSel(null); setErr(null); }}>그대로 둘게요</button> : null}
+            </>
+          ) : null}
+        </section>
+      ) : null}
+
+      <aside className="source" aria-label="데이터 출처">
+        <p className="src">출처: <a href={genrankCategoryUrl(room.category.key)} target="_blank" rel="noopener">GenRank.com<IconOut /></a></p>
+        <p>{picks.status === 'done' ? `${shortDate(picks.week_start)} 주 측정. ` : ''}순위와 겹침 위험도는 AI 답변 속 언급 횟수 기준이며 품질 평가가 아니에요.</p>
+        <p>선물 방에는 방 이름, 별명, 고른 브랜드만 저장하고 30일 뒤 지워요. 링크를 아는 사람은 누구나 볼 수 있어요.</p>
+        {entry ? <p><a href={`/c/${entry.slug}`}>{entry.label} 겹침 결과 보기</a> · <a href="/how#room">선물 방 규칙</a></p> : null}
+      </aside>
+      {toastNode}
+    </div>
+  );
+}

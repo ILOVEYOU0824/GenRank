@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { ROOM_RULES } from '../../lib/room-rules.js';
 import { RULES, PICK_RULES, NOT_A_GIFT } from '../../lib/groups.js';
 import { MAX_Q } from '../../lib/insights.js';
 import { useApi, weekLabel } from '../lib.js';
@@ -90,6 +91,19 @@ export default function How() {
 
       <h2 id="weekly">지난주보다</h2>
       <p>이번 주 순위와 GenRank.com 기록(history)의 지난주 순위를 비교해 <b>{PICK_RULES.topN}위 안</b>에서 달라진 것만 적어요: 1위가 바뀌었는지, {PICK_RULES.topN}위 안에 새로 들어오거나 밖으로 나간 브랜드. 측정 방식 큰 버전이 바뀐 주끼리는 비교하지 않아요.</p>
+
+      <h2 id="ai">AI마다 1순위</h2>
+      <p>matrix 응답(최근 4주)에서 AI마다 그 AI 답에 가장 많이 나온 브랜드를 골라요. &lsquo;답 32번 중 13번&rsquo;은 그 AI가 이 선물 종류 질문에 답한 횟수(trials)와 그중 이 브랜드가 나온 횟수(mentions)를 그대로 옮긴 거예요. 같은 수면 함께 적어요(최대 3개). 선물로 살 수 없는 이름과 화면에서 뺀 브랜드는 건너뛰어요.</p>
+
+      <h2 id="room">선물 방</h2>
+      <p>여럿이 각자 선물할 때 쓰는 방이에요. 결과 화면의 &lsquo;선물 방&rsquo;으로 만들고, 링크를 단톡방에 보내면 친구들이 각자 살 브랜드를 골라요.</p>
+      <ul>
+        <li>고를 수 있는 브랜드는 그 선물 종류의 이번 주 순위 안 브랜드예요. 이미 누가 고른 브랜드는 다른 사람이 고를 수 없어요.</li>
+        <li>한 사람(기기)이 한 개를 골라요. 다시 고르면 바뀌고, 지울 수도 있어요. 방 하나에 {ROOM_RULES.maxPicks}명까지예요.</li>
+        <li>방에는 방 이름, 별명, 고른 브랜드만 저장하고 만든 날부터 {ROOM_RULES.ttlDays}일 뒤 지워요. 링크를 아는 사람은 누구나 볼 수 있으니 실명이나 연락처는 적지 마세요.</li>
+        <li>같은 사람이 방을 너무 많이 만들지 못하게 하루 {ROOM_RULES.roomsPerIpDay}개까지만 만들 수 있어요. 이를 세려고 접속 주소를 그날 날짜와 섞은 해시로만 남겨요(다음 날이면 이어지지 않아요).</li>
+        <li>선물 방은 GenRank.com 데이터가 아니에요. 방 안의 순위와 겹침 위험도만 GenRank.com 응답에서 나와요.</li>
+      </ul>
 
       <h2>화면에 보여 줄 때 정리하는 것</h2>
       <ul>

@@ -6,6 +6,7 @@ import Result from './pages/Result.jsx';
 import How from './pages/How.jsx';
 import { LocalIndex, LocalResult } from './pages/Local.jsx';
 import Seollal from './pages/Seollal.jsx';
+import Room from './pages/Room.jsx';
 import { Logo } from './icons.jsx';
 
 function NotFound() {
@@ -30,6 +31,7 @@ export default function App() {
   else if (/^\/local\/?$/.test(path)) { page = <LocalIndex />; kind = 'local'; }
   else if (/^\/local\/[a-z0-9-]{1,60}\/?$/.test(path)) { const s = path.split('/')[2]; page = <LocalResult key={s} slug={s} />; kind = 'result'; }
   else if (/^\/seollal\/?$/.test(path)) { page = <Seollal />; kind = 'seollal'; }
+  else if (/^\/room\/[a-z2-9]{10}\/?$/.test(path)) { const r = path.split('/')[2]; page = <Room key={r} id={r} />; kind = 'room'; }
   else page = <NotFound />;
 
   return (
