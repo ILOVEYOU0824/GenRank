@@ -136,7 +136,7 @@ export function BrandCheck({ picks, entry, toast, onStory, initialSlug, shop }) 
   const b = brands.find((x) => x.id === sel);
 
   return (
-    <section className="group g-safe pick" id="check" aria-labelledby="check-h" ref={ref}>
+    <section className="group screen g-safe pick" id="check" aria-labelledby="check-h" ref={ref}>
       <div className="group-head">
         <span className="badge-ico"><IconFind /></span>
         <h2 id="check-h">내가 고른 브랜드는?</h2>

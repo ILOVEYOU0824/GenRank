@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Children, useEffect, useRef, useState } from 'react';
 import { genrankBrandUrl } from '../../lib/catalog.js';
 import { shoppingSearchUrl } from '../../lib/naver.js';
 import { moveLabel, overlapLevel, RISK_TEXT, wa } from '../lib.js';
@@ -26,7 +26,7 @@ function Photo({ c, imgs }) {
 export function ShopLink({ c, shop }) {
   return (
     <a className="mini shop" href={shoppingSearchUrl(c.name, shop)} target="_blank" rel="noopener noreferrer">
-      <IconBag />네이버 쇼핑에서 가격 보기<IconOut /><span className="sr-only"> (새 창)</span>
+      <IconBag />네이버 쇼핑<span className="sr-only">에서 가격 보기</span><IconOut /><span className="sr-only"> (새 창)</span>
     </a>
   );
 }
@@ -35,7 +35,7 @@ function Mine({ c, onStory }) {
   if (!onStory || !c.coverage) return null;
   return (
     <button type="button" className="mini" onClick={() => onStory(c.id)}>
-      <IconImage />이걸로 살 거라면? 위험도 이미지
+      <IconImage /><span className="sr-only">이걸로 살 거라면? </span>위험도 이미지
     </button>
   );
 }
@@ -101,10 +101,12 @@ export function SafeCard({ c, surfaces, onStory, shop, imgs }) {
       <Coverage c={c} surfaces={surfaces} />
       <ul className="facts">
         <li>최근 4주 답변 <b className="num">{c.coverage.trials}</b>번 중 <b className="num">{c.coverage.mentions}</b>번 언급</li>
-        {c.previous_rank != null ? <li>지난주 <b className="num">{c.previous_rank}</b>위</li> : null}
+        {c.previous_rank != null ? <li className="f-prev">지난주 <b className="num">{c.previous_rank}</b>위</li> : null}
       </ul>
-      <ShopLink c={c} shop={shop} />
-      <Mine c={c} onStory={onStory} />
+      <div className="acts">
+        <ShopLink c={c} shop={shop} />
+        <Mine c={c} onStory={onStory} />
+      </div>
     </li>
   );
 }
@@ -154,8 +156,10 @@ export function RisingCard({ c, surfaces, outside, onStory, shop, imgs }) {
       <ul className="facts">
         {c.coverage ? <li>AI {surfaces.length}곳 중 <b>{c.coverage.surfaces_on}</b>곳, 최근 4주 <b className="num">{c.coverage.mentions}</b>번 언급</li> : null}
       </ul>
-      <ShopLink c={c} shop={shop} />
-      <Mine c={c} onStory={onStory} />
+      <div className="acts">
+        <ShopLink c={c} shop={shop} />
+        <Mine c={c} onStory={onStory} />
+      </div>
     </li>
   );
 }
@@ -175,8 +179,46 @@ export function HiddenCard({ c, surfaces, onStory, shop, imgs }) {
         <li>최근 4주 답변 <b className="num">{c.coverage.trials}</b>번 중 <b className="num">{c.coverage.mentions}</b>번 언급</li>
         {c.sources?.[0] ? <li>주로 인용된 곳: <b>{c.sources[0].domain}</b> ({c.sources[0].answers}번)</li> : null}
       </ul>
-      <ShopLink c={c} shop={shop} />
-      <Mine c={c} onStory={onStory} />
+      <div className="acts">
+        <ShopLink c={c} shop={shop} />
+        <Mine c={c} onStory={onStory} />
+      </div>
     </li>
+  );
+}
+
+// 휴대폰: 카드를 화면 폭에 한 장씩(옆 카드가 잘려 보이지 않게) 넘기고, 아래 점으로 몇 번째인지 보여 준다.
+// 넓은 화면(900px 이상)은 세 장을 한 줄에 다 보여 주므로 점을 숨긴다.
+export function CardRail({ label, children }) {
+  const ref = useRef(null);
+  const n = Children.count(children);
+  const [at, setAt] = useState(0);
+  useEffect(() => {
+    const ul = ref.current;
+    if (!ul || n < 2 || !('IntersectionObserver' in window)) return undefined;
+    const io = new IntersectionObserver((es) => {
+      for (const e of es) if (e.isIntersecting) setAt([...ul.children].indexOf(e.target));
+    }, { root: ul, threshold: 0.6 });
+    [...ul.children].forEach((li) => io.observe(li));
+    return () => io.disconnect();
+  }, [n]);
+  const go = (i) => {
+    const ul = ref.current;
+    const li = ul?.children[i];
+    if (!li) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    ul.scrollTo({ left: li.offsetLeft - ul.offsetLeft - parseFloat(getComputedStyle(ul).paddingLeft), behavior: reduce ? 'auto' : 'smooth' });
+  };
+  return (
+    <div className="rail">
+      <ul className="cards" ref={ref} aria-label={label}>{children}</ul>
+      {n > 1 ? (
+        <div className="dots" role="group" aria-label={`${label} 넘겨 보기`}>
+          {Array.from({ length: n }, (_, i) => (
+            <button key={i} type="button" aria-label={`${n}장 중 ${i + 1}번째 카드`} aria-current={at === i ? 'true' : undefined} onClick={() => go(i)}><i /></button>
+          ))}
+        </div>
+      ) : null}
+    </div>
   );
 }

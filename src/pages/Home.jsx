@@ -18,7 +18,7 @@ export default function Home() {
   const surfaces = data?.surfaces ?? [];
   return (
     <>
-      <section className="hero" aria-labelledby="hero-title">
+      <section className="hero screen" aria-labelledby="hero-title">
         <div className="hero-copy">
           <h1 id="hero-title"><span>그 선물, 남들도</span> <span>AI한테 추천받았을지 몰라요.</span></h1>
           <p className="sub">사기 전에, 겹칠 만한 브랜드인지 확인하세요.</p>
@@ -30,12 +30,12 @@ export default function Home() {
         <GiftStage />
       </section>
 
-      <section className="pick" id="pick" aria-labelledby="pick-title">
+      <section className="home-pick screen" id="pick" aria-labelledby="pick-title">
         <Reveal as="h2" id="pick-title" className="sec-title">어떤 선물을 고르고 있나요?</Reveal>
         <GiftPicker />
       </section>
 
-      <section className="more-ways" aria-label="다른 방법으로 보기">
+      <section className="more-ways screen" aria-label="다른 방법으로 보기">
         <a className="mw mw-season" href="/seollal">
           <span className="mw-ico"><IconSeason /></span>
           <strong>설 선물, 어떤 종류가 겹칠까?</strong>
@@ -50,7 +50,7 @@ export default function Home() {
         </a>
       </section>
 
-      <section className="statement" aria-labelledby="st-title">
+      <section className="statement screen" aria-labelledby="st-title">
         <Reveal as="h2" id="st-title" className="st-big">
           {surfaces.length ? <>AI {surfaces.length}곳에 매주 물어본 답을<br />그대로 셉니다.</> : <>여러 AI에 매주 물어본 답을<br />그대로 셉니다.</>}
         </Reveal>
@@ -64,7 +64,7 @@ export default function Home() {
         ) : null}
       </section>
 
-      <section className="kinds" aria-labelledby="kinds-title">
+      <section className="kinds screen" aria-labelledby="kinds-title">
         <Reveal as="h2" id="kinds-title" className="sec-title">결과는 세 묶음으로 보여 드려요.</Reveal>
         <ul className="gallery">
           {KINDS.map((k, i) => (

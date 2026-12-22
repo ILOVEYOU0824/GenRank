@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { CATALOG } from '../../lib/catalog.js';
 import { useApi, useImages, useInsights, usePicks, weekLabel, shortDate, eun } from '../lib.js';
-import { SafeCard, RisingCard, HiddenCard } from '../components/Cards.jsx';
+import { SafeCard, RisingCard, HiddenCard, CardRail } from '../components/Cards.jsx';
 import { IconShield, IconTrend, IconGem, IconBack, IconRetry, CatIcon, IconOut } from '../icons.jsx';
 import { ShareBar, StoryDialog, useToast } from '../components/Share.jsx';
 import Reveal from '../components/Reveal.jsx';
@@ -18,7 +18,7 @@ const EMPTY = {
 
 function Group({ id, cls, icon, title, desc, children, empty }) {
   return (
-    <section className={`group ${cls}`} id={id} aria-labelledby={`${id}-h`}>
+    <section className={`group screen ${cls}`} id={id} aria-labelledby={`${id}-h`}>
       <Reveal className="group-head">
         <span className="badge-ico">{icon}</span>
         <h2 id={`${id}-h`}>{title}</h2>
@@ -86,6 +86,7 @@ export default function Result({ entry }) {
         </div>
       </nav>
 
+      <div className="screen r-first">
       <header className="r-head">
         <span className="r-ico"><CatIcon k={entry.slug} /></span>
         <p className="eyebrow">{entry.hint}</p>
@@ -126,30 +127,40 @@ export default function Result({ entry }) {
               </section>
 
               {picks.status === 'done' ? <WeeklyLine picks={picks} /> : null}
+            </>
+          )}
+        </>
+      ) : null}
+      </div>
+
+      {status === 'done' && data ? (
+        <>
+          {!notes.has('TOO_FEW_BRANDS') ? (
+            <>
               {picks.status === 'done' && picks.brands.length ? <BrandCheck picks={picks} entry={entry} toast={toast} onStory={onStory} initialSlug={initialSlug} shop={entry.shop} /> : null}
 
               <Group id="safe" cls="g-safe" icon={<IconShield />} title="겹침 주의."
                 desc={`AI ${S}곳 중 ${Math.max(1, S - data.rules.safe.missAllowed)}곳 이상이 답변에 꺼낸 ${data.rules.safe.maxRank}위 안 브랜드. 무난하지만 받는 사람도 이미 받았을 수 있어요.`}
                 empty={EMPTY.safe}>
-                {data.safe.length ? <ul className="cards">{data.safe.map((c) => <SafeCard key={c.id} c={c} surfaces={data.surfaces} onStory={onStory} shop={entry.shop} imgs={imgs} />)}</ul> : null}
+                {data.safe.length ? <CardRail label="겹침 주의 브랜드">{data.safe.map((c) => <SafeCard key={c.id} c={c} surfaces={data.surfaces} onStory={onStory} shop={entry.shop} imgs={imgs} />)}</CardRail> : null}
               </Group>
 
               <Group id="rising" cls="g-rising" icon={<IconTrend />} title="요즘 뜨는 중."
                 desc={`${data.rising_base_week ? `${shortDate(data.rising_base_week)} 주(4주 전)` : '4주 전'}보다 ${data.rules.rising.minGain}계단 이상 오른 ${data.rules.rising.maxRank}위 안 브랜드.`}
                 empty={notes.has('NO_COMPARABLE_HISTORY') ? EMPTY.rising_nohist : EMPTY.rising}>
-                {data.rising.length ? <ul className="cards">{data.rising.map((c) => <RisingCard key={c.id} c={c} surfaces={data.surfaces} outside={data.rules.rising.outside} onStory={onStory} shop={entry.shop} imgs={imgs} />)}</ul> : null}
+                {data.rising.length ? <CardRail label="요즘 뜨는 중 브랜드">{data.rising.map((c) => <RisingCard key={c.id} c={c} surfaces={data.surfaces} outside={data.rules.rising.outside} onStory={onStory} shop={entry.shop} imgs={imgs} />)}</CardRail> : null}
               </Group>
 
               <Group id="hidden" cls="g-hidden" icon={<IconGem />} title="아는 사람만 아는."
                 desc={`겹침 주의 브랜드와 같은 답변에 자주 나오지만, AI ${S}곳 중 ${Math.max(0, S - 2)}곳 이하에서만 나온 ${data.rules.hidden.minRank}~${data.rules.hidden.maxRank}위 브랜드.`}
                 empty={missing.has('graph') ? EMPTY.hidden_missing : EMPTY.hidden}>
-                {data.hidden.length ? <ul className="cards">{data.hidden.map((c) => <HiddenCard key={c.id} c={c} surfaces={data.surfaces} onStory={onStory} shop={entry.shop} imgs={imgs} />)}</ul> : null}
+                {data.hidden.length ? <CardRail label="아는 사람만 아는 브랜드">{data.hidden.map((c) => <HiddenCard key={c.id} c={c} surfaces={data.surfaces} onStory={onStory} shop={entry.shop} imgs={imgs} />)}</CardRail> : null}
               </Group>
 
               {ins.status === 'done' ? <AskedQuestions ins={ins} data={data} /> : null}
               {ins.status === 'done' ? <CitedSources ins={ins} data={data} /> : null}
             </>
-          )}
+          ) : null}
 
           <aside className="source" aria-label="데이터 출처">
             <p className="src">출처: <a href={data.attribution.url} target="_blank" rel="noopener">GenRank.com<IconOut /></a></p>
@@ -157,7 +168,7 @@ export default function Result({ entry }) {
             {notes.has('BRANDS_HIDDEN') ? <p>상품 사진을 구하지 못한 일부 브랜드는 이 화면에서 뺐어요. 순위 숫자는 GenRank.com 그대로예요.</p> : null}
             {data.window ? <p>순위는 {shortDate(data.week_start)} 주, AI별 언급 수는 {shortDate(data.window.from_week)}~{shortDate(data.window.to_week)} 주(4주) 합계예요.</p> : null}
             {imgs.status === 'done' ? <p>카드 사진은 GenRank.com 데이터가 아니에요. 카카오 이미지 검색에서 상품 이름에 그 브랜드와 선물 종류가 들어 있는 쇼핑몰 사진을 먼저 쓰고, 없으면 따로 골라 둔 사진을 써요. 사진 아래 사이트 이름을 누르면 원래 페이지가 열려요.</p> : null}
-            <p>&lsquo;네이버 쇼핑에서 가격 보기&rsquo;는 브랜드 이름으로 네이버 쇼핑을 검색한 화면으로 연결돼요. GenRank.com 데이터가 아니고, 광고나 제휴 링크도 아니에요.</p>
+            <p>&lsquo;네이버 쇼핑&rsquo; 버튼은 브랜드 이름으로 네이버 쇼핑을 검색한 화면으로 연결돼요. GenRank.com 데이터가 아니고, 광고나 제휴 링크도 아니에요.</p>
             <p><a href="/how">계산 방법 보기</a></p>
           </aside>
           <StoryDialog open={story.open} initialId={story.id} onClose={() => setStory({ open: false, id: null })} entry={entry} data={data} toast={toast} extra={storyExtra} />
@@ -170,8 +181,7 @@ export default function Result({ entry }) {
           <h2 id="others">다른 선물도 확인해 보세요.</h2>
           <p className="others-sub"><a href="/#pick">분야별로 전체 보기</a></p>
           <ul className="chips-scroll">
-            {/* 같은 분야를 먼저, 그다음 나머지 */}
-            {[...CATALOG.filter((c) => c.group === entry.group), ...CATALOG.filter((c) => c.group !== entry.group)].filter((c) => c.key !== entry.key).map((c) => (
+            {CATALOG.filter((c) => c.group === entry.group && c.key !== entry.key).map((c) => (
               <li key={c.key}><a href={`/c/${c.slug}`}><CatIcon k={c.slug} />{c.label}</a></li>
             ))}
           </ul>
