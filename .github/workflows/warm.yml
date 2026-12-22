@@ -1,0 +1,21 @@
+# 매일(월~토) 00:20 KST에 선물 종류 43개를 한 번씩 열어 캐시를 채운다.
+# GenRank.com 측정 주는 일요일에 바뀌는데, 일요일은 대회 키 한도가 하루 100건이라
+# 하루 한도가 다시 1,000건이 되는 월요일 0시 직후에 새 주 데이터를 한꺼번에 받아 둔다.
+# 이미 이번 주 캐시가 있으면 GenRank.com 호출은 0건이고, 사이트 API만 부른다(비밀 값 필요 없음).
+name: 캐시 미리 채우기
+on:
+  schedule:
+    - cron: '20 15 * * 0-5'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  warm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/warm.mjs https://gift-overlap.pages.dev
