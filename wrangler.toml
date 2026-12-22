@@ -7,8 +7,8 @@ compatibility_date = "2026-12-01"
 binding = "CACHE"
 id = "5ece660b3f4645c9b357b45a080ef6fe"
 
-# 함께 고르는 선물 방 (D1). 로컬 dev는 .wrangler 안의 로컬 DB를 쓴다. 표는 처음 쓸 때 코드가 만든다 (lib/room.js)
+# 함께 고르는 선물 방 (D1 gift-rooms). 로컬 dev는 .wrangler 안의 로컬 DB를 쓴다. 표는 처음 쓸 때 코드가 만든다 (lib/room.js)
 [[d1_databases]]
 binding = "ROOMS"
 database_name = "gift-rooms"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "3e52ba7d-befe-4d7f-8d1c-838d1d8519d1"
