@@ -23,7 +23,7 @@ function Photo({ c, imgs }) {
 }
 
 // 네이버 쇼핑 검색 결과로 보내는 링크 (API 호출 없음, 광고·제휴 아님)
-function ShopLink({ c, shop }) {
+export function ShopLink({ c, shop }) {
   return (
     <a className="mini shop" href={shoppingSearchUrl(c.name, shop)} target="_blank" rel="noopener noreferrer">
       <IconBag />네이버 쇼핑에서 가격 보기<IconOut /><span className="sr-only"> (새 창)</span>

@@ -10,6 +10,7 @@ import {
   CoffeeIcon, CookingPotIcon, ForkKnifeIcon, BedIcon, PottedPlantIcon, LampIcon,
   ChatCircleDotsIcon, GlobeIcon, ChatCircleIcon, FlowerTulipIcon, MapPinIcon, CalendarStarIcon,
   TentIcon, GolfIcon, NotebookIcon, PenNibIcon, SmileyIcon, DiceFiveIcon, PuzzlePieceIcon, PawPrintIcon,
+  MagnifyingGlassIcon, ArrowsClockwiseIcon,
 } from '@phosphor-icons/react';
 
 const p = { 'aria-hidden': true, focusable: false };
@@ -30,6 +31,8 @@ export const IconFlower = () => <FlowerTulipIcon {...p} weight="duotone" />;
 export const IconPin = () => <MapPinIcon {...p} weight="bold" />;
 export const IconSeason = () => <CalendarStarIcon {...p} weight="duotone" />;
 export const IconGlobe = () => <GlobeIcon {...p} weight="bold" />;
+export const IconFind = () => <MagnifyingGlassIcon {...p} weight="bold" />;
+export const IconWeek = () => <ArrowsClockwiseIcon {...p} weight="bold" />;
 
 const CAT = {
   chocolate: CookieIcon, coffee: CoffeeBeanIcon, tea: TeaBagIcon, wine: WineIcon, whisky: BrandyIcon, makgeolli: JarIcon,

@@ -281,6 +281,52 @@ main { display: block; }
 .share { margin-top: 24px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 
 /* ── 결과: 묶음 ── */
+/* 지난주보다 (10위 안 변화 한 줄) */
+.weekly { max-width: var(--max); margin: 16px auto 0; padding: 18px 22px; border-radius: 22px; background: var(--tile); box-sizing: border-box; }
+@media (max-width: 1063px) { .weekly { margin-inline: 12px; } }
+.weekly-h { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.weekly-h svg { width: 15px; height: 15px; }
+.weekly ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; font-size: 15px; line-height: 1.5; }
+.weekly b { font-weight: 700; }
+
+/* 내가 고른 브랜드는? */
+.pick-body { padding: 0 var(--gutter); margin-top: 22px; max-width: 760px; }
+.pick-q {
+  width: 100%; box-sizing: border-box; min-height: 48px; padding: 0 18px; border-radius: 14px; border: 1px solid var(--line);
+  background: var(--bg); color: var(--ink); font: inherit; font-size: 16px;
+}
+.pick-q::placeholder { color: var(--ink-2); opacity: 1; }
+.pick-chips { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.pick-chips button {
+  min-height: 40px; padding: 0 14px 0 10px; border-radius: 980px; border: 1px solid var(--line); background: transparent;
+  color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; text-align: left;
+  display: inline-flex; align-items: center; gap: 7px; transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+.pick-chips button:hover { background: var(--tile); }
+.pick-chips button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.pc-rank { flex-shrink: 0; white-space: nowrap; font-size: 12px; font-weight: 700; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 99px; background: var(--tile-2); color: var(--ink-2); display: inline-grid; place-items: center; }
+.pick-chips button[aria-pressed="true"] .pc-rank { background: color-mix(in srgb, var(--bg) 22%, transparent); color: var(--bg); }
+.pick-more { margin-top: 14px; }
+.pick-hint { margin-top: 18px; font-size: 15px; color: var(--ink-2); }
+.pick-panel { margin-top: 20px; display: flex; flex-direction: column; gap: 14px; padding: 22px 20px 20px; border-radius: 24px; background: var(--tile); scroll-margin-top: 110px; }
+.pick-panel h3 { font-size: 26px; line-height: 1.22; font-weight: 700; letter-spacing: -0.03em; margin-top: -6px; }
+.pick-panel h3 a { color: var(--ink); display: inline-block; padding: 8px 0; margin: -8px 0; }
+.pick-panel h3 a svg { display: inline-block; width: 16px; height: 16px; margin-left: 3px; vertical-align: 1px; color: var(--ink-2); }
+.pick-say { font-size: 17px; font-weight: 600; line-height: 1.45; }
+.pick-fact { font-size: 14px; color: var(--ink-2); margin-top: -8px; }
+.pick-panel .share { justify-content: flex-start; margin-top: 4px; }
+.alts { padding-top: 14px; border-top: 1px solid var(--tile-2); }
+.alts-h { font-size: 17px; font-weight: 700; }
+.alts-sub { margin-top: 4px; font-size: 14px; color: var(--ink-2); }
+.alts ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.alt {
+  width: 100%; text-align: left; display: grid; gap: 2px; padding: 12px 14px; border-radius: 16px; border: 0; cursor: pointer;
+  background: var(--bg); color: var(--ink); font: inherit; transition: background-color 0.2s;
+}
+.alt:hover { background: var(--green-soft); }
+.alt-name { font-size: 16px; font-weight: 700; }
+.alt-meta { font-size: 13px; color: var(--ink-2); }
+
 .group { max-width: var(--max); margin: 0 auto; padding: 72px 0 0; }
 .group-head { padding: 0 var(--gutter); max-width: 720px; }
 .badge-ico { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--g-soft); color: var(--g); }

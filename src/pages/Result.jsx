@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { CATALOG } from '../../lib/catalog.js';
-import { useApi, useImages, useInsights, weekLabel, shortDate, eun } from '../lib.js';
+import { useApi, useImages, useInsights, usePicks, weekLabel, shortDate, eun } from '../lib.js';
 import { SafeCard, RisingCard, HiddenCard } from '../components/Cards.jsx';
 import { IconShield, IconTrend, IconGem, IconBack, IconRetry, CatIcon, IconOut } from '../icons.jsx';
 import { ShareBar, StoryDialog, useToast } from '../components/Share.jsx';
 import Reveal from '../components/Reveal.jsx';
 import { AskedQuestions, CitedSources } from '../components/Insights.jsx';
+import { BrandCheck, WeeklyLine } from '../components/Picks.jsx';
 
 const EMPTY = {
   safe: '이번 주에는 AI 대부분이 같이 꼽은 브랜드가 없어요. 겹칠 걱정이 덜한 카테고리예요.',
@@ -68,6 +69,9 @@ export default function Result({ entry }) {
   const ok = status === 'done' && data && !notes.has('TOO_FEW_BRANDS');
   const imgs = { ...useImages(entry.key, ok), slug: entry.slug };
   const ins = useInsights(entry.key, ok);
+  const picks = usePicks(entry.key, ok);
+  const [initialSlug] = useState(() => new URLSearchParams(window.location.search).get('b'));
+  const storyExtra = picks.status === 'done' && story.id ? picks.brands.filter((b) => b.id === story.id) : [];
 
   return (
     <>
@@ -76,7 +80,7 @@ export default function Result({ entry }) {
           <a className="lnav-title" href="/#pick" aria-label={`${entry.label}, 다른 선물 고르기`}><IconBack />{entry.label}</a>
           {ok ? (
             <div className="lnav-links">
-              <a href="#safe">겹침 주의</a><a href="#rising">뜨는 중</a><a href="#hidden">아는 사람만</a>
+              {picks.status === 'done' ? <a href="#check">내 브랜드</a> : null}<a href="#safe">겹침 주의</a><a href="#rising">뜨는 중</a><a href="#hidden">아는 사람만</a>
             </div>
           ) : null}
         </div>
@@ -121,6 +125,9 @@ export default function Result({ entry }) {
                 <ShareBar entry={entry} onStory={onStory} toast={toast} top={top} surfaces={S} week={data.week_start} />
               </section>
 
+              {picks.status === 'done' ? <WeeklyLine picks={picks} /> : null}
+              {picks.status === 'done' && picks.brands.length ? <BrandCheck picks={picks} entry={entry} toast={toast} onStory={onStory} initialSlug={initialSlug} shop={entry.shop} /> : null}
+
               <Group id="safe" cls="g-safe" icon={<IconShield />} title="겹침 주의."
                 desc={`AI ${S}곳 중 ${Math.max(1, S - data.rules.safe.missAllowed)}곳 이상이 답변에 꺼낸 ${data.rules.safe.maxRank}위 안 브랜드. 무난하지만 받는 사람도 이미 받았을 수 있어요.`}
                 empty={EMPTY.safe}>
@@ -153,7 +160,7 @@ export default function Result({ entry }) {
             <p>&lsquo;네이버 쇼핑에서 가격 보기&rsquo;는 브랜드 이름으로 네이버 쇼핑을 검색한 화면으로 연결돼요. GenRank.com 데이터가 아니고, 광고나 제휴 링크도 아니에요.</p>
             <p><a href="/how">계산 방법 보기</a></p>
           </aside>
-          <StoryDialog open={story.open} initialId={story.id} onClose={() => setStory({ open: false, id: null })} entry={entry} data={data} toast={toast} />
+          <StoryDialog open={story.open} initialId={story.id} onClose={() => setStory({ open: false, id: null })} entry={entry} data={data} toast={toast} extra={storyExtra} />
         </>
       ) : null}
 

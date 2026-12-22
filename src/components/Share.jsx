@@ -31,7 +31,7 @@ export async function shareLink(entry, toast) {
   }
 }
 
-export function ShareBar({ entry, onStory, toast, top, surfaces, week }) {
+export function ShareBar({ entry, onStory, toast, top, surfaces, week, storyId = null, storyLabel = "스토리 이미지" }) {
   const kakao = useKakao();
   // 카카오 SDK가 준비됐으면 바로 공유 창을, 아니면 링크 보내기로
   function onKakao() {
@@ -46,19 +46,22 @@ export function ShareBar({ entry, onStory, toast, top, surfaces, week }) {
     <div className="share" aria-label="공유">
       <button type="button" className="btn kakao" onClick={onKakao}><IconKakao />카카오톡 공유</button>
       <button type="button" className="btn ghost" onClick={() => shareLink(entry, toast)}><IconShare />링크 보내기</button>
-      {onStory ? <button type="button" className="btn ghost" onClick={() => onStory(null)}><IconImage />스토리 이미지</button> : null}
+      {onStory ? <button type="button" className="btn ghost" onClick={() => onStory(storyId)}><IconImage />{storyLabel}</button> : null}
     </div>
   );
 }
 
 /** 브랜드 하나를 골라 "내 선물 겹침 위험도" 이미지 만들기 */
-export function StoryDialog({ open, initialId, onClose, entry, data, toast }) {
+export function StoryDialog({ open, initialId, onClose, entry, data, toast, extra = [] }) {
   const ref = useRef(null);
   const all = [
     ...data.safe.map((c) => ({ c, group: 'safe' })),
     ...data.rising.map((c) => ({ c, group: 'rising' })),
     ...data.hidden.map((c) => ({ c, group: 'hidden' })),
-  ].filter((x) => x.c.coverage);
+  ];
+  // '내가 고른 브랜드'에서 고른 것: 세 묶음에 없으면 따로 넣는다
+  for (const c of extra) if (!all.some((x) => x.c.id === c.id)) all.push({ c, group: 'pick' });
+  all.splice(0, all.length, ...all.filter((x) => x.c.coverage));
   const [pick, setPick] = useState(initialId ?? all[0]?.c.id);
   const [img, setImg] = useState({ url: null, blob: null, busy: false, error: null });
 
@@ -78,7 +81,7 @@ export function StoryDialog({ open, initialId, onClose, entry, data, toast }) {
     setImg((s) => ({ ...s, busy: true, error: null }));
     makeStory({
       label: entry.label, card: chosen.c, group: chosen.group, surfaces: data.surfaces, week: data.week_start,
-      alternatives: data.hidden.filter((h) => h.id !== chosen.c.id).slice(0, 2).map((h) => h.name),
+      alternatives: (chosen.c.alternatives?.length ? chosen.c.alternatives : data.hidden.filter((h) => h.id !== chosen.c.id)).slice(0, 2).map((h) => h.name),
       host: window.location.host,
     }).then((blob) => {
       if (!alive) return;
@@ -104,7 +107,7 @@ export function StoryDialog({ open, initialId, onClose, entry, data, toast }) {
       </div>
       <label className="picker" htmlFor="story-brand">어떤 걸 사려고 하나요?</label>
       <select id="story-brand" className="picker-select" value={pick ?? ''} onChange={(e) => setPick(e.target.value)}>
-        {['safe', 'rising', 'hidden'].map((g) => (
+        {['pick', 'safe', 'rising', 'hidden'].filter((g) => all.some((x) => x.group === g)).map((g) => (
           <optgroup key={g} label={GROUP_TEXT[g]}>
             {all.filter((x) => x.group === g).map(({ c }) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </optgroup>

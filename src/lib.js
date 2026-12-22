@@ -141,6 +141,21 @@ export function useInsights(key, enabled) {
   return st;
 }
 
+/** 내가 고른 브랜드 확인하기·지난주와 달라진 점 (저장된 데이터만 읽음). 실패하면 조용히 'off' */
+export function usePicks(key, enabled) {
+  const [st, setSt] = useState({ status: 'loading' });
+  useEffect(() => {
+    if (!enabled) return undefined;
+    const ctrl = new AbortController();
+    setSt({ status: 'loading' });
+    getJSON(`/api/picks/${key}`, { signal: ctrl.signal })
+      .then((d) => setSt(d.available ? { status: 'done', ...d } : { status: 'off' }))
+      .catch((e) => { if (e.name !== 'AbortError') setSt({ status: 'off' }); });
+    return () => ctrl.abort();
+  }, [key, enabled]);
+  return st;
+}
+
 export function moveLabel(prev, now) {
   if (prev == null) return { cls: 'new', text: 'NEW', aria: '지난주엔 순위 없음' };
   const d = prev - now;
@@ -162,3 +177,10 @@ export function hasBatchim(word) {
 }
 export const wa = (word) => (hasBatchim(word) ? '과' : '와');
 export const eun = (word) => (hasBatchim(word) ? '은' : '는');
+// 로/으로: 받침이 없거나 ㄹ 받침이면 '로'
+export function ro(word) {
+  const w = String(word).replace(/\s*[([][^)\]]*[)\]]\s*$/, '').trim();
+  const code = w.slice(-1).charCodeAt(0);
+  if (code >= 0xac00 && code <= 0xd7a3) return (code - 0xac00) % 28 === 8 ? '로' : hasBatchim(w) ? '으로' : '로';
+  return hasBatchim(w) && !/l$/i.test(w) ? '으로' : '로';
+}

@@ -6,7 +6,7 @@ const W = 1080, H = 1920;
 const C = { bg: '#f5f5f7', card: '#ffffff', line: '#e8e8ed', ink: '#1d1d1f', ink2: '#6e6e73', accent: '#c4301f', accentInk: '#b42a1f', accentSoft: '#fdeceb', green: '#1e7a39', greenSoft: '#e4f3e8', blue: '#0066cc' };
 const FONT = '"Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
 const RISK_COLOR = { very_high: [C.accent, '#fff'], high: [C.accentSoft, C.accentInk], medium: [C.line, C.ink], low: [C.greenSoft, C.green] };
-export const GROUP_TEXT = { safe: '겹침 주의 브랜드', rising: '요즘 뜨는 브랜드', hidden: '아는 사람만 아는 브랜드' };
+export const GROUP_TEXT = { pick: '내가 고른 브랜드', safe: '겹침 주의 브랜드', rising: '요즘 뜨는 브랜드', hidden: '아는 사람만 아는 브랜드' };
 
 function wrap(ctx, text, maxW) {
   const words = String(text).split(/(\s+)/);
@@ -47,7 +47,7 @@ export async function makeStory({ label, card, group, surfaces, week, alternativ
   const cov = card.coverage;
   const S = surfaces.length;
   const lv = overlapLevel(cov) ?? 'medium';
-  const allText = `${label}${card.name}${RISK_TEXT[lv]}${alternatives.join('')}0123456789AI곳중답변에등장이번주위최근번언급출처측정덜흔한대안선물겹침방지기내품질평가아님기준횟수속요즘뜨는아는사람만브랜드`;
+  const allText = `${label}${card.name}${RISK_TEXT[lv]}${alternatives.join('')}0123456789AI곳중답변에등장이번주위최근번언급출처측정덜흔한대안선물겹침방지기내품질평가아님기준횟수속요즘뜨는아는사람만브랜드고른`;
   if (document.fonts?.load) {
     await Promise.all([400, 600, 700, 800, 900].map((w) => document.fonts.load(`${w} 40px "Pretendard Variable"`, allText).catch(() => {})));
   }

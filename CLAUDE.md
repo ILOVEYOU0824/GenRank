@@ -36,6 +36,9 @@ GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작. 마감 2027-0
   - 지역 데이터는 질문 경로로만 읽힘(순위·matrix는 전국만). 질문 slug `{leaf}--{지역 slug}`, `/questions/results`의 `cells_4w`로 4주 AI별 언급
   - `/regions` 주 1번(`reg1:{week}`), 지역 결과 `loc1:{slug}:{week}` 8일, 하루 상한 `cap:loc:{day}` 평일 150·일요일 10. 목록에 없는 지역은 GenRank.com을 부르지 않음
   - 출처 링크 `/ko-kr/c/services-events-florists/r/{지역 slug}`. '네이버 지도에서 찾기'는 검색 링크만(GenRank.com 데이터 아님)
+- 내가 고른 브랜드·지난주보다 (lib/picks.js, /api/picks/{key}, 결과 화면 #check): API를 새로 부르지 않음. `raw:{key}:{week}`의 rankings·matrix·graph·history만 읽음
+  - 50위 안 브랜드마다 overlapLevel(세 묶음과 같은 식), 위험 높음 이상이면 graph로 대안(함께 2번+, AI S-2곳 이하, 흔한 브랜드 변형 제외) 최대 3개. HIDDEN_BRANDS·NOT_A_GIFT 제외
+  - 지난주 비교는 10위 안만(1위 변화·들어옴·나감), 메이저 버전 끊기면 비교 안 함. 공유 링크 `/c/{slug}?b={brand slug}`
 - 설 특집 (lib/overview.js, /api/overview, 화면 /seollal): API를 새로 부르지 않음. 결과 화면이 저장한 `groups:{key}:{week}`·`raw:{key}:{week}`의 matrix만 읽음
   - 종류별 "AI 모두의 답에 나온 브랜드 수" → 같으면 "S-1곳 이상" 순. 종류끼리 score 비교 금지. 이번 주 데이터 없는 종류는 빼고 화면에 적음
   - `ov1:{week}`: 43개 다 모이면 8일, 모자라면 10분

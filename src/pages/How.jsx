@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { RULES, NOT_A_GIFT } from '../../lib/groups.js';
+import { RULES, PICK_RULES, NOT_A_GIFT } from '../../lib/groups.js';
 import { MAX_Q } from '../../lib/insights.js';
 import { useApi, weekLabel } from '../lib.js';
 
@@ -79,6 +79,17 @@ export default function How() {
         AI {Sx}곳 중 <b>{S ? S - 2 : 'S − 2'}곳 이하</b>에서만 나온 브랜드. 함께 나온 횟수 순으로 최대 {RULES.hidden.max}개.
       </p>
       <p>같은 질문에 대한 답에서 같이 거론될 만큼 비슷한 선택지인데, 덜 흔하게 추천된다는 뜻이에요.</p>
+
+      <h2 id="check">내가 고른 브랜드는?</h2>
+      <p>결과 화면이 이미 받아 둔 같은 주 응답(순위·AI별 언급·함께 언급)만 써요. GenRank.com을 새로 부르지 않아요.</p>
+      <ul>
+        <li>이번 주 순위 50위 안 브랜드를 골라 볼 수 있어요(사진이 없어 결과 화면에서 뺀 브랜드는 여기서도 빠져요). 겹침 위험도는 위 표와 같은 계산식이에요.</li>
+        <li><b>대신 이건 어때요?</b>: 겹침 위험이 높음·매우 높음일 때만 보여요. 고른 브랜드와 <b>같은 답변에 {PICK_RULES.minCoAnswers}번 이상</b> 함께 나왔고, AI {Sx}곳 중 <b>{S ? S - 2 : 'S − 2'}곳 이하</b>에서만 나온 브랜드를 함께 나온 횟수 순으로 최대 {PICK_RULES.alternatives}개.</li>
+        <li>흔한 브랜드의 다른 제품 이름(예: &lsquo;카쿠노&rsquo;와 &lsquo;파이롯트 카쿠노 F촉&rsquo;)은 대안으로 내지 않아요.</li>
+      </ul>
+
+      <h2 id="weekly">지난주보다</h2>
+      <p>이번 주 순위와 GenRank.com 기록(history)의 지난주 순위를 비교해 <b>{PICK_RULES.topN}위 안</b>에서 달라진 것만 적어요: 1위가 바뀌었는지, {PICK_RULES.topN}위 안에 새로 들어오거나 밖으로 나간 브랜드. 측정 방식 큰 버전이 바뀐 주끼리는 비교하지 않아요.</p>
 
       <h2>화면에 보여 줄 때 정리하는 것</h2>
       <ul>
