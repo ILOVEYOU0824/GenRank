@@ -42,6 +42,7 @@ GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작. 마감 2027-0
 - AI마다 1순위 (lib/picks.js topByAI, 결과 화면 #ai): picks 응답의 by_ai. matrix cells 그대로(mentions/trials), 같은 수면 최대 3개
 - 선물 방 (lib/room.js, /api/room, 화면 /room/{id}): Cloudflare D1 바인딩 ROOMS (KV는 하루 쓰기 한도가 작아 캐시와 나누지 않음). 표는 코드가 처음 쓸 때 만듦
   - 쓰기만 POST 허용(_middleware: 같은 사이트 Origin·JSON·2KB), 브랜드는 저장된 이번 주 순위 목록에 있는 것만, 한 기기 한 개, 이미 고른 브랜드는 409 TAKEN
+  - 한 방에서 43개 종류를 모두 고름(picks.cat_key, POST pick의 key). 같은 종류 + 같은 브랜드만 막음. rooms.cat_key는 처음 보여 줄 종류일 뿐. 예전 표에는 코드가 cat_key를 붙이고 채움(addKindColumn)
   - 방 이름·별명·브랜드만 30일. 하루 방 만들기 IP 해시(날짜 섞음)당 10개·전체 2000개, 고르기 IP당 시간 60번, 방당 30명
 - 설 특집 (lib/overview.js, /api/overview, 화면 /seollal): API를 새로 부르지 않음. 결과 화면이 저장한 `groups:{key}:{week}`·`raw:{key}:{week}`의 matrix만 읽음
   - 종류별 "AI 모두의 답에 나온 브랜드 수" → 같으면 "S-1곳 이상" 순. 종류끼리 score 비교 금지. 이번 주 데이터 없는 종류는 빼고 화면에 적음
@@ -87,6 +88,12 @@ GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작. 마감 2027-0
 - 캐시가 있으면 오래된 캐시라도 보여 주고 측정 주 표시
 - 미리 채우기: `scripts/warm.mjs`(GitHub Actions `.github/workflows/warm.yml`, 월~토 00:20 KST). 배포 주소의 /api를 종류마다 차례로 불러 KV를 채움. 새로 받은 종류 뒤에만 25초 쉼, 503이면 멈춤. 일요일은 한도가 작아 돌리지 않음
   - 로컬 시험은 `WARM_ONLY=coffee,pens node scripts/warm.mjs http://localhost:8788`처럼 몇 개만 (로컬·배포를 같은 날 전부 돌리면 하루 한도를 넘김)
+
+## 휴대폰 속도
+- 글꼴: src/fonts/gift-sans.woff2 ('Gift Sans' = Pretendard에서 쓰는 글자만, OFL이라 이름을 바꿈). 화면 문구를 많이 바꾸거나 주가 바뀌면 `npm run font`(배포 주소의 /api/picks만 읽음). 없는 글자는 Pretendard 조각이 채움
+- 카드 사진은 카카오 600px 주소 먼저(lib/photo-sources.js). 결과 화면 1위 사진은 _middleware가 KV만 읽어 미리 받기로 적음(heroPhoto, 최대 150ms 기다림)
+- 휴대폰 첫 화면은 public/img/gift.webp를 먼저 보여 주고 다 뜬 뒤 3D로 바뀜. 결과 화면 아래 묶음은 content-visibility: auto
+- wrangler는 OneDrive 폴더에서 자주 꺼짐: 복사본에서 배포·로컬 서버를 돌림
 
 ## 보안
 - 키는 로컬 `.dev.vars`(GENRANK_API_KEY=...)에만. 배포는 `wrangler pages secret put GENRANK_API_KEY`

@@ -9,7 +9,8 @@ test('카테고리 주소는 그 카테고리의 미리보기 이미지와 데�
   assert.equal(m.status, 200);
   assert.equal(m.image, `${O}/og/chocolate.png`);
   assert.equal(m.url, `${O}/c/chocolate`);
-  assert.equal(m.preload, '/api/groups/products-food-chocolate');
+  assert.deepEqual(m.preload, ['/api/groups/products-food-chocolate', '/api/images/products-food-chocolate']);
+  assert.equal(m.hero, 'products-food-chocolate');
   assert.match(m.title, /초콜릿 선물, 겹칠까\?/);
   assert.match(m.description, /출처: GenRank\.com/);
 });

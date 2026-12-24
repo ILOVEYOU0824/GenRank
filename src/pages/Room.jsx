@@ -1,13 +1,15 @@
 // 함께 고르는 선물 방: /room/:id
 // 방 정보는 /api/room (D1), 브랜드 목록·겹침 위험도는 /api/picks/{key} (저장된 GenRank.com 응답)
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ApiError, getJSON, postJSON, roomToken, savedNick, saveNick, usePicks, RISK_TEXT, eul, shortDate } from '../lib.js';
-import { catalogBySlug, genrankCategoryUrl } from '../../lib/catalog.js';
+import { ApiError, getJSON, postJSON, roomToken, savedNick, saveNick, usePicks, useManyPicks, RISK_TEXT, eul, shortDate } from '../lib.js';
+import { CATALOG, GROUPS, catalogEntry, genrankCategoryUrl } from '../../lib/catalog.js';
 import { ShareBar, useToast } from '../components/Share.jsx';
 import { CatIcon, IconRoom, IconDone, IconClose, IconOut, IconFind } from '../icons.jsx';
 
 const POLL = 15000;
 const FIRST = 16;
+const NAME = '함께 고르는 선물 방';
+const BY_GROUP = GROUPS.map((g) => ({ ...g, items: CATALOG.filter((c) => c.group === g.id) }));
 
 function useRoom(id, token) {
   const [st, setSt] = useState({ status: 'loading', room: null, error: null });
@@ -36,8 +38,12 @@ export default function Room({ id }) {
   const token = useMemo(() => roomToken(), []);
   const [st, setSt, load] = useRoom(id, token);
   const room = st.room;
-  const entry = room ? catalogBySlug(room.category.slug) : null;
-  const picks = usePicks(room?.category.key, !!room);
+  // 지금 보고 있는 선물 종류: 직접 고른 것 → 내가 전에 고른 것 → 방을 만들 때 보던 것
+  const [kind, setKind] = useState(null);
+  const key = kind ?? room?.picks.find((p) => p.mine)?.category.key ?? room?.category.key;
+  const entry = key ? catalogEntry(key) : null;
+  const picks = usePicks(key, !!room);
+  const many = useManyPicks(room ? room.picks.map((p) => p.category.key) : []);
   const [toastNode, toast] = useToast();
   const [nick, setNick] = useState(savedNick);
   const [q, setQ] = useState('');
@@ -47,7 +53,7 @@ export default function Room({ id }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(null);
 
-  const name = room ? (room.title || `${room.category.label} 선물 방`) : '선물 방';
+  const name = room?.title || NAME;
   useEffect(() => { document.title = `${name} | 선물 겹침 방지기`; }, [name]);
 
   if (st.status === 'loading') {
@@ -67,7 +73,9 @@ export default function Room({ id }) {
   const brands = picks.status === 'done' ? picks.brands : [];
   const S = picks.status === 'done' ? picks.surfaces.length : 0;
   const byId = new Map(brands.map((b) => [b.id, b]));
-  const takenBy = new Map(room.picks.map((p) => [p.brand_id, p]));
+  const takenBy = new Map(room.picks.filter((p) => p.category.key === key).map((p) => [p.brand_id, p]));
+  const sameKind = room.picks.filter((p) => p.category.key === key && !p.mine);
+  const countOf = (k) => room.picks.filter((p) => p.category.key === k).length;
   const mine = room.picks.find((p) => p.mine);
   const choosing = !mine || changing;
   const norm = (s) => s.toLowerCase().replace(/\s+/g, '');
@@ -75,12 +83,14 @@ export default function Room({ id }) {
   const shown = q || all ? list : list.slice(0, FIRST);
   const chosen = sel ? byId.get(sel) : null;
 
+  function changeKind(k) { setKind(k); setSel(null); setQ(''); setAll(false); setErr(null); }
+
   async function confirm() {
     const n = nick.trim();
     if (!n) { setErr('별명을 먼저 적어 주세요'); document.getElementById('room-nick')?.focus(); return; }
     setBusy(true); setErr(null);
     try {
-      const r = await postJSON(`/api/room/${id}/pick`, { brand_id: sel, nick: n, token });
+      const r = await postJSON(`/api/room/${id}/pick`, { key, brand_id: sel, nick: n, token });
       saveNick(n);
       setSt({ status: 'done', room: r, error: null });
       setSel(null); setChanging(false); setQ('');
@@ -100,22 +110,23 @@ export default function Room({ id }) {
     } catch (e) { setErr(e.message); } finally { setBusy(false); }
   }
 
-  const share = entry ? {
-    ...entry,
+  const share = {
+    image: '/og/default.png',
+    shareButton: '내 선물 고르기',
     path: `/room/${id}`,
     shareTitle: `${name}: 각자 살 선물 골라 줘`,
-    shareText: `${name}. 각자 살 ${room.category.label} 브랜드를 골라 두면, 이미 누가 고른 건 겹치지 않게 보여 줘`,
-    shareDesc: `각자 살 ${room.category.label} 브랜드를 골라 두세요. 이미 고른 브랜드가 보여서 같은 선물을 두 번 사지 않아요.`,
-  } : null;
+    shareText: `${name}. 각자 살 선물을 골라 두면, 이미 누가 고른 건 겹치지 않게 보여 줘`,
+    shareDesc: '각자 살 선물을 골라 두세요. 이미 고른 브랜드가 보여서 같은 선물을 두 번 사지 않아요.',
+  };
 
   return (
     <div className="room">
       <header className="room-head">
-        <span className="r-ico"><CatIcon k={room.category.slug} /></span>
-        <p className="eyebrow"><IconRoom />{room.category.label} 선물 방</p>
+        <span className="r-ico"><IconRoom /></span>
+        {room.title ? <p className="eyebrow">{NAME}</p> : null}
         <h1>{name}</h1>
         <p className="meta"><b className="num">{room.picks.length}명</b>이 골랐어요 · {shortDate(room.expires_at.slice(0, 10))}까지 열려 있어요</p>
-        {share ? <ShareBar entry={share} toast={toast} /> : null}
+        <ShareBar entry={share} toast={toast} />
       </header>
 
       <section className="room-picks" aria-labelledby="rp-h">
@@ -123,11 +134,11 @@ export default function Room({ id }) {
         {room.picks.length ? (
           <ul className="rp-list">
             {room.picks.map((p) => {
-              const b = byId.get(p.brand_id);
+              const b = many[p.category.key]?.brands.find((x) => x.id === p.brand_id);
               return (
-                <li key={p.brand_id} className={p.mine ? 'is-mine' : ''}>
+                <li key={`${p.category.key}:${p.brand_id}`} className={p.mine ? 'is-mine' : ''}>
                   <span className="rp-nick">{p.nick}{p.mine ? <span className="rp-me">나</span> : null}</span>
-                  <b className="rp-brand">{p.name}</b>
+                  <span className="rp-what"><span className="rp-kind"><CatIcon k={p.category.slug} />{p.category.label}</span><b className="rp-brand">{p.name}</b></span>
                   {b?.level ? <span className={`risk ${b.level}`}>{RISK_TEXT[b.level]}</span> : null}
                 </li>
               );
@@ -147,12 +158,23 @@ export default function Room({ id }) {
 
       {choosing ? (
         <section className="room-choose" aria-labelledby="rc-h">
-          <h2 id="rc-h">{mine ? '다른 브랜드로 바꾸기' : '나는 뭘 살까?'}</h2>
+          <h2 id="rc-h">{mine ? '다른 선물로 바꾸기' : '나는 뭘 살까?'}</h2>
           <div className="rc-field">
             <label htmlFor="room-nick">내 별명</label>
             <input id="room-nick" className="pick-q" maxLength={room.rules.nick_max} placeholder="예: 지수" value={nick} onChange={(e) => setNick(e.target.value)} autoComplete="nickname" />
           </div>
-          {picks.status === 'loading' ? <div className="sk sk-line" /> : null}
+          <div className="rc-field">
+            <label htmlFor="room-kind"><CatIcon k={entry.slug} />선물 종류 <span className="opt">{CATALOG.length}가지 중에서</span></label>
+            <select id="room-kind" className="picker-select" value={key} onChange={(e) => changeKind(e.target.value)}>
+              {BY_GROUP.map((g) => (
+                <optgroup key={g.id} label={g.label}>
+                  {g.items.map((c) => <option key={c.key} value={c.key}>{c.label}{countOf(c.key) ? ` (${countOf(c.key)}명이 골랐어요)` : ''}</option>)}
+                </optgroup>
+              ))}
+            </select>
+            {sameKind.length ? <p className="rc-same">{sameKind.map((p) => `${p.nick}님(${p.name})`).join(', ')}도 {entry.label} 선물이에요. 겹치는 게 싫다면 다른 종류를 골라 보세요.</p> : null}
+          </div>
+          {picks.status === 'loading' ? <div className="sk rc-wait" /> : null}
           {picks.status === 'off' ? <p className="empty">이번 주 브랜드 목록을 아직 받지 못했어요. 잠시 뒤 다시 열어 주세요.</p> : null}
           {picks.status === 'done' ? (
             <>
@@ -196,10 +218,10 @@ export default function Room({ id }) {
       ) : null}
 
       <aside className="source" aria-label="데이터 출처">
-        <p className="src">출처: <a href={genrankCategoryUrl(room.category.key)} target="_blank" rel="noopener">GenRank.com<IconOut /></a></p>
+        <p className="src">출처: <a href={genrankCategoryUrl(key)} target="_blank" rel="noopener">GenRank.com<IconOut /></a></p>
         <p>{picks.status === 'done' ? `${shortDate(picks.week_start)} 주 측정. ` : ''}순위와 겹침 위험도는 AI 답변 속 언급 횟수 기준이며 품질 평가가 아니에요.</p>
         <p>선물 방에는 방 이름, 별명, 고른 브랜드만 저장하고 30일 뒤 지워요. 링크를 아는 사람은 누구나 볼 수 있어요.</p>
-        {entry ? <p><a href={`/c/${entry.slug}`}>{entry.label} 겹침 결과 보기</a> · <a href="/how#room">선물 방 규칙</a></p> : null}
+        <p><a href={`/c/${entry.slug}`}>{entry.label} 겹침 결과 보기</a> · <a href="/how#room">선물 방 규칙</a></p>
       </aside>
       {toastNode}
     </div>

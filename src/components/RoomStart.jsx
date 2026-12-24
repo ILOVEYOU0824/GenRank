@@ -30,10 +30,10 @@ export default function RoomStart({ entry }) {
       <button type="button" className="btn ghost" onClick={() => setOpen(true)}><IconRoom />선물 방</button>
       <dialog ref={ref} className="sheet room-sheet" aria-labelledby="rs-h" onClose={() => setOpen(false)} onCancel={() => setOpen(false)}>
         <div className="sheet-head">
-          <h2 id="rs-h">{entry.label} 선물 방</h2>
+          <h2 id="rs-h">함께 고르는 선물 방</h2>
           <button type="button" className="x" onClick={() => setOpen(false)}>닫기</button>
         </div>
-        <p className="rs-sub">여럿이 각자 선물한다면, 방을 만들어 단톡방에 보내세요. 누가 어떤 브랜드를 골랐는지 보여서 같은 선물을 두 번 사지 않아요.</p>
+        <p className="rs-sub">여럿이 각자 선물한다면, 방을 만들어 단톡방에 보내세요. 누가 뭘 골랐는지 보여서 같은 선물을 두 번 사지 않아요. 친구마다 {entry.label} 말고 다른 종류를 골라도 돼요.</p>
         <form className="rs-form" onSubmit={make}>
           <label htmlFor="rs-title">방 이름 <span className="opt">(적지 않아도 돼요)</span></label>
           <input id="rs-title" className="pick-q" maxLength={20} placeholder="예: 민지 생일" value={title} onChange={(e) => setTitle(e.target.value)} autoComplete="off" />

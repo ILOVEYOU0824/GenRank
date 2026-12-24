@@ -70,6 +70,40 @@ test('방 만들기 → 고르기 → 같은 브랜드는 다른 사람이 못 �
   assert.deepEqual(r.picks.map((p) => p.nick).sort(), ['지수2', '하늘']);
 });
 
+test('한 방에서 다른 종류도 고를 수 있고, 같은 종류의 같은 브랜드만 막음', async () => {
+  const { deps, kv } = await setup();
+  const LIGHT = 'products-home-lighting';
+  await kv.putJSON(`groups:${LIGHT}:latest`, { week_start: '2026-12-20' });
+  await kv.putJSON(`raw:${LIGHT}:2026-12-20`, { rankings: { rankings: [{ id: 'a', name: '다이슨', rank: 1 }, { id: 'l', name: '루이스폴센', rank: 2 }] } });
+  const { id } = await createRoom(deps(), { key: KEY, title: '집들이' });
+  await pickBrand(deps(), id, { brand_id: 'a', nick: '지수', token: tok('x') }); // key 없으면 방의 처음 종류
+  let r = await pickBrand(deps(), id, { key: LIGHT, brand_id: 'a', nick: '하늘', token: tok('y') }); // 같은 회사라도 다른 종류면 다른 선물
+  assert.deepEqual(r.picks.map((p) => [p.category.label, p.name]), [['초콜릿', '페레로 로쉐'], ['조명', '다이슨']]);
+  await assert.rejects(pickBrand(deps(), id, { key: LIGHT, brand_id: 'a', nick: '민', token: tok('z') }), { code: 'TAKEN', by: '하늘' });
+  await assert.rejects(pickBrand(deps(), id, { key: LIGHT, brand_id: 'b', nick: '민', token: tok('z') }), { code: 'UNKNOWN_BRAND' }); // 초콜릿 목록에만 있음
+  await assert.rejects(pickBrand(deps(), id, { key: 'nope', brand_id: 'a', nick: '민', token: tok('z') }), { code: 'UNKNOWN_CATEGORY' });
+  // 종류를 바꿔 다시 골라도 한 사람 한 개
+  r = await pickBrand(deps(), id, { key: LIGHT, brand_id: 'l', nick: '지수', token: tok('x') });
+  assert.equal(r.picks.length, 2);
+  assert.deepEqual(r.picks.filter((p) => p.mine).map((p) => [p.category.slug, p.name]), [['lighting', '루이스폴센']]);
+});
+
+test('종류 칸이 없던 예전 표도 그대로 이어 씀', async () => {
+  const { deps, db } = await setup();
+  await db.batch([
+    db.prepare('CREATE TABLE rooms (id TEXT PRIMARY KEY, cat_key TEXT NOT NULL, title TEXT NOT NULL, created_at INTEGER NOT NULL, ip_hash TEXT NOT NULL)'),
+    db.prepare('CREATE TABLE picks (room_id TEXT NOT NULL, brand_id TEXT NOT NULL, brand_name TEXT NOT NULL, nick TEXT NOT NULL, token_hash TEXT NOT NULL, created_at INTEGER NOT NULL, ip_hash TEXT NOT NULL, PRIMARY KEY (room_id, token_hash))'),
+    db.prepare('CREATE UNIQUE INDEX picks_brand ON picks (room_id, brand_id)'),
+    db.prepare('INSERT INTO rooms VALUES (?, ?, ?, ?, ?)').bind('abcdefghjk', KEY, '예전 방', T0, 'h'),
+    db.prepare('INSERT INTO picks VALUES (?, ?, ?, ?, ?, ?, ?)').bind('abcdefghjk', 'a', '페레로 로쉐', '지수', 'th', T0, 'h'),
+  ]);
+  const r = await getRoom(deps(), 'abcdefghjk');
+  assert.deepEqual(r.picks.map((p) => [p.name, p.category.label]), [['페레로 로쉐', '초콜릿']]);
+  await assert.rejects(pickBrand(deps(), 'abcdefghjk', { brand_id: 'a', nick: '하늘', token: tok('y') }), { code: 'TAKEN' });
+  resetSchemaCache();
+  assert.equal((await getRoom(deps(), 'abcdefghjk')).picks.length, 1); // 두 번째 시작에서도 문제없음
+});
+
 test('방은 30일 뒤 닫히고, 없는 주소·하루 만들기 상한', async () => {
   const { deps } = await setup();
   const { id } = await createRoom(deps(), { key: KEY });

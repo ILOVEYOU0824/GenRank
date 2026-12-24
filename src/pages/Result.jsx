@@ -111,8 +111,8 @@ export default function Result({ entry }) {
             <div className="oops"><h2>아직 AI 답변에 나온 브랜드가 적어요.</h2><p>이 선물 종류는 다음 주에 다시 확인해 주세요.</p><div className="btns"><a className="btn ghost" href="/#pick">다른 선물 보기</a></div></div>
           ) : (
             <>
-              <section className={`verdict${top && imgs.items?.[top.id]?.photo ? ' has-photo' : ''}`} aria-label="이번 주 결론">
-                {top ? <Photo c={top} imgs={imgs} bare /> : null}
+              <section className={`verdict${top && (imgs.status === 'loading' || imgs.items?.[top.id]?.photo) ? ' has-photo' : ''}`} aria-label="이번 주 결론">
+                {top ? <Photo c={top} imgs={imgs} bare eager /> : null}
                 <div className="v-main">
                 {top ? (
                   <>

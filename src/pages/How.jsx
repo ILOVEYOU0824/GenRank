@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { ROOM_RULES } from '../../lib/room-rules.js';
+import { CATALOG } from '../../lib/catalog.js';
 import { RULES, PICK_RULES, NOT_A_GIFT } from '../../lib/groups.js';
 import { MAX_Q } from '../../lib/insights.js';
 import { useApi, weekLabel } from '../lib.js';
@@ -98,7 +99,8 @@ export default function How() {
       <h2 id="room">선물 방</h2>
       <p>여럿이 각자 선물할 때 쓰는 방이에요. 결과 화면의 &lsquo;선물 방&rsquo;으로 만들고, 링크를 단톡방에 보내면 친구들이 각자 살 브랜드를 골라요.</p>
       <ul>
-        <li>고를 수 있는 브랜드는 그 선물 종류의 이번 주 순위 안 브랜드예요. 이미 누가 고른 브랜드는 다른 사람이 고를 수 없어요.</li>
+        <li>한 방에서 {CATALOG.length}개 선물 종류를 모두 고를 수 있어요. 브랜드는 그 종류의 이번 주 순위 안 브랜드 가운데서 골라요.</li>
+        <li>같은 종류에서 이미 누가 고른 브랜드는 다른 사람이 고를 수 없어요. 회사가 같아도 종류가 다르면(예: 드라이어와 조명) 다른 선물로 봐요.</li>
         <li>한 사람(기기)이 한 개를 골라요. 다시 고르면 바뀌고, 지울 수도 있어요. 방 하나에 {ROOM_RULES.maxPicks}명까지예요.</li>
         <li>방에는 방 이름, 별명, 고른 브랜드만 저장하고 만든 날부터 {ROOM_RULES.ttlDays}일 뒤 지워요. 링크를 아는 사람은 누구나 볼 수 있으니 실명이나 연락처는 적지 마세요.</li>
         <li>같은 사람이 방을 너무 많이 만들지 못하게 하루 {ROOM_RULES.roomsPerIpDay}개까지만 만들 수 있어요. 이를 세려고 접속 주소를 그날 날짜와 섞은 해시로만 남겨요(다음 날이면 이어지지 않아요).</li>

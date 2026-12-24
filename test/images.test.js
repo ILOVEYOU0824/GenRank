@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { photoCandidates, buildImageUrl } from '../lib/kakao.js';
 import { titleOf, titleMatches, brandKeys, NEG_TECH, NEG_KIND } from '../lib/verify.js';
-import { getImages, IMG_TIMING, withPicked } from '../lib/images.js';
+import { getImages, heroPhoto, IMG_TIMING, withPicked } from '../lib/images.js';
+import { photoSources } from '../lib/photo-sources.js';
 import { PICKED_PHOTOS } from '../lib/brand-photos.js';
 import { getGroups, weekStartMs } from '../lib/service.js';
 import { memoryKV } from '../lib/store.js';
@@ -206,4 +207,23 @@ test('직접 고른 사진: 검사한 사진이 없는 카드에만 붙고, 카�
     assert.match(p.link, /^https?:\/\//);
     assert.ok(p.site && p.title);
   }
+});
+
+test('사진 주소: 카카오 사진은 가로 600px를 먼저, 안 되면 원본 → 썸네일', () => {
+  const thumb = 'https://search1.kakaocdn.net/argon/130x130_85_c/abc';
+  assert.deepEqual(photoSources({ image: 'https://x/a.jpg', thumb }), ['https://search1.kakaocdn.net/argon/600x0_65_wr/abc', 'https://x/a.jpg', thumb]);
+  assert.deepEqual(photoSources({ image: '/brand-photos/a.jpg', thumb: null }), ['/brand-photos/a.jpg']);
+  assert.deepEqual(photoSources(null), []);
+});
+
+test('결론 카드 사진 미리 받기: 저장된 것만 읽고, 없으면 null', async () => {
+  const kv = memoryKV(() => MONDAY);
+  assert.equal(await heroPhoto(kv, CAT, {}), null);
+  await kv.putJSON(`groups:${CAT}:latest`, { week_start: WEEK });
+  await kv.putJSON(`groups:${CAT}:${WEEK}`, { safe: [{ id: 'top', name: '가' }], rising: [], hidden: [] });
+  assert.equal(await heroPhoto(kv, CAT, {}), null); // 사진이 아직 없음
+  assert.equal(await heroPhoto(kv, CAT, { [CAT]: { top: { image: '/brand-photos/a.jpg', thumb: null } } }), '/brand-photos/a.jpg');
+  await kv.putJSON(`img12:${CAT}:${WEEK}`, { items: { top: { photo: { image: 'https://x/b.jpg', thumb: null } } } });
+  assert.equal(await heroPhoto(kv, CAT, { [CAT]: { top: { image: '/brand-photos/a.jpg', thumb: null } } }), 'https://x/b.jpg'); // 화면과 같은 순서: 검사 통과 사진 먼저
+  assert.equal(await heroPhoto({ getJSON: async () => { throw new Error('kv down'); } }, CAT), null);
 });

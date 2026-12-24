@@ -186,6 +186,20 @@ export function usePicks(key, enabled) {
   return st;
 }
 
+/** 여러 종류의 겹침 위험도를 한 번에 (선물 방: 친구마다 고른 종류가 다름). key → 응답, 못 받은 종류는 빠진다 */
+export function useManyPicks(keys) {
+  const [map, setMap] = useState({});
+  const want = [...new Set(keys)].sort().join(',');
+  useEffect(() => {
+    let alive = true;
+    for (const key of want ? want.split(',') : []) {
+      getJSON(`/api/picks/${key}`).then((d) => { if (alive && d.available) setMap((m) => ({ ...m, [key]: d })); }).catch(() => {});
+    }
+    return () => { alive = false; };
+  }, [want]);
+  return map;
+}
+
 export function moveLabel(prev, now) {
   if (prev == null) return { cls: 'new', text: 'NEW', aria: '지난주엔 순위 없음' };
   const d = prev - now;

@@ -70,7 +70,7 @@ function softShadowTexture() {
 const breathe = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
 const clamp01 = (t) => Math.min(1, Math.max(0, t));
 
-export async function mountGiftScene(container, { reduced = false, allowSoftware = false } = {}) {
+export async function mountGiftScene(container, { reduced = false, allowSoftware = false, settled = false } = {}) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
   // 그래픽 칩 없이 소프트웨어로 그리는 환경이면 그만두고 정지 이미지를 쓰게 한다
   const gl = renderer.getContext();
@@ -142,6 +142,7 @@ export async function mountGiftScene(container, { reduced = false, allowSoftware
   if (renderer.compileAsync) await renderer.compileAsync(scene, camera);
   else renderer.compile(scene, camera);
   await breathe();
+  if (settled) renderer.domElement.classList.add('fade');
   container.appendChild(renderer.domElement);
 
   // 포인터를 따라 살짝 돌기 (움직임은 render 루프에서 보간)
@@ -179,7 +180,7 @@ export async function mountGiftScene(container, { reduced = false, allowSoftware
   function frame(now) {
     if (!running) return;
     if (t0 == null) t0 = now;
-    pose((now - t0) / 1000);
+    pose((now - t0) / 1000 + (settled ? INTRO : 0)); // settled: 정지 이미지에서 이어받을 때는 갈라지는 장면을 건너뛴다
     renderer.render(scene, camera);
     raf = requestAnimationFrame(frame);
   }

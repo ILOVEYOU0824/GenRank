@@ -9,13 +9,15 @@
     "preview": "npm run build && wrangler pages dev --port 8788",
     "test": "node --test --test-reporter=spec test/*.test.js",
     "try": "node scripts/try-groups.mjs",
-    "og": "node scripts/make-og.mjs"
+    "og": "node scripts/make-og.mjs",
+    "font": "node scripts/make-font.mjs"
   },
   "devDependencies": {
     "@resvg/resvg-js": "^2.6.2",
     "@vitejs/plugin-react": "^6.3.1",
     "pretendard": "^1.3.9",
     "sharp": "^0.35.5",
+    "subset-font": "^2.10.0",
     "vite": "^8.4.4",
     "wrangler": "^4.176.0"
   },

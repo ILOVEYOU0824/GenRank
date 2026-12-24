@@ -1,4 +1,4 @@
-// POST /api/room/:id/pick { brand_id, nick, token }
+// POST /api/room/:id/pick { key, brand_id, nick, token }
 import { pickBrand } from '../../../../lib/room.js';
 import { roomDeps, readBody, roomRespond, roomOff, badBody } from '../../../../lib/room-http.js';
 

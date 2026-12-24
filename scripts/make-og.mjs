@@ -1,6 +1,7 @@
 // 링크 미리보기(OG) 이미지 만들기: public/og/{slug}.png, public/og/default.png (1200x630)
 // 매주 바뀌는 숫자는 넣지 않는다 (미리보기가 지난 숫자를 퍼뜨리지 않게). 실행: npm run og
 import { Resvg } from '@resvg/resvg-js';
+import sharp from 'sharp';
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -80,5 +81,6 @@ export const _url = pathToFileURL(OUT).href;
   const png = new Resvg(s, { fitTo: { mode: 'width', value: 1000 } }).render().asPng();
   mkdirSync(join(ROOT, 'public', 'img'), { recursive: true });
   writeFileSync(join(ROOT, 'public', 'img', 'gift.png'), png);
+  await sharp(png).webp({ quality: 82 }).toFile(join(ROOT, 'public', 'img', 'gift.webp')); // 휴대폰 첫 화면용
   console.log(`img/gift.png ${(png.length / 1024).toFixed(0)}KB`);
 }

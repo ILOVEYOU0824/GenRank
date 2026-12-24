@@ -67,6 +67,6 @@ export function kakaoFeed({ entry, top, surfaces, week, origin }) {
       imageHeight: 630,
       link,
     },
-    buttons: [{ title: '겹침 확인하기', link }],
+    buttons: [{ title: entry.shareButton ?? '겹침 확인하기', link }],
   };
 }
