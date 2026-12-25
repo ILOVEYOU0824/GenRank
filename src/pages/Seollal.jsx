@@ -1,5 +1,6 @@
 // 설 특집: 선물 종류마다 AI들이 같은 브랜드로 얼마나 몰리는지. 저장해 둔 GenRank.com 응답만으로 계산 (/api/overview)
 import { useEffect, useState } from 'react';
+import { genrankCategoryUrl } from '../../lib/catalog.js';
 import { useApi, weekLabel, shortDate, eun } from '../lib.js';
 import { IconRetry, IconOut, IconSeason, IconShield, IconGem, CatIcon, IconNext } from '../icons.jsx';
 import { ShareBar, useToast } from '../components/Share.jsx';
@@ -71,6 +72,7 @@ export default function Seollal() {
               </p>
               <p className="v-body">
                 최근 4주 동안 AI {S}곳의 답변에 빠짐없이 나온 브랜드 수예요. 많을수록 누가 AI한테 물어도 같은 브랜드를 듣게 돼서, 선물이 겹치기 쉬워요.
+                {' '}<a href={genrankCategoryUrl(most.key)} target="_blank" rel="noopener">GenRank.com에서 {most.label} 보기</a>.
                 {zero ? ` 반대로 ${zero}개 종류는 AI ${S}곳 모두가 꼽은 브랜드가 하나도 없었어요.` : ''}
               </p>
               {entry ? <ShareBar entry={entry} toast={toast} /> : null}

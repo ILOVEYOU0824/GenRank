@@ -8,6 +8,11 @@ GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작. 마감 2027-0
 - GenRank.com API를 실제로 호출한다
 - 모든 결과 화면에 "출처: GenRank.com" (가능하면 해당 GenRank.com 페이지 링크)
 
+## 심사 기준 (2026-12-26 공식 페이지 https://www.genrank.com/ko-kr/contest 확인, 항목마다 10점)
+- 독창성 / 데이터의 새 쓰임 / 사용자와 문제 / 핵심 기능 / 디자인과 만듦새 / 검색 노출 / GenRank.com 연결 / 안정성 / 확산 2개(스타·포크, 소개 글·영상 반응: 2027-01-15 집계)
+- 예선: 배포 주소·커밋 주소·공개 시연 영상이 열림, API 사용, 화면에 "출처: GenRank.com"
+- 'AI 기반', '한눈에', '인사이트', '스마트한' 같은 빈말 금지. 데이터를 보여 주는 곳마다 해당 GenRank.com 페이지(카테고리·브랜드·질문 `/ko-kr/q/{slug}`) 링크
+
 ## 표현 규칙
 - AI 추천 순위 = "AI 답변에 얼마나 자주 나왔나"일 뿐. 품질·판매 순위처럼 말하지 않는다
 - 우리 관점: AI가 많이 추천 = 남들도 고를 가능성이 큼(흔함). 좋다/나쁘다 판단 없음
@@ -37,8 +42,10 @@ GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작. 마감 2027-0
   - `/regions` 주 1번(`reg1:{week}`), 지역 결과 `loc1:{slug}:{week}` 8일, 하루 상한 `cap:loc:{day}` 평일 150·일요일 10. 목록에 없는 지역은 GenRank.com을 부르지 않음
   - 출처 링크 `/ko-kr/c/services-events-florists/r/{지역 slug}`. '네이버 지도에서 찾기'는 검색 링크만(GenRank.com 데이터 아님)
 - 내가 고른 브랜드·지난주보다 (lib/picks.js, /api/picks/{key}, 결과 화면 #check): API를 새로 부르지 않음. `raw:{key}:{week}`의 rankings·matrix·graph·history만 읽음
-  - 50위 안 브랜드마다 overlapLevel(세 묶음과 같은 식), 위험 높음 이상이면 graph로 대안(함께 2번+, AI S-2곳 이하, 흔한 브랜드 변형 제외) 최대 3개. HIDDEN_BRANDS·NOT_A_GIFT 제외
+  - 50위 안 브랜드마다 overlapLevel(세 묶음과 같은 식), 위험 높음 이상이면 graph로 대안(함께 2번+, AI S-2곳 이하, 흔한 브랜드 변형 제외) 최대 3개. HIDDEN_BRANDS·NOT_A_GIFT 제외(지난주 비교는 NOT_A_GIFT만)
   - 지난주 비교는 10위 안만(1위 변화·들어옴·나감), 메이저 버전 끊기면 비교 안 함. 공유 링크 `/c/{slug}?b={brand slug}`
+- 첫 HTML·검색 노출 (lib/first-html.js, functions/_middleware.js, functions/sitemap.xml.js, scripts/prerender.mjs): 심사 기준 '검색 노출'. 첫 화면·계산 방법은 빌드 때 HTML로, 나머지는 KV만 읽어 본문과 `#boot` JSON을 넣음(useApi가 바로 이어받고 뒤에서 새로 받음). GenRank.com 호출 없음. 화면 문구를 바꾸면 여기 문구도 같이. sitemap엔 카드 브랜드만(순위 전체 금지). 선물 방은 noindex
+- 사실 규칙: '1위', '가장 많이', '가장 흔한'이라고 말하는 곳(by_ai, weekly, 설 특집 top)은 HIDDEN_BRANDS를 빼지 않는다. 카드·고르기 목록에서만 뺀다
 - AI마다 1순위 (lib/picks.js topByAI, 결과 화면 #ai): picks 응답의 by_ai. matrix cells 그대로(mentions/trials), 같은 수면 최대 3개
 - 선물 방 (lib/room.js, /api/room, 화면 /room/{id}, 만들기는 첫 화면 카드·결과 화면 버튼 RoomStart): Cloudflare D1 바인딩 ROOMS (KV는 하루 쓰기 한도가 작아 캐시와 나누지 않음). 표는 코드가 처음 쓸 때 만듦
   - 쓰기만 POST 허용(_middleware: 같은 사이트 Origin·JSON·2KB), 브랜드는 저장된 이번 주 순위 목록에 있는 것만, 한 기기 한 개, 이미 고른 브랜드는 409 TAKEN
@@ -46,7 +53,7 @@ GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작. 마감 2027-0
   - 방 이름·별명·브랜드만 30일. 하루 방 만들기 IP 해시(날짜 섞음)당 10개·전체 2000개, 고르기 IP당 시간 60번, 방당 30명
 - 설 특집 (lib/overview.js, /api/overview, 화면 /seollal): API를 새로 부르지 않음. 결과 화면이 저장한 `groups:{key}:{week}`·`raw:{key}:{week}`의 matrix만 읽음
   - 종류별 "AI 모두의 답에 나온 브랜드 수" → 같으면 "S-1곳 이상" 순. 종류끼리 score 비교 금지. 이번 주 데이터 없는 종류는 빼고 화면에 적음
-  - `ov1:{week}`: 43개 다 모이면 8일, 모자라면 10분
+  - `ov2:{week}`: 43개 다 모이면 8일, 모자라면 10분
 - 비교 규칙
   - score는 같은 카테고리·같은 주 안에서만 비교
   - methodology 메이저 버전이 바뀐 주끼리는 순위 비교 금지(그래프·변화 계산을 거기서 끊음).

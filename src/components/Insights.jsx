@@ -1,5 +1,6 @@
 // 실제 질문(AI마다 답에 나온 이름)과 답이 인용한 출처. 둘 다 GenRank.com 데이터, 개수만 그대로 보여 준다
 import { useState } from 'react';
+import { genrankCategoryUrl, genrankQuestionUrl } from '../../lib/catalog.js';
 import { shortDate, eun } from '../lib.js';
 import { IconAsk, IconGlobe } from '../icons.jsx';
 import Reveal from './Reveal.jsx';
@@ -83,7 +84,7 @@ export function AskedQuestions({ ins, data }) {
         </ul>
         <p className="q-legend">
           <span aria-hidden="true"><span className="dot g-safe" />겹침 주의 <span className="dot g-rising" />뜨는 중 <span className="dot g-hidden" />아는 사람만 카드 브랜드.</span>
-          {' '}{shortDate(q.week_start)} 주 측정. 이름은 AI 답에 나온 그대로라 상품 이름일 때도 있어요.
+          {' '}{shortDate(q.week_start)} 주 측정. 이름은 AI 답에 나온 그대로라 상품 이름일 때도 있어요. 출처: <a href={genrankQuestionUrl(q.slug)} target="_blank" rel="noopener">GenRank.com에서 이 질문 보기</a>
         </p>
       </div>
     </section>
@@ -128,7 +129,7 @@ export function CitedSources({ ins, data }) {
                 </li>
               ))}
             </ol>
-            <p className="q-note">이번 주 이 선물 종류 질문에 나온 답 {c.answers_total}개 중에서 센 수예요.</p>
+            <p className="q-note">이번 주 이 선물 종류 질문에 나온 답 {c.answers_total}개 중에서 센 수예요. 출처: <a href={genrankCategoryUrl(data.category.key)} target="_blank" rel="noopener">GenRank.com</a></p>
           </div>
         ) : null}
         <div className={`src-card${tab === 'ai' || !c.domains.length ? '' : ' is-off'}`}>

@@ -9,7 +9,7 @@ const PHONE_WAIT = 1500;
 
 export default function GiftStage() {
   const ref = useRef(null);
-  const [phone] = useState(() => window.matchMedia('(max-width: 899px)').matches);
+  const [phone] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 899px)').matches);
   const [state, setState] = useState('wait'); // wait | ready | still
   useEffect(() => {
     let api = null;

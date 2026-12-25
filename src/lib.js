@@ -2,8 +2,8 @@
 import { useEffect, useState, useCallback } from 'react';
 
 // ── 아주 작은 라우터 (History API) ──
-export function usePath() {
-  const [path, setPath] = useState(() => window.location.pathname);
+export function usePath(initial) {
+  const [path, setPath] = useState(() => initial ?? window.location.pathname);
   useEffect(() => {
     const on = () => setPath(window.location.pathname);
     window.addEventListener('popstate', on);
@@ -82,16 +82,26 @@ export function roomToken() {
 export const savedNick = () => { try { return localStorage.getItem('gr-nick') ?? ''; } catch { return ''; } };
 export const saveNick = (n) => { try { localStorage.setItem('gr-nick', n); } catch { /* 저장 못 해도 괜찮음 */ } };
 
+// 서버가 첫 HTML에 함께 넣어 준 데이터 (lib/first-html.js). 있으면 기다리지 않고 바로 그리고, 뒤에서 새 답을 받는다
+let boot = null;
+function bootData(url) {
+  if (typeof document === 'undefined') return null;
+  if (!boot) { try { boot = JSON.parse(document.getElementById('boot')?.textContent ?? '{}'); } catch { boot = {}; } }
+  return boot[url] ?? null;
+}
+const firstState = (url) => { const data = bootData(url); return { status: data ? 'done' : 'loading', data, error: null, slow: false }; };
+
 /** 준비 중(202)이면 몇 번 기다렸다가 다시 묻는다 */
 export function useApi(url) {
-  const [state, setState] = useState({ status: 'loading', data: null, error: null, slow: false });
+  const [state, setState] = useState(() => firstState(url));
   const [nonce, setNonce] = useState(0);
   const retry = useCallback(() => setNonce((n) => n + 1), []);
   useEffect(() => {
     if (!url) return undefined;
     const ctrl = new AbortController();
     let alive = true;
-    setState({ status: 'loading', data: null, error: null, slow: false });
+    const ready = nonce === 0 && bootData(url);
+    setState((s) => (ready ? (s.data === ready ? s : firstState(url)) : { status: 'loading', data: null, error: null, slow: false }));
     const slowTimer = setTimeout(() => alive && setState((s) => (s.status === 'loading' ? { ...s, slow: true } : s)), 3500);
     (async () => {
       for (let attempt = 0; attempt < 6; attempt++) {
@@ -106,7 +116,7 @@ export function useApi(url) {
             await new Promise((r) => setTimeout(r, Math.min(10, e.retryAfter || 5) * 1000));
             continue;
           }
-          setState({ status: 'error', data: null, error: e, slow: false });
+          if (!ready) setState({ status: 'error', data: null, error: e, slow: false });
           return;
         }
       }
@@ -117,16 +127,6 @@ export function useApi(url) {
 }
 
 // ── 표시 형식 ──
-export function weekLabel(w) {
-  if (!w) return '';
-  const [y, m, d] = w.split('-').map(Number);
-  return `${y}년 ${m}월 ${d}일 주`;
-}
-export const shortDate = (w) => {
-  if (!w) return '';
-  const [, m, d] = w.split('-').map(Number);
-  return `${m}.${d}`;
-};
 /** 카드에 붙일 브랜드 사진 (카카오 이미지 검색). 안 되면 status 'off'로 조용히 빠진다. */
 export function useImages(key, enabled) {
   const [st, setSt] = useState({ status: 'loading' });
@@ -209,23 +209,4 @@ export function moveLabel(prev, now) {
 }
 export const RISK_TEXT = { very_high: '겹침 위험 매우 높음', high: '겹침 위험 높음', medium: '겹침 위험 보통', low: '겹침 위험 낮음' };
 export { overlapLevel } from '../lib/groups.js'; // 서버와 같은 계산식
-// 조사 고르기: 끝의 괄호를 떼고 마지막 글자에 받침이 있는지 본다
-const DIGIT_BATCHIM = { 0: true, 1: true, 2: false, 3: true, 4: false, 5: false, 6: true, 7: true, 8: true, 9: false };
-export function hasBatchim(word) {
-  const w = String(word).replace(/\s*[([][^)\]]*[)\]]\s*$/, '').replace(/[^\p{L}\p{N}]+$/u, '').trim();
-  const ch = w.slice(-1);
-  const code = ch.charCodeAt(0);
-  if (code >= 0xac00 && code <= 0xd7a3) return (code - 0xac00) % 28 !== 0;
-  if (/\d/.test(ch)) return DIGIT_BATCHIM[ch];
-  return /[lmn]/i.test(ch); // 영어: l·m·n으로 끝나면 받침 소리로 봄 (대략)
-}
-export const wa = (word) => (hasBatchim(word) ? '과' : '와');
-export const eun = (word) => (hasBatchim(word) ? '은' : '는');
-export const eul = (word) => (hasBatchim(word) ? '을' : '를');
-// 로/으로: 받침이 없거나 ㄹ 받침이면 '로'
-export function ro(word) {
-  const w = String(word).replace(/\s*[([][^)\]]*[)\]]\s*$/, '').trim();
-  const code = w.slice(-1).charCodeAt(0);
-  if (code >= 0xac00 && code <= 0xd7a3) return (code - 0xac00) % 28 === 8 ? '로' : hasBatchim(w) ? '으로' : '로';
-  return hasBatchim(w) && !/l$/i.test(w) ? '으로' : '로';
-}
+export * from '../lib/ko.js';

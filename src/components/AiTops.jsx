@@ -1,4 +1,5 @@
 // AI마다 1순위: 최근 4주 그 AI 답에 가장 많이 나온 브랜드. 데이터: /api/picks/{key}의 by_ai (matrix 개수 그대로)
+import { genrankBrandUrl } from '../../lib/catalog.js';
 import { eul } from '../lib.js';
 import { Photo } from './Cards.jsx';
 import { IconRank } from '../icons.jsx';
@@ -29,7 +30,7 @@ export default function AiTops({ picks, imgs, label }) {
               <div className="ai-row">
                 <Photo c={b} imgs={imgs} />
                 <div className="ai-txt">
-                  <b className="ai-brand">{a.brands.map((x) => x.name).join(', ')}</b>
+                  <b className="ai-brand">{a.brands.map((x, i) => <span key={x.id}>{i ? ', ' : ''}{x.slug ? <a href={genrankBrandUrl(x.slug)} target="_blank" rel="noopener">{x.name}<span className="sr-only"> (GenRank.com, 새 창)</span></a> : x.name}</span>)}</b>
                   <span className="ai-n">답 {a.trials}번 중 <b className="num">{a.mentions}번</b>{a.brands.length > 1 ? ' (같은 수)' : ''}</span>
                 </div>
               </div>
@@ -37,7 +38,7 @@ export default function AiTops({ picks, imgs, label }) {
           );
         })}
       </ul>
-      <p className="q-note ai-note">{picks.window ? `${picks.window.from_week.slice(5).replace('-', '.')}~${picks.window.to_week.slice(5).replace('-', '.')} 주(4주) ` : ''}AI마다 같은 질문 묶음에 답한 횟수와, 그중 이 브랜드가 나온 횟수예요. 출처: GenRank.com</p>
+      <p className="q-note ai-note">{picks.window ? `${picks.window.from_week.slice(5).replace('-', '.')}~${picks.window.to_week.slice(5).replace('-', '.')} 주(4주) ` : ''}AI마다 같은 질문 묶음에 답한 횟수와, 그중 이 브랜드가 나온 횟수예요. 출처: <a href={picks.attribution.url} target="_blank" rel="noopener">GenRank.com</a></p>
     </section>
   );
 }

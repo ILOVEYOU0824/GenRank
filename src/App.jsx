@@ -20,8 +20,8 @@ function NotFound() {
   );
 }
 
-export default function App() {
-  const path = usePath();
+export default function App({ initialPath }) {
+  const path = usePath(initialPath);
   let page;
   let kind = 'other';
   const m = path.match(/^\/c\/([a-z-]+)\/?$/);
