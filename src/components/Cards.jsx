@@ -13,6 +13,7 @@ export function Photo({ c, imgs, bare = false, eager = false }) {
   if (imgs.status === 'loading') return <div className="photo sk" aria-hidden="true" />;
   const p = imgs.items?.[c.id]?.photo;
   const list = photoSources(p);
+  if (!p && imgs.state === 'pending' && !imgs.items?.[c.id]) return <div className="photo sk" aria-hidden="true" />; // 이 브랜드만 아직 찾는 중
   // 이 선물 종류에 쇼핑몰 사진이 하나도 없으면 사진 칸을 통째로 빼고, 일부만 있으면 빈 판으로 높이를 맞춘다
   if (!list[src] && bare) return null; // 결론 카드처럼 사진이 덤인 곳은 빈 판을 두지 않음
   if (!list[src]) return Object.values(imgs.items ?? {}).some((i) => i.photo) ? <div className="photo none" aria-hidden="true"><CatIcon k={imgs.slug} /></div> : null;

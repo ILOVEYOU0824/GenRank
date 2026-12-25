@@ -598,7 +598,13 @@ main { display: block; }
 
 /* ── 첫 화면: 다른 방법으로 보기 (설 특집 · 동네 꽃집) ── */
 .more-ways { max-width: var(--max); margin: 0 auto; padding: 40px var(--gutter); display: grid; gap: 12px; align-content: center; }
-@media (min-width: 768px) { .more-ways { grid-template-columns: 1.15fr 1fr; gap: 16px; } }
+@media (min-width: 768px) {
+  .more-ways { grid-template-columns: 1.15fr 1fr; grid-template-rows: repeat(2, minmax(250px, auto)); gap: 16px; }
+  .mw.mw-room { grid-row: 1 / -1; background: var(--accent-soft) url('/img/gift.webp') no-repeat right 28px bottom 26px / min(62%, 380px) auto; }
+  .mw-room .mw-ico svg { width: 56px; height: 56px; }
+  .mw.mw-room strong { font-size: clamp(30px, 3.4vw, 44px); letter-spacing: -0.035em; text-wrap: balance; }
+  .mw.mw-room > span:not(.mw-ico):not(.mw-go) { font-size: 18px; }
+}
 .mw {
   display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-height: 200px;
   padding: 26px 24px 22px; border-radius: 24px; color: var(--ink);
@@ -606,13 +612,21 @@ main { display: block; }
 }
 .mw:hover { text-decoration: none; transform: translateY(-3px); box-shadow: var(--shadow); }
 .mw:active { transform: scale(0.98); }
-.mw-season { background: var(--accent-soft); }
-.mw-local { background: var(--tile); }
+.mw-room { border: 0; background: var(--accent-soft); font: inherit; text-align: left; cursor: pointer; }
+.mw-season, .mw-local { background: var(--tile); }
 .mw-ico svg { width: 36px; height: 36px; color: var(--accent); }
 .mw strong { margin-top: 10px; font-size: clamp(22px, 5.4vw, 28px); font-weight: 700; letter-spacing: -0.025em; line-height: 1.2; }
 .mw > span:not(.mw-ico):not(.mw-go) { font-size: 15px; color: var(--ink-2); }
 .mw-go { margin-top: auto; padding-top: 14px; display: inline-flex; align-items: center; gap: 4px; font-size: 15px; font-weight: 600; color: var(--accent-ink); }
 .mw-go svg { width: 14px; height: 14px; }
+/* 휴대폰: 카드 셋이 한 화면에 들어가게 낮춘다 */
+@media (max-width: 767px) {
+  .more-ways { padding-block: 24px; }
+  .mw { min-height: 0; padding: 18px 20px 16px; gap: 4px; }
+  .mw-ico svg { width: 28px; height: 28px; display: block; }
+  .mw strong { margin-top: 4px; font-size: clamp(19px, 5.2vw, 23px); text-wrap: balance; }
+  .mw-go { padding-top: 6px; }
+}
 
 /* ── 동네 꽃집 ── */
 .lwrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--gutter); }

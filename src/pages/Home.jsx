@@ -1,9 +1,10 @@
 import { useEffect } from 'react';
 import { useApi, weekLabel } from '../lib.js';
-import { IconNext, IconShield, IconTrend, IconGem, IconSeason, IconFlower } from '../icons.jsx';
+import { IconNext, IconShield, IconTrend, IconGem, IconSeason, IconFlower, IconRoom } from '../icons.jsx';
 import GiftStage from '../components/GiftStage.jsx';
 import Reveal from '../components/Reveal.jsx';
 import GiftPicker from '../components/GiftPicker.jsx';
+import RoomStart from '../components/RoomStart.jsx';
 import { CATALOG } from '../../lib/catalog.js';
 
 const KINDS = [
@@ -36,6 +37,12 @@ export default function Home() {
       </section>
 
       <section className="more-ways screen" aria-label="다른 방법으로 보기">
+        <RoomStart className="mw mw-room">
+          <span className="mw-ico"><IconRoom /></span>
+          <strong>친구들과 선물, 서로 겹치지 않게.</strong>
+          <span>방을 만들어 단톡방에 보내세요. 누가 뭘 골랐는지 바로 보여요.</span>
+          <span className="mw-go">선물 방 만들기<IconNext /></span>
+        </RoomStart>
         <a className="mw mw-season" href="/seollal">
           <span className="mw-ico"><IconSeason /></span>
           <strong>설 선물, 어떤 종류가 겹칠까?</strong>

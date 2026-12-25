@@ -141,15 +141,15 @@ export function useImages(key, enabled) {
         try {
           const d = await getJSON(`/api/images/${key}`, { signal: ctrl.signal, cache: i ? 'no-store' : 'default' });
           if (!alive) return;
-          if (d.available && d.state === 'pending') { await new Promise((r) => setTimeout(r, 2500)); continue; }
+          if (d.available && d.state === 'pending') { setSt({ status: 'done', ...d }); await new Promise((r) => setTimeout(r, 2500)); continue; }
           setSt(d.available ? { status: 'done', ...d } : { status: 'off' });
           return;
         } catch (e) {
-          if (alive && e.name !== 'AbortError') setSt({ status: 'off' });
+          if (alive && e.name !== 'AbortError') setSt((s) => (s.status === 'done' ? { ...s, state: 'fresh' } : { status: 'off' }));
           return;
         }
       }
-      if (alive) setSt({ status: 'off' });
+      if (alive) setSt((s) => (s.status === 'done' ? { ...s, state: 'fresh' } : { status: 'off' }));
     })();
     return () => { alive = false; ctrl.abort(); };
   }, [key, enabled]);

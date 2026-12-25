@@ -44,10 +44,11 @@ async function insights(key) {
   return { ok: true, fetched: !!body.fetched_now, state: body.state };
 }
 
-// 카드 사진 (카카오 이미지 검색, GenRank.com 호출 아님): 서버가 몇 개씩 나눠 검사하므로 끝날 때까지 다시 묻는다
+// 카드 사진 (카카오 이미지 검색, GenRank.com 호출 아님): 서버가 몇 개씩 나눠 검사하므로 끝날 때까지 다시 묻는다.
+// refresh=1: 이틀 지난 사진은 상품 페이지를 다시 확인한다 (그동안 화면에는 전에 쓰던 사진이 그대로 보임)
 async function images(key) {
   for (let i = 0; i < 15; i++) {
-    const { status, body } = await get(`/api/images/${key}`);
+    const { status, body } = await get(`/api/images/${key}?refresh=1`);
     if (status !== 200 || !body?.available) return { ok: false, code: body?.reason ?? status };
     if (body.state !== 'pending') return { ok: true };
     await sleep(2500);

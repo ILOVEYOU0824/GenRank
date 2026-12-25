@@ -166,6 +166,72 @@ test('브랜드 몇 개씩 나눠 검사하고, 상품 이름이 맞는 사진�
   assert.ok(!JSON.stringify(again).includes(KKEY));
 });
 
+test('오래돼도 사진이 사라지지 않는다: 자동 작업(refresh)만 다시 검사하고, 상품 페이지가 맞으면 그대로 쓴다', async () => {
+  const s = setup();
+  const { r } = await untilDone(s);
+  const calls = () => [s.kakaoCalls.length, s.pageCalls.length];
+  const n = calls();
+  // 닷새 뒤 방문자: 그대로 보이고 바깥 호출 없음
+  s.tick(5 * 24 * 3600_000);
+  const later = await getImages(s.deps(), CAT);
+  assert.equal(later.state, 'fresh');
+  assert.deepEqual(later.items, r.items);
+  assert.deepEqual(calls(), n);
+  // 자동 작업: 검사하는 동안에도 모든 사진이 그대로
+  let last;
+  for (let i = 0; i < 10; i++) {
+    last = await getImages(s.deps(), CAT, { refresh: true });
+    for (const id of Object.keys(r.items)) assert.deepEqual(last.items[id].photo, r.items[id].photo);
+    if (last.state === 'fresh') break;
+  }
+  assert.equal(last.state, 'fresh');
+  const m = calls();
+  assert.ok(m[1] > n[1], '상품 페이지를 다시 확인함');
+  assert.ok(m[0] - n[0] <= 2, '맞는 사진은 새로 검색하지 않음 (사진이 없던 브랜드만)');
+  await getImages(s.deps(), CAT, { refresh: true });
+  assert.deepEqual(calls(), m, '이틀 안에는 다시 검사하지 않음');
+});
+
+test('상품 페이지가 잠깐 안 열리고 새로도 못 찾으면 전에 쓰던 사진을 2주까지만 더 쓴다', async () => {
+  const s = setup();
+  const { r } = await untilDone(s);
+  const [id, it] = Object.entries(r.items).find(([, i]) => i.photo);
+  const down = () => { const d = s.deps(); return { ...d, fetch: async (u, init) => {
+    const h = new URL(u).hostname;
+    if (h === 'store.kakao.com') return new Response('', { status: 500 });
+    if (h === 'dapi.kakao.com') return Response.json({ documents: [] });
+    return d.fetch(u, init);
+  } }; };
+  const run = async () => { for (let i = 0; i < 10; i++) { const x = await getImages(down(), CAT, { refresh: true }); if (x.items[id].photo === null || i === 9) return x; } };
+  s.tick(5 * 24 * 3600_000);
+  assert.deepEqual((await run()).items[id].photo, it.photo);
+  s.tick(12 * 24 * 3600_000);
+  assert.equal((await run()).items[id].photo, null);
+});
+
+test('새 브랜드를 찾다가 카카오가 막혀도 이미 가진 사진은 보인다', async () => {
+  const s = setup({ status: 429 });
+  const g = await getGroups(s.deps(), CAT);
+  const photo = { image: 'https://x/a.jpg', thumb: null, link: 'https://store.kakao.com/x/products/1' };
+  await s.kv.putJSON(`img13:${CAT}`, { fetched_at: MONDAY, items: { [g.safe[0].id]: { query: 'q', photo, at: MONDAY } } });
+  for (let i = 0; i < 2; i++) { // 막힌 그 순간과 쉬는 동안
+    const r = await getImages(s.deps(), CAT);
+    assert.deepEqual([r.available, r.state, r.kakao, r.items[g.safe[0].id].photo.image], [true, 'fresh', 'KAKAO_RATE', 'https://x/a.jpg']);
+  }
+});
+
+test('예전 방식으로 저장된 사진도 이어 쓴다', async () => {
+  const s = setup();
+  const g = await getGroups(s.deps(), CAT);
+  const ids = [...new Set([...g.safe, ...g.rising, ...g.hidden].map((c) => c.id))];
+  const photo = { image: 'https://x/old.jpg', thumb: null, link: 'https://store.kakao.com/x/products/1' };
+  await s.kv.putJSON(`img12:${CAT}:${WEEK}`, { fetched_at: MONDAY, items: Object.fromEntries(ids.map((i) => [i, { query: 'q', photo }])), todo: [] });
+  const r = await getImages(s.deps(), CAT);
+  assert.equal(r.state, 'fresh');
+  assert.equal(r.items[ids[0]].photo.image, 'https://x/old.jpg');
+  assert.equal(s.kakaoCalls.length, 0);
+});
+
 test('카카오 키가 없으면 부르지 않고 available:false', async () => {
   const s = setup({ kakaoKey: '' });
   const r = await getImages(s.deps(), CAT);
@@ -223,7 +289,7 @@ test('결론 카드 사진 미리 받기: 저장된 것만 읽고, 없으면 nul
   await kv.putJSON(`groups:${CAT}:${WEEK}`, { safe: [{ id: 'top', name: '가' }], rising: [], hidden: [] });
   assert.equal(await heroPhoto(kv, CAT, {}), null); // 사진이 아직 없음
   assert.equal(await heroPhoto(kv, CAT, { [CAT]: { top: { image: '/brand-photos/a.jpg', thumb: null } } }), '/brand-photos/a.jpg');
-  await kv.putJSON(`img12:${CAT}:${WEEK}`, { items: { top: { photo: { image: 'https://x/b.jpg', thumb: null } } } });
+  await kv.putJSON(`img13:${CAT}`, { items: { top: { photo: { image: 'https://x/b.jpg', thumb: null } } } });
   assert.equal(await heroPhoto(kv, CAT, { [CAT]: { top: { image: '/brand-photos/a.jpg', thumb: null } } }), 'https://x/b.jpg'); // 화면과 같은 순서: 검사 통과 사진 먼저
   assert.equal(await heroPhoto({ getJSON: async () => { throw new Error('kv down'); } }, CAT), null);
 });

@@ -40,7 +40,7 @@ GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작. 마감 2027-0
   - 50위 안 브랜드마다 overlapLevel(세 묶음과 같은 식), 위험 높음 이상이면 graph로 대안(함께 2번+, AI S-2곳 이하, 흔한 브랜드 변형 제외) 최대 3개. HIDDEN_BRANDS·NOT_A_GIFT 제외
   - 지난주 비교는 10위 안만(1위 변화·들어옴·나감), 메이저 버전 끊기면 비교 안 함. 공유 링크 `/c/{slug}?b={brand slug}`
 - AI마다 1순위 (lib/picks.js topByAI, 결과 화면 #ai): picks 응답의 by_ai. matrix cells 그대로(mentions/trials), 같은 수면 최대 3개
-- 선물 방 (lib/room.js, /api/room, 화면 /room/{id}): Cloudflare D1 바인딩 ROOMS (KV는 하루 쓰기 한도가 작아 캐시와 나누지 않음). 표는 코드가 처음 쓸 때 만듦
+- 선물 방 (lib/room.js, /api/room, 화면 /room/{id}, 만들기는 첫 화면 카드·결과 화면 버튼 RoomStart): Cloudflare D1 바인딩 ROOMS (KV는 하루 쓰기 한도가 작아 캐시와 나누지 않음). 표는 코드가 처음 쓸 때 만듦
   - 쓰기만 POST 허용(_middleware: 같은 사이트 Origin·JSON·2KB), 브랜드는 저장된 이번 주 순위 목록에 있는 것만, 한 기기 한 개, 이미 고른 브랜드는 409 TAKEN
   - 한 방에서 43개 종류를 모두 고름(picks.cat_key, POST pick의 key). 같은 종류 + 같은 브랜드만 막음. rooms.cat_key는 처음 보여 줄 종류일 뿐. 예전 표에는 코드가 cat_key를 붙이고 채움(addKindColumn)
   - 방 이름·별명·브랜드만 30일. 하루 방 만들기 IP 해시(날짜 섞음)당 10개·전체 2000개, 고르기 IP당 시간 60번, 방당 30명
@@ -70,7 +70,7 @@ GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작. 마감 2027-0
 
 ## 카카오 이미지 검색 (카드 사진)
 - `https://dapi.kakao.com/v2/search/image` 하나만, 서버(lib/kakao.js)에서만. 헤더 `Authorization: KakaoAK {KAKAO_REST_API_KEY}` (.dev.vars)
-- 카드 브랜드만 검색, `img12:{key}:{week}` KV에 3일 보관(규칙 바꾸면 버전 올림). 401·403·429면 쉼. /api/images 따로 응답
+- 카드 브랜드만 검색, `img13:{key}` KV에 브랜드 id마다 보관(규칙 바꾸면 버전 올림). 지우고 다시 받지 않음: warm.mjs가 `?refresh=1`로 부르면 이틀 지난 사진의 상품 페이지를 다시 확인해 맞으면 그대로, 아니면 새로 검색. 페이지가 안 열리면 14일까지 전 사진. 401·403·429면 쉼. /api/images 따로 응답
 - 정확도: 상품 이름을 읽을 수 있는 쇼핑몰(톡스토어·선물하기·11번가 등) 사진만 후보 → 상품 페이지 og:title 검사(lib/verify.js)를 통과한 사진만. 통과 못 하면 사진 없이 아이콘
   - 브랜드 이름(+GenRank.com aliases, /entities/{id} 30일 보관)이 첫 세 낱말 안에서 시작, 선물 종류 낱말(catalog WORDS) 포함, 부속품·중고 낱말 없음
   - Cloudflare 함수 바깥 호출 한도 때문에 요청당 브랜드 3개씩 나눠 검사(pending), 화면이 다시 물어 채움
