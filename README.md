@@ -2,7 +2,8 @@
 
 **생일·기념일·명절 선물을 고르는 20~30대가, 사기 직전에 "이거 남들도 AI한테 추천받아서 똑같이 사는 거 아냐?"를 확인하는 도구예요.**
 
-배포 주소: https://gift-overlap.pages.dev
+배포 주소: https://gift-overlap.pages.dev  
+시연 영상(1분 6초): https://youtu.be/fugQ9jRRvL4  
 데이터 출처: [GenRank.com](https://www.genrank.com) (GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작)
 
 ## 왜 만들었나요
