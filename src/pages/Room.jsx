@@ -67,7 +67,7 @@ export default function Room({ id }) {
       <section className="oops page-oops" role="alert">
         <h1>{gone ? '없거나 닫힌 방이에요.' : '방을 불러오지 못했어요.'}</h1>
         <p>{gone ? '선물 방은 만든 날부터 30일 동안 열려 있어요. 주소가 맞는지 확인해 주세요.' : st.error?.message}</p>
-        <div className="btns">{gone ? null : <button type="button" className="btn" onClick={() => load()}>다시 시도</button>}<a className="btn ghost" href="/#pick">선물 고르기</a></div>
+        <div className="btns">{gone ? null : <button type="button" className="btn" onClick={() => load()}>다시 시도</button>}<a className="btn ghost" href="/gifts#pick">선물 고르기</a></div>
       </section>
     );
   }

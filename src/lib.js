@@ -38,10 +38,10 @@ export class ApiError extends Error {
     this.retryAfter = retryAfter;
   }
 }
-export async function getJSON(url, { signal, cache } = {}) {
+export async function getJSON(url, { signal, cache, headers } = {}) {
   let res;
   try {
-    res = await fetch(url, { signal, cache, headers: { Accept: 'application/json' } });
+    res = await fetch(url, { signal, cache, headers: { Accept: 'application/json', ...headers } });
   } catch (e) {
     if (e.name === 'AbortError') throw e;
     throw new ApiError('OFFLINE', '인터넷 연결을 확인해 주세요');

@@ -51,7 +51,7 @@ function ErrorBox({ error, retry }) {
       <p>{error.code === 'OFFLINE' ? '연결을 확인한 뒤 다시 시도해 주세요.' : mins ? `약 ${mins}분 뒤에 다시 시도해 주세요.` : '조금 뒤에 다시 시도해 주세요.'}</p>
       <div className="btns">
         <button type="button" className="btn" onClick={retry}><IconRetry />다시 시도</button>
-        <a className="btn ghost" href="/#pick">다른 선물 보기</a>
+        <a className="btn ghost" href="/gifts#pick">다른 선물 보기</a>
       </div>
     </div>
   );
@@ -81,7 +81,7 @@ export default function Result({ entry }) {
     <>
       <nav className="lnav" aria-label="결과 바로가기">
         <div className="lnav-in">
-          <a className="lnav-title" href="/#pick" aria-label={`${entry.label}, 다른 선물 고르기`}><IconBack />{entry.label}</a>
+          <a className="lnav-title" href="/gifts#pick" aria-label={`${entry.label}, 다른 선물 고르기`}><IconBack />{entry.label}</a>
           {ok ? (
             <div className="lnav-links">
               {picks.status === 'done' ? <a href="#check">내 브랜드</a> : null}<a href="#safe">겹침 주의</a><a href="#rising">뜨는 중</a><a href="#hidden">아는 사람만</a>
@@ -110,7 +110,7 @@ export default function Result({ entry }) {
           {data.cache.state === 'partial' && missing.size ? <p className="notice" role="status">일부 데이터를 받지 못해 비어 있는 묶음이 있어요. 잠시 뒤 다시 확인해 주세요.</p> : null}
 
           {notes.has('TOO_FEW_BRANDS') ? (
-            <div className="oops"><h2>아직 AI 답변에 나온 브랜드가 적어요.</h2><p>이 선물 종류는 다음 주에 다시 확인해 주세요.</p><div className="btns"><a className="btn ghost" href="/#pick">다른 선물 보기</a></div></div>
+            <div className="oops"><h2>아직 AI 답변에 나온 브랜드가 적어요.</h2><p>이 선물 종류는 다음 주에 다시 확인해 주세요.</p><div className="btns"><a className="btn ghost" href="/gifts#pick">다른 선물 보기</a></div></div>
           ) : (
             <>
               <section className={`verdict${heroPhoto ? ' has-photo' : ''}`} aria-label="이번 주 결론">
@@ -187,7 +187,7 @@ export default function Result({ entry }) {
       {status !== 'loading' ? (
         <section className="others" aria-labelledby="others">
           <h2 id="others">다른 선물도 확인해 보세요.</h2>
-          <p className="others-sub"><a href="/#pick">분야별로 전체 보기</a></p>
+          <p className="others-sub"><a href="/gifts#pick">분야별로 전체 보기</a></p>
           <ul className="chips-scroll">
             {CATALOG.filter((c) => c.group === entry.group && c.key !== entry.key).map((c) => (
               <li key={c.key}><a href={`/c/${c.slug}`}><CatIcon k={c.slug} />{c.label}</a></li>

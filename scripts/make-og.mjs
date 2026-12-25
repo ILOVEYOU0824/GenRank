@@ -56,6 +56,14 @@ render('default', svg({
   sub: '방을 만들어 단톡방에 보내면, 누가 뭘 골랐는지 보여요.',
   size: 76,
 }));
+// 반지: 어두운 화면 위의 빛과, 그 위에 올린 반지
+const dark = (inner) => `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#0b0b0c"/>${inner}</svg>`;
+render('ring', dark(`<circle cx="900" cy="315" r="150" fill="#f5f5f7"/><circle cx="900" cy="315" r="186" fill="none" stroke="#8e8e93" stroke-width="36"/>
+  <text font-family="Pretendard" font-weight="800" font-size="82" letter-spacing="-3" fill="#f5f5f7"><tspan x="80" y="250">상대 몰래,</tspan><tspan x="80" y="350">반지 호수 재기.</tspan></text>
+  <text x="80" y="420" font-family="Pretendard" font-weight="500" font-size="30" fill="#a1a1a6">빼 둔 반지를 폰 화면에 올려 보세요.</text>
+  <text x="80" y="560" font-family="Pretendard" font-weight="700" font-size="24" fill="#ff7a6a">빼 둔 반지</text>`));
+// 부탁 링크용: 무엇을 부탁하는지 드러나지 않게
+render('ask', dark('<text x="600" y="345" text-anchor="middle" font-family="Pretendard" font-weight="800" font-size="84" letter-spacing="-3" fill="#f5f5f7">잠깐 도와줘</text>'));
 for (const c of CATALOG) {
   render(c.slug, svg({
     lines: [`${esc(c.label)} 선물, 겹칠까?`],

@@ -1,0 +1,45 @@
+// 친구에게 부탁하는 링크 만들기·보내기. 미리보기 글에는 반지라는 말을 넣지 않는다
+import { useState } from 'react';
+import { postJSON, roomToken } from '../lib.js';
+import { addAsk } from '../ring-store.js';
+import { shareOrigin, useKakao } from '../kakao.js';
+import { IconKakao, IconShare } from '../icons.jsx';
+
+export function SendAsk({ id, toast }) {
+  const kakao = useKakao();
+  const text = '잠깐 하나만 도와줘. 1분이면 돼';
+  async function link() {
+    const url = `${window.location.origin}/ask/${id}`;
+    if (navigator.share) { try { await navigator.share({ text, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(`${text}\n${url}`); toast('링크를 복사했어요. 친구에게 보내세요'); } catch { window.prompt('아래 링크를 복사해 주세요', url); }
+  }
+  function talk() {
+    const url = `${shareOrigin(window.location.origin)}/ask/${id}`;
+    try { kakao.Share.sendDefault({ objectType: 'text', text, link: { mobileWebUrl: url, webUrl: url }, buttonTitle: '열어 보기' }); } catch { link(); }
+  }
+  return (
+    <div className="btns">
+      {kakao ? <button type="button" className="btn kakao" onClick={talk}><IconKakao />카카오톡으로 보내기</button> : null}
+      <button type="button" className="btn ghost" onClick={link}><IconShare />링크 보내기</button>
+    </div>
+  );
+}
+
+export default function AskStart({ toast }) {
+  const [st, setSt] = useState({ id: null, busy: false, error: null });
+  async function make() {
+    setSt({ id: null, busy: true, error: null });
+    try {
+      const { id } = await postJSON('/api/ask', { token: roomToken() });
+      addAsk(id);
+      setSt({ id, busy: false, error: null });
+    } catch (e) { setSt({ id: null, busy: false, error: e.message }); }
+  }
+  if (st.id) return <><p className="ask-made">링크를 만들었어요. 친구가 재면 <a href={`/ask/${st.id}`}>이 화면</a>에 호수가 떠요.</p><SendAsk id={st.id} toast={toast} /></>;
+  return (
+    <>
+      <div className="btns"><button type="button" className="btn" onClick={make} disabled={st.busy}>{st.busy ? '만드는 중' : '부탁 링크 만들기'}</button></div>
+      {st.error ? <p className="form-err" role="alert">{st.error}</p> : null}
+    </>
+  );
+}

@@ -1,0 +1,103 @@
+/*
+  빼 둔 반지: 빛이 가장 또렷해야 하는 화면이라 기기 설정과 상관없이 늘 어둡다.
+  색은 무채색 + 리본 빨강 하나. 둥근 정도: 버튼은 알약, 판은 20px.
+*/
+html:has(.is-ring) { background: #0b0b0c; color-scheme: dark; }
+.is-ring {
+  --bg: #0b0b0c; --tile: #1c1c1e; --tile-2: #2c2c2e; --line: #3a3a3c; --ink: #f5f5f7; --ink-2: #a1a1a6;
+  --accent: #ff6b5a; --accent-ink: #ff7a6a; --accent-hover: #ff8576; --accent-soft: #3a1714; --on-accent: #0b0b0c;
+  --nav: rgba(11, 11, 12, 0.86); --shadow: none;
+  background: var(--bg); color: var(--ink); min-height: 100dvh;
+}
+.r-hero { display: flex; position: relative; }
+.r-qr { display: none; }
+@media (min-width: 1000px) and (pointer: fine) { .r-qr { display: block; position: absolute; right: max(24px, calc(50% - 488px)); bottom: 40px; width: 132px; margin: 0; } .r-qr img { border-radius: 12px; } .r-qr figcaption { margin-top: 8px; font-size: 13px; line-height: 1.4; color: var(--ink-2); } }
+.rt { width: 100%; max-width: 560px; margin: 0 auto; padding: 16px var(--gutter) 14px; display: flex; flex-direction: column; }
+.rt-copy h1, .rt-copy h2 { font-size: clamp(27px, 7.6vw, 44px); line-height: 1.14; font-weight: 700; letter-spacing: -0.035em; }
+.rt-copy p { margin-top: 8px; max-width: 30em; font-size: 16px; line-height: 1.45; color: var(--ink-2); text-wrap: pretty; }
+/* 재는 곳. 반지를 올리고 미는 동안 화면이 같이 밀리지 않게 */
+.rt-stage { flex: 1 1 auto; min-height: 196px; display: grid; place-items: center; touch-action: none; overflow: hidden; }
+.rt-stage > * { grid-area: 1 / 1; }
+.rt-disc { border-radius: 50%; background: #f5f5f7; }
+.rt-demo { box-sizing: border-box; border-radius: 50%; border: solid #8e8e93; }
+.rt-ref { background: #f5f5f7; }
+.rt-coin { border-radius: 50%; }
+.rt-ctl { display: grid; gap: 10px; }
+.rt-now { display: flex; align-items: baseline; gap: 12px; }
+.rt-now b { font-size: clamp(44px, 13vw, 64px); line-height: 1; font-weight: 800; letter-spacing: -0.04em; min-width: 2.1em; }
+.rt-now span { font-size: 16px; color: var(--ink-2); }
+.rt-now.idle b { color: var(--ink-2); font-weight: 600; }
+.rt-range { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; gap: 10px; align-items: center; }
+.rt-range button { height: 48px; border-radius: 50%; border: 0; background: var(--tile-2); color: var(--ink); display: grid; place-items: center; cursor: pointer; }
+.rt-range button:active { transform: scale(0.94); }
+.rt-range button:disabled { opacity: 0.4; cursor: default; }
+.rt-range svg { width: 20px; height: 20px; }
+.rt-range input { width: 100%; height: 48px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.rt-btns { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.rt-btns .btn { min-height: 50px; padding: 0 20px; }
+.rt-btns .btn:only-child { grid-column: 1 / -1; }
+.rt-links { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 16px; }
+.rt-links button, .linkish { padding: 0; min-height: 44px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--ink-2); cursor: pointer; }
+.linkish { color: var(--accent-ink); font-size: inherit; }
+
+@media (max-height: 600px) { .rt { padding-top: 8px; } .rt-copy h1 { font-size: 23px; } .rt-copy p { font-size: 14px; margin-top: 4px; } .rt-stage { min-height: 172px; } .rt-ctl { gap: 4px; } .rt-now b { font-size: 40px; } }
+
+.r-out { max-width: 640px; margin: 0 auto; padding: 32px var(--gutter); display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+.r-out:focus { outline: none; }
+.r-out .btns { justify-content: flex-start; margin-top: 4px; }
+.r-ho { font-size: clamp(96px, 30vw, 168px); line-height: 0.95; font-weight: 800; letter-spacing: -0.06em; }
+.r-h { font-size: clamp(30px, 8vw, 44px); line-height: 1.15; }
+.r-mm { font-size: 19px; }
+.r-finger { border: 0; margin: 6px 0 0; padding: 0; }
+.r-finger legend { padding: 0; margin-bottom: 8px; font-size: 15px; font-weight: 600; }
+.r-finger .seg { justify-content: flex-start; }
+.r-finger .seg button { min-height: 44px; }
+.r-note { font-size: 15px; line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
+.r-note a { margin-right: 12px; }
+.r-warn { font-size: 15px; font-weight: 600; color: var(--accent-ink); }
+.r-sk { height: 220px; }
+
+.r-sec { max-width: var(--max); margin: 0 auto; padding: 48px var(--gutter); }
+.r-sec .sec-title { text-align: left; }
+.r-sec .btns { justify-content: flex-start; margin-top: 18px; }
+.r-sub { margin-top: 12px; max-width: 36em; font-size: 17px; color: var(--ink-2); text-wrap: pretty; }
+.r-sec .r-note { margin-top: 12px; }
+.sizes { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 12px; }
+.sz { padding: 20px; border-radius: 20px; background: var(--tile); }
+.sz h3, .sz-rest h3 { font-size: 17px; font-weight: 600; }
+.sz-num { font-size: clamp(52px, 15vw, 76px); line-height: 1.1; font-weight: 800; letter-spacing: -0.05em; }
+.sz p:not(.sz-num) { font-size: 15px; }
+.sz .sz-said, .sz .sz-src { margin-top: 10px; color: var(--ink-2); font-size: 14px !important; }
+.sz .sz-src { margin-top: 4px; }
+.sz a, .sz-rest a { display: inline-block; padding: 4px 0; }
+.sz-lines { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(136px, 1fr)); gap: 4px 20px; font-size: 14px; }
+.sz-lines li { display: flex; justify-content: space-between; gap: 8px; }
+@media (min-width: 760px) { .sizes { grid-template-columns: 1.7fr 1fr 1fr; } }
+.sz-rest { margin-top: 32px; }
+.sz-rest p { margin-top: 4px; font-size: 15px; color: var(--ink-2); }
+.sz-rest ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2px 32px; }
+.sz-rest li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; align-items: baseline; font-size: 15px; }
+.sz-rest li > a { padding: 10px 0; }
+.sz-rest li span { font-size: 13px; color: var(--ink-2); }
+.sz-foot { margin-top: 18px; font-size: 13px; color: var(--ink-2); }
+.sz-foot a { text-decoration: underline; text-underline-offset: 3px; }
+.tk-main { margin-top: 16px; max-width: 24em; font-size: clamp(20px, 5.4vw, 28px); line-height: 1.4; letter-spacing: -0.02em; text-wrap: pretty; }
+.tk-lines { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 18px; max-width: 44em; }
+.tk-lines q { quotes: '“' '”'; font-size: 16px; }
+.tk-lines span { display: block; margin-top: 2px; font-size: 13px; color: var(--ink-2); }
+.ask-made { margin-top: 18px; }
+.r-saved, .r-days { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 10px; }
+.r-saved li, .r-days li { display: flex; align-items: baseline; gap: 14px; }
+.r-saved b { font-size: 28px; min-width: 2.2em; }
+.r-saved span { color: var(--ink-2); font-size: 15px; }
+.r-days { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.r-days b { font-weight: 700; }
+.r-nums ul { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; }
+.r-nums a { display: grid; place-items: center; min-height: 48px; border-radius: 980px; background: var(--tile); color: var(--ink); font-weight: 600; font-size: 15px; }
+.r-nums a[aria-current='page'] { background: var(--ink); color: var(--bg); }
+
+/* 가리기: 진짜 메모 앱처럼 밝은 바탕 */
+.cover { inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 28px 24px; border: 0; background: #ffffff; color: #1d1d1f; color-scheme: light; }
+.cover h2 { font-size: 24px; }
+.cover ul { margin: 16px 0 0; padding-left: 20px; font-size: 18px; line-height: 2; }
+.cover button { position: absolute; right: 16px; top: 18px; min-height: 44px; padding: 0 12px; border: 0; background: none; color: #1d1d1f; font-weight: 600; }

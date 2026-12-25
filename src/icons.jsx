@@ -1,6 +1,5 @@
 // 아이콘은 Phosphor 한 가족만 쓴다
-import {
-  GiftIcon, CopyIcon, TrendUpIcon, BinocularsIcon, CaretLeftIcon, CaretRightIcon,
+import { CircleIcon,   GiftIcon, CopyIcon, TrendUpIcon, BinocularsIcon, CaretLeftIcon, CaretRightIcon,
   CookieIcon, DropIcon, DiamondIcon, HandbagIcon, HandSoapIcon, WineIcon, BrandyIcon, PillIcon,
   ShareNetworkIcon, ImageSquareIcon, ShoppingBagIcon, ArrowUpRightIcon, ArrowClockwiseIcon,
   CoffeeBeanIcon, TeaBagIcon, JarIcon, DropHalfIcon, SparkleIcon, HairDryerIcon, UserIcon,
@@ -15,6 +14,7 @@ import {
 
 const p = { 'aria-hidden': true, focusable: false };
 export const Logo = () => <GiftIcon {...p} weight="fill" className="logo" />;
+export const LogoRing = () => <CircleIcon {...p} weight="bold" className="logo" />;
 export const IconShield = () => <CopyIcon {...p} weight="bold" />; // 겹침 = 똑같은 것이 겹친 모양
 export const IconTrend = () => <TrendUpIcon {...p} weight="bold" />;
 export const IconGem = () => <BinocularsIcon {...p} weight="bold" />;

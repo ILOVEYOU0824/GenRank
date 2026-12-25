@@ -3,6 +3,9 @@ import { ROOM_RULES } from '../../lib/room-rules.js';
 import { CATALOG } from '../../lib/catalog.js';
 import { RULES, PICK_RULES, NOT_A_GIFT } from '../../lib/groups.js';
 import { MAX_Q } from '../../lib/insights.js';
+import { CARD_MM, CHECKED, COIN_MM, SOURCES } from '../../lib/ring.js';
+import { RING_FACTS as F } from '../../lib/ring-facts.js';
+import { questionUrl } from '../../lib/ring-html.js';
 import { useApi, weekLabel } from '../lib.js';
 
 export default function How() {
@@ -22,6 +25,25 @@ export default function How() {
         <b>품질 평가가 아닙니다.</b> 여기서 말하는 &lsquo;흔하다&rsquo;는 AI 답변에 자주 나왔다는 뜻일 뿐이에요.
         제품이 좋거나 나쁘다는 뜻도, 많이 팔렸다는 뜻도 아닙니다.
       </p>
+
+      <h2 id="ring">반지 호수를 어떻게 재나요</h2>
+      <p>
+        반지를 화면에 올리면 반지 안쪽으로 화면이 보여요. 가운데 밝은 원을 조금씩 키워서 반지와 원 사이의 어두운 틈이 막 사라졌을 때, 그 원의 지름이 반지 안지름이에요.
+        더 키워도 반지 테에 가려 보이지 않으니, 틈이 사라진 순간에 멈춰야 해요.
+      </p>
+      <p className="formula">안지름 = 원의 픽셀 수 ÷ 화면 1mm의 픽셀 수. 둘레 = 안지름 × 3.14159</p>
+      <ul>
+        <li>화면 1mm가 몇 픽셀인지는 폰마다 달라요. 카드 짧은 쪽({CARD_MM}mm)이나 500원 동전({COIN_MM}mm)에 한 번 맞추면 그 값을 이 폰에 저장해요. 맞추기 전에는 어림값이라 호수가 틀릴 수 있어요.</li>
+        <li>호수는 불가리 한국 공식 표에서 둘레가 가장 가까운 줄이에요. 불가리 표의 둘레는 손가락에 줄자를 감아 잰 값이고 티파니 표는 반지 안쪽 값이라, 두 표의 호수가 다르게 나오는 곳이 있어요.</li>
+        <li>까르띠에는 라인마다 권하는 사이즈가 달라요. 공식 표에 적힌 만큼 더하거나 뺐어요.</li>
+        <li>사이즈표 확인일 {CHECKED}: <a href={SOURCES.bulgari} target="_blank" rel="noopener">불가리</a>, <a href={SOURCES.tiffany} target="_blank" rel="noopener">티파니</a>, <a href={SOURCES.cartier} target="_blank" rel="noopener">까르띠에</a>. 동전 크기: <a href={SOURCES.coin} target="_blank" rel="noopener">한국은행</a>. 카드 크기: <a href={SOURCES.card} target="_blank" rel="noopener">ISO/IEC 7810</a>.</li>
+      </ul>
+      <p>
+        AI 답은 GenRank.com 질문 <a href={questionUrl} target="_blank" rel="noopener">선물하기 좋은 주얼리는?</a>의 {F.weeks}주치 {F.answers}편을 셌어요({weekLabel(F.from)}부터 {weekLabel(F.to)}까지).
+        반지와 사이즈를 한 문장에서 같이 말한 답이 {F.need}편, 알아낼 길(끼던 반지 참고, 지인에게 묻기)을 말한 답이 {F.how}편, 안지름을 재는 방법을 말한 답이 {F.measure}편이에요.
+        낱말로 세는 규칙이고, 이 답들을 보면서 맞춘 규칙이라 다른 답에서는 한두 편 다를 수 있어요. 답마다의 판정은 저장소의 docs/ring-answers.md에 있어요.
+      </p>
+      <p>친구 부탁 링크에는 잰 숫자 하나만 저장하고 30일 뒤 지워요. 숫자는 부탁한 사람과 잰 사람에게만 보여요.</p>
 
       <h2>어떤 AI에게 물었나요</h2>
       {status === 'loading' ? <div className="sk" style={{ height: 230 }} aria-hidden="true" /> : surfaces ? (

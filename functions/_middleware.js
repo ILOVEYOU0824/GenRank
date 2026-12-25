@@ -10,7 +10,7 @@ const HERO_WAIT = 150;
 const soon = (p, ms = HERO_WAIT) => Promise.race([p.catch(() => null), new Promise((r) => setTimeout(() => r(null), ms))]);
 const attr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 
-const NOT_FOUND = '<section class="oops page-oops"><h1>찾는 페이지가 없어요.</h1><p>주소가 바뀌었거나 잘못 입력됐을 수 있어요.</p><div class="btns"><a class="btn" href="/#pick">선물 고르기</a></div></section>';
+const NOT_FOUND = '<section class="oops page-oops"><h1>찾는 페이지가 없어요.</h1><p>주소가 바뀌었거나 잘못 입력됐을 수 있어요.</p><div class="btns"><a class="btn" href="/">첫 화면으로</a></div></section>';
 const setAttr = (attr, value) => ({ element(el) { el.setAttribute(attr, value); } });
 
 export async function onRequest(context) {
@@ -18,18 +18,20 @@ export async function onRequest(context) {
   const url = new URL(request.url);
   // 데이터·글꼴·그림 같은 파일은 그대로
   if (url.pathname.startsWith('/api/') || /\.[a-z0-9]+$/i.test(url.pathname) && url.pathname !== '/index.html') return context.next();
+  const own = /^\/(index\.html|how\/?|gifts\/?)?$/.test(url.pathname); // 빌드 때 그려 둔 화면
+  const ringPath = /^\/(ring|ask)\//.test(url.pathname);
   const m = metaFor(url.pathname, url.origin);
   const kv = context.env.CACHE ? kvStore(context.env.CACHE) : null;
   const photo = m.hero && kv ? soon(heroPhoto(kv, m.hero)) : null;
   const [res, hero, first] = await Promise.all([
-    context.next(),
+    // 다른 선물 쪽 화면은 그쪽 머리말이 든 틀을 쓴다
+    own || ringPath || !context.env.ASSETS ? context.next() : context.env.ASSETS.fetch(new URL('/gifts', url)),
     photo,
     m.status === 200 && kv ? soon(firstPage(kv, url, Date.now(), photo), FIRST_WAIT) : null,
   ]);
   if (!(res.headers.get('content-type') || '').includes('text/html')) return res;
 
   if (first?.title) Object.assign(m, { title: first.title, description: first.description, url: m.url + (first.query ?? '') });
-  const own = /^\/(index\.html|how\/?)?$/.test(url.pathname); // 빌드 때 그려 둔 화면
 
   const rw = new HTMLRewriter();
   if (!own) {
@@ -47,6 +49,7 @@ export async function onRequest(context) {
     .on('meta[property="og:title"]', setAttr('content', m.title))
     .on('meta[property="og:description"]', setAttr('content', m.description))
     .on('meta[property="og:image"]', setAttr('content', m.image))
+    .on('meta[property="og:site_name"]', setAttr('content', m.site))
     .on('meta[property="og:url"]', setAttr('content', m.url))
     .on('meta[name="twitter:title"]', setAttr('content', m.title))
     .on('meta[name="twitter:description"]', setAttr('content', m.description))

@@ -64,6 +64,14 @@ GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작. 마감 2027-0
   - API는 개수만 줌. 화면엔 "N곳 중 M곳", "Y번 언급"처럼 실제 개수. 비율을 쓰면 계산식을 설명 화면에 공개
 - 주: 일요일 00:00 KST 시작, `YYYY-MM-DD`
 
+## 빼 둔 반지 (첫 화면 `/`, 예전 첫 화면은 `/gifts`)
+- 재기: src/components/RingTool.jsx. 원의 지름(mm) = 픽셀 ÷ 화면 1mm 픽셀(카드 53.98mm·500원 26.5mm로 맞춤, `gr-ring-scale`). 틈이 막 사라진 순간의 지름이 안지름
+- 표: lib/ring.js. 불가리·티파니·까르띠에 한국 공식 표를 옮긴 값만. 식으로 지어낸 호수를 넣지 않는다. 표를 확인하지 못한 브랜드는 그렇게 적는다
+- 데이터: lib/ring-data.js(`/api/ring`, `ring1:{week}`). 브랜드는 `raw:` matrix만, 질문 하나만 주 1건 새로 받음. 화면 조각은 lib/ring-html.js 한곳(첫 HTML의 data-slot과 React가 같이 씀)
+- 66편 합계(lib/ring-facts.js)와 docs/ring-answers.md는 `node scripts/ring-answers.mjs`가 만든다. 세는 규칙은 그 답들을 보며 맞춘 것이라 '검증된 정확도'라고 쓰지 않는다
+- 부탁 링크: lib/ask.js(D1 ring_asks, 30일). 미리보기·제목에 반지라는 말을 넣지 않는다. 숫자는 부탁한 사람과 잰 사람에게만
+- 이 화면들은 늘 어두운 색(src/ring.css). 정확도는 진짜 반지로 재 보기 전까지 숫자로 자랑하지 않는다
+
 ## 선물 종류 (lib/catalog.js)
 - 7개 분야(GROUPS) 43개. 첫 화면은 분야 칩 + 분야별 한 줄 타일(GiftPicker). 새로 넣을 땐 실제 응답에서 세 묶음이 채워지는지 먼저 확인, 아이콘(src/icons.jsx CAT)·OG(npm run og)도 함께
 

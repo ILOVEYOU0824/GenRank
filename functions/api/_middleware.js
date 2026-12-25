@@ -1,10 +1,12 @@
-// /api/* 공통: GET·HEAD만 받고(선물 방 쓰기만 POST), 예상 못 한 오류도 키·내부 정보 없이 JSON으로 답한다.
+// /api/* 공통: GET·HEAD만 받고(선물 방·친구 부탁 쓰기만 POST), 예상 못 한 오류도 키·내부 정보 없이 JSON으로 답한다.
 import { json } from '../../lib/http.js';
+
+const WRITES = /^\/api\/(room(\/[a-z2-9]{10}\/(pick|unpick))?|ask(\/[a-z2-9]{10}\/answer)?)\/?$/;
 
 export async function onRequest(context) {
   const { request } = context;
   const url = new URL(request.url);
-  if (request.method === 'POST' && /^\/api\/room(\/[a-z2-9]{10}\/(pick|unpick))?\/?$/.test(url.pathname)) {
+  if (request.method === 'POST' && WRITES.test(url.pathname)) {
     // 다른 사이트에서 보낸 쓰기는 받지 않음
     const origin = request.headers.get('Origin');
     const site = request.headers.get('Sec-Fetch-Site');

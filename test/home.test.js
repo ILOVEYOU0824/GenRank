@@ -67,9 +67,9 @@ test('새 주가 덜 모였으면 다 모인 지난 주를 보여 주고, 다 �
 
 test('첫 HTML: 첫 화면에 실제 결과·출처·측정 주가 들어 있고 브랜드 이름은 글자로만 들어간다', async () => {
   const { deps, kv, now } = await ready(true);
-  assert.equal((await firstPage(kv, new URL('https://x.test/'), now)).slots, undefined);
+  assert.equal((await firstPage(kv, new URL('https://x.test/gifts'), now)).slots, undefined);
   const home = await getHome(deps);
-  const p = await firstPage(kv, new URL('https://x.test/'), now);
+  const p = await firstPage(kv, new URL('https://x.test/gifts'), now);
   const k = featured(home, now);
   assert.ok(p.slots.odds.includes(k.top.name) && p.slots.odds.includes(`${k.trials}번 중 ${k.top.mentions}번`));
   assert.ok(p.slots['odds-src'].includes('GenRank.com') && p.slots['odds-src'].includes('2026년 12월 20일 주'));
