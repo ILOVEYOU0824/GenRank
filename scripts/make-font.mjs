@@ -14,7 +14,7 @@ const BASE = process.argv[2] ?? 'https://gift-overlap.pages.dev';
 const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]));
 
 let text = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join('');
-for (const f of [...walk(join(ROOT, 'src')), ...walk(join(ROOT, 'lib'))]) if (/\.jsx?$/.test(f) && !/brand-photos/.test(f)) text += readFileSync(f, 'utf8');
+for (const f of [...walk(join(ROOT, 'src')), ...walk(join(ROOT, 'lib'))]) if (/\.jsx?$/.test(f)) text += readFileSync(f, 'utf8');
 const all = await Promise.all(CATALOG.map((c) => fetch(`${BASE}/api/picks/${c.key}`).then((r) => r.json()).catch(() => ({}))));
 const got = all.filter((p) => p.brands?.length);
 for (const p of got) text += p.brands.map((b) => b.name).join('');

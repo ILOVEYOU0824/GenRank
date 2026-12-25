@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { CATALOG } from '../../lib/catalog.js';
-import { useApi, useImages, useInsights, usePicks, weekLabel, shortDate, eun } from '../lib.js';
+import { bootData, useApi, useImages, useInsights, usePicks, weekLabel, shortDate, eun } from '../lib.js';
 import { SafeCard, RisingCard, HiddenCard, CardRail, Photo } from '../components/Cards.jsx';
 import AiTops from '../components/AiTops.jsx';
 import RoomStart from '../components/RoomStart.jsx';
@@ -70,6 +70,8 @@ export default function Result({ entry }) {
   const missing = new Set(data?.cache?.missing ?? []);
   const ok = status === 'done' && data && !notes.has('TOO_FEW_BRANDS');
   const imgs = { ...useImages(entry.key, ok), slug: entry.slug };
+  // 1위 브랜드 사진 자리. 서버가 사진이 없다고 알려 줬으면 처음부터 자리를 만들지 않는다
+  const heroPhoto = top && (imgs.status === 'loading' ? bootData('hero') !== 'none' : !!imgs.items?.[top.id]?.photo);
   const ins = useInsights(entry.key, ok);
   const picks = usePicks(entry.key, ok);
   const [initialSlug] = useState(() => new URLSearchParams(window.location.search).get('b'));
@@ -111,8 +113,8 @@ export default function Result({ entry }) {
             <div className="oops"><h2>아직 AI 답변에 나온 브랜드가 적어요.</h2><p>이 선물 종류는 다음 주에 다시 확인해 주세요.</p><div className="btns"><a className="btn ghost" href="/#pick">다른 선물 보기</a></div></div>
           ) : (
             <>
-              <section className={`verdict${top && (imgs.status === 'loading' || imgs.items?.[top.id]?.photo) ? ' has-photo' : ''}`} aria-label="이번 주 결론">
-                {top ? <Photo c={top} imgs={imgs} bare eager /> : null}
+              <section className={`verdict${heroPhoto ? ' has-photo' : ''}`} aria-label="이번 주 결론">
+                {heroPhoto ? <Photo c={top} imgs={imgs} bare eager /> : null}
                 <div className="v-main">
                 {top ? (
                   <>
@@ -171,9 +173,9 @@ export default function Result({ entry }) {
           <aside className="source" aria-label="데이터 출처">
             <p className="src">출처: <a href={data.attribution.url} target="_blank" rel="noopener">GenRank.com<IconOut /></a></p>
             <p>{weekLabel(data.week_start)} 측정. AI 답변 속 언급 횟수 기준이며 품질 평가가 아닙니다. 판매 순위나 브랜드에 대한 평가도 아니에요.</p>
-            {notes.has('BRANDS_HIDDEN') ? <p>상품 사진을 구하지 못한 일부 브랜드는 이 화면에서 뺐어요. 순위 숫자는 GenRank.com 그대로예요.</p> : null}
+            {notes.has('BRANDS_HIDDEN') ? <p>일부 브랜드는 이 화면의 카드에서 뺐어요. 순위 숫자는 GenRank.com 그대로예요.</p> : null}
             {data.window ? <p>순위는 {shortDate(data.week_start)} 주, AI별 언급 수는 {shortDate(data.window.from_week)}~{shortDate(data.window.to_week)} 주(4주) 합계예요.</p> : null}
-            {imgs.status === 'done' ? <p>카드 사진은 GenRank.com 데이터가 아니에요. 카카오 이미지 검색에서 상품 이름에 그 브랜드와 선물 종류가 들어 있는 쇼핑몰 사진을 먼저 쓰고, 없으면 따로 골라 둔 사진을 써요. 사진 아래 사이트 이름을 누르면 원래 페이지가 열려요.</p> : null}
+            {imgs.status === 'done' ? <p>카드 사진은 GenRank.com 데이터가 아니에요. 카카오 이미지 검색에서 상품 이름에 그 브랜드와 선물 종류가 들어 있는 쇼핑몰 사진만 쓰고, 없으면 선물 종류 아이콘을 보여 줘요. 사진 아래 사이트 이름을 누르면 원래 페이지가 열려요.</p> : null}
             <p>&lsquo;네이버 쇼핑&rsquo; 버튼은 브랜드 이름으로 네이버 쇼핑을 검색한 화면으로 연결돼요. GenRank.com 데이터가 아니고, 광고나 제휴 링크도 아니에요.</p>
             <p><a href="/how">계산 방법 보기</a></p>
           </aside>

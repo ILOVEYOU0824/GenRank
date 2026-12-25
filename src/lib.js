@@ -84,7 +84,7 @@ export const saveNick = (n) => { try { localStorage.setItem('gr-nick', n); } cat
 
 // 서버가 첫 HTML에 함께 넣어 준 데이터 (lib/first-html.js). 있으면 기다리지 않고 바로 그리고, 뒤에서 새 답을 받는다
 let boot = null;
-function bootData(url) {
+export function bootData(url) {
   if (typeof document === 'undefined') return null;
   if (!boot) { try { boot = JSON.parse(document.getElementById('boot')?.textContent ?? '{}'); } catch { boot = {}; } }
   return boot[url] ?? null;

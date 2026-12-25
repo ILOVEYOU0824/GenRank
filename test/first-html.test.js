@@ -73,3 +73,11 @@ test('카드에서 뺀 브랜드도 "가장 많이 나온", "가장 흔한" 문�
   }
   assert.equal((await getOverview({ kv, now })).kinds[0].top.name, top.name);
 });
+
+test('첫 HTML: 1위 브랜드 사진이 있을 때만 사진 자리를 만들고 화면에도 알린다', async () => {
+  const { kv, now } = await ready();
+  const url = new URL(`${O}/c/chocolate`);
+  const on = await firstPage(kv, url, now, Promise.resolve('https://x/a.jpg'));
+  const off = await firstPage(kv, url, now, Promise.resolve(null));
+  assert.deepEqual([on.html.includes('has-photo'), on.boot.hero, off.html.includes('has-photo'), off.boot.hero], [true, 'photo', false, 'none']);
+});

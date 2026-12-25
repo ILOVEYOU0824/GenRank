@@ -5,7 +5,7 @@ import { shoppingSearchUrl } from '../../lib/naver.js';
 import { moveLabel, overlapLevel, RISK_TEXT, wa } from '../lib.js';
 import { IconImage, IconOut, IconBag, CatIcon } from '../icons.jsx';
 
-// 브랜드 사진: 카카오 이미지 검색 결과 또는 직접 고른 사진 (GenRank.com 데이터 아님). 원본이 막히면 카카오 썸네일, 그것도 안 되면 빈 칸
+// 브랜드 사진: 카카오 이미지 검색 결과 (GenRank.com 데이터 아님). 원본이 막히면 카카오 썸네일, 그것도 안 되면 빈 칸
 // eager: 첫 화면에 바로 보이는 사진(결론 카드)은 미루지 않고 가장 먼저 받는다
 export function Photo({ c, imgs, bare = false, eager = false }) {
   const [src, setSrc] = useState(0);
@@ -16,7 +16,7 @@ export function Photo({ c, imgs, bare = false, eager = false }) {
   if (!p && imgs.state === 'pending' && !imgs.items?.[c.id]) return <div className="photo sk" aria-hidden="true" />; // 이 브랜드만 아직 찾는 중
   // 이 선물 종류에 쇼핑몰 사진이 하나도 없으면 사진 칸을 통째로 빼고, 일부만 있으면 빈 판으로 높이를 맞춘다
   if (!list[src] && bare) return null; // 결론 카드처럼 사진이 덤인 곳은 빈 판을 두지 않음
-  if (!list[src]) return Object.values(imgs.items ?? {}).some((i) => i.photo) ? <div className="photo none" aria-hidden="true"><CatIcon k={imgs.slug} /></div> : null;
+  if (!list[src]) return <div className="photo none" aria-hidden="true"><CatIcon k={imgs.slug} /></div>;
   return (
     <figure className="photo">
       <img src={list[src]} alt={p.title ? `${p.title} (상품 사진)` : `${c.name} 상품 사진`} width={p.width || 600} height={p.height || 600} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} decoding="async"

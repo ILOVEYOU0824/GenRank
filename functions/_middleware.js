@@ -20,10 +20,11 @@ export async function onRequest(context) {
   if (url.pathname.startsWith('/api/') || /\.[a-z0-9]+$/i.test(url.pathname) && url.pathname !== '/index.html') return context.next();
   const m = metaFor(url.pathname, url.origin);
   const kv = context.env.CACHE ? kvStore(context.env.CACHE) : null;
+  const photo = m.hero && kv ? soon(heroPhoto(kv, m.hero)) : null;
   const [res, hero, first] = await Promise.all([
     context.next(),
-    m.hero && kv ? soon(heroPhoto(kv, m.hero)) : null,
-    m.status === 200 && kv ? soon(firstPage(kv, url, Date.now()), FIRST_WAIT) : null,
+    photo,
+    m.status === 200 && kv ? soon(firstPage(kv, url, Date.now(), photo), FIRST_WAIT) : null,
   ]);
   if (!(res.headers.get('content-type') || '').includes('text/html')) return res;
 
