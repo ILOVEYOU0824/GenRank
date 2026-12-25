@@ -8,7 +8,7 @@
 
 ## 여기서만 볼 수 있는 숫자
 
-**4명이 각자 AI에게 주얼리 선물을 물으면, 둘 이상이 Cartier를 추천받을 가능성은 54%예요. 같은 식으로 덜 흔한 브랜드인 OST는 3%, Mejuri는 2%예요.** (2026년 12월 20일 주 측정, 최근 4주 AI 답 192번 중 Cartier 78번, OST 14번, Mejuri 11번. [GenRank.com 주얼리](https://www.genrank.com/ko-kr/c/products-fashion-jewelry))
+**4명이 각자 AI에게 주얼리 선물을 물으면, 둘 이상이 Cartier를 추천받을 가능성은 54%예요. 같은 식으로 덜 흔한 브랜드인 OST는 3%, 미니골드는 1%예요.** (2026년 12월 20일 주 측정, 최근 4주 AI 답 192번 중 Cartier 78번, OST 14번, 미니골드 9번. [GenRank.com 주얼리](https://www.genrank.com/ko-kr/c/products-fashion-jewelry))
 
 첫 화면에서 43개 종류와 사람 수(2~10명)를 바꿔 가며 볼 수 있어요. 계산식은 `1 − (1−p)^N − N·p·(1−p)^(N−1)`, p는 그 브랜드가 나온 답 수 ÷ AI 답 수예요(`lib/odds.js`). 추천을 함께 받을 가능성이지 실제 구매를 조사한 숫자는 아니에요.
 
