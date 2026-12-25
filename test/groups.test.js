@@ -75,6 +75,8 @@ test('같은 브랜드로 보이는 이름', () => {
   assert.ok(looksSameBrand('린트', '린트 엑설런스 다크 초콜릿'));
   assert.ok(looksSameBrand('조 말론 (Jo Malone) Wood Sage & Sea Salt', '조 말론 우드 세이지 & 씨 솔트'));
   assert.ok(looksSameBrand('정관장 (KGC인삼공사 브랜드)', 'KGC인삼공사 정관장'));
+  assert.ok(looksSameBrand('Cartier', '러브 (LOVE) 컬렉션') && looksSameBrand('불가리', '비제로원 (B.zero1)') && looksSameBrand('Sanrio characters', '쿠로미'));
+  assert.ok(!looksSameBrand('Cartier', '불가리'));
   assert.ok(!looksSameBrand('Godiva', '페레로 로쉐'));
   assert.ok(!looksSameBrand('메종 마르지엘라 - 레플리카', '메종 키츠네'));
 });

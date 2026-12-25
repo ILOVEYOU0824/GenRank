@@ -150,8 +150,7 @@ main { display: block; }
 .hero-copy { width: 100%; max-width: 860px; margin: 0 auto; flex: none; }
 .hero h1 { font-size: clamp(38px, 10.4vw, 80px); line-height: 1.08; font-weight: 700; letter-spacing: -0.035em; }
 .hero h1 span { display: inline-block; }
-.hero .sub { margin-top: 14px; font-size: clamp(19px, 4.8vw, 28px); line-height: 1.3; color: var(--ink); font-weight: 400; letter-spacing: -0.015em; }
-.hero .cta { margin-top: 22px; display: flex; align-items: center; justify-content: center; gap: 18px; flex-wrap: wrap; }
+.hero .sub { text-wrap: balance; margin-top: 14px; font-size: clamp(19px, 4.8vw, 28px); line-height: 1.3; color: var(--ink); font-weight: 400; letter-spacing: -0.015em; }
 .stage { position: relative; width: 100%; max-width: 980px; margin: 8px auto 0; flex: 1 1 auto; min-height: 220px; opacity: 0; transform: translateY(24px); transition: opacity 1s var(--ease), transform 1.2s var(--ease); touch-action: pan-y; }
 .stage.on { opacity: 1; transform: none; }
 .stage canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
@@ -162,10 +161,10 @@ main { display: block; }
 
 /* 첫 화면 글자 떠오르기 */
 @media (prefers-reduced-motion: no-preference) {
-  .hero h1 span, .hero .sub, .hero .cta { animation: rise 1s var(--ease) both; }
+  .hero h1 span, .hero .sub, .hero .hero-form { animation: rise 1s var(--ease) both; }
   .hero h1 span + span { animation-delay: 0.07s; }
   .hero .sub { animation-delay: 0.14s; }
-  .hero .cta { animation-delay: 0.2s; }
+  .hero .hero-form { animation-delay: 0.2s; }
 }
 @keyframes rise { from { transform: translateY(18px); opacity: 0; } }
 
@@ -206,12 +205,109 @@ main { display: block; }
   .ktile strong { margin-top: auto; padding-top: 16px; font-size: 19px; }
 }
 
-/* ── 한 문장 섹션 ── */
-.statement { max-width: 900px; margin: 0 auto; padding: 40px var(--gutter); text-align: center; display: flex; flex-direction: column; justify-content: center; }
-.st-big { text-wrap: balance; font-size: clamp(30px, 7.4vw, 56px); line-height: 1.14; font-weight: 700; letter-spacing: -0.035em; }
-.st-sub { margin: 18px auto 0; max-width: 34em; font-size: 17px; color: var(--ink-2); }
-.chips { list-style: none; padding: 0; margin: 26px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-.chips li { padding: 7px 14px; border-radius: 99px; background: var(--tile); font-size: 14px; font-weight: 500; }
+/* ── 첫 화면: 선물 방 바로 만들기 ── */
+.hero-form { max-width: 480px; margin: 20px auto 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; text-align: left; }
+.hero-form label { grid-column: 1 / -1; font-size: 14px; font-weight: 700; }
+.hero-form .opt { font-weight: 500; color: var(--ink-2); }
+.hero-form .btn { min-height: 48px; border-radius: 14px; padding: 0 18px; }
+.hero-form .form-err { grid-column: 1 / -1; }
+.hero-fact { display: block; max-width: 480px; margin: 14px auto 0; font-size: 15px; line-height: 1.45; color: var(--ink-2); text-wrap: balance; }
+.hero-fact b { color: var(--accent-ink); font-size: 18px; font-weight: 800; white-space: nowrap; }
+.hero-last { margin-top: 10px; }
+
+/* ── 몇 명이면 겹칠까 ── */
+.odds, .dates, .changes { max-width: var(--max); margin: 0 auto; padding: 28px var(--gutter); display: flex; flex-direction: column; justify-content: center; }
+.odds-card { margin-top: 16px; padding: 16px 14px; border-radius: 26px; background: var(--tile); display: grid; gap: 12px; }
+.nw { white-space: nowrap; }
+.odds-ctl { display: grid; grid-template-columns: minmax(0, 1fr) 144px; gap: 10px; }
+.odds-ctl > div { min-width: 0; }
+.odds-ctl label, .odds-lb { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 700; }
+.odds-ctl .picker-select { background: var(--bg); font-size: 16px; }
+.odds-step { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; height: 48px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); text-align: center; }
+.odds-step output { font-size: 17px; font-weight: 700; white-space: nowrap; }
+.odds-step button { height: 46px; padding: 0; border: 0; background: none; color: var(--accent-ink); display: grid; place-items: center; cursor: pointer; }
+.odds-step button:disabled { color: var(--line); cursor: default; }
+.odds-step svg { width: 18px; height: 18px; }
+.odds-people { display: flex; justify-content: center; gap: 4px; }
+.odds-people svg { width: 24px; height: 24px; }
+.odds-people span { color: var(--line); transition: color 0.2s; }
+.odds-people span.on { color: var(--accent); }
+.odds-out { display: grid; gap: 12px; }
+.odds-main { text-align: center; }
+.odds-say { font-size: 17px; font-weight: 600; line-height: 1.4; text-wrap: balance; }
+.odds-num { font-size: clamp(64px, 18vw, 120px); line-height: 1.05; font-weight: 800; letter-spacing: -0.05em; color: var(--accent-ink); }
+.odds-fact { margin: 4px auto 0; max-width: 32em; font-size: 14px; color: var(--ink-2); text-wrap: pretty; }
+.odds-alts { padding: 10px 16px; border-radius: 18px; background: var(--bg); }
+.odds-alts h3 { font-size: 15px; font-weight: 700; }
+.odds-alts p { font-size: 14px; color: var(--ink-2); }
+.odds-alts ul { list-style: none; margin: 4px 0 0; padding: 0; }
+.odds-alts li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: center; }
+.odds-alts li a { color: var(--ink); font-weight: 600; font-size: 16px; padding: 5px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.odds-alts li b { font-size: 18px; font-weight: 800; color: var(--green); }
+.odds-alts li span { display: none; }
+.odds-btns { gap: 6px 18px; align-items: center; }
+.odds-src { margin: 12px auto 0; max-width: 46em; font-size: 13px; line-height: 1.5; color: var(--ink-2); text-align: center; text-wrap: pretty; min-height: 3em; }
+.odds-sk { height: 300px; border-radius: 18px; }
+@media (min-width: 834px) {
+  .odds-card { margin-top: 20px; padding: 22px 28px; gap: 16px; }
+  .odds-ctl { grid-template-columns: minmax(0, 340px) 200px; justify-content: center; gap: 20px; }
+  .odds-people { gap: 10px; }
+  .odds-people svg { width: 28px; height: 28px; }
+  .odds-out { grid-template-columns: 1.15fr 1fr; gap: 28px; align-items: center; }
+  .odds-say { font-size: 20px; }
+  .odds-alts { padding: 20px 22px; }
+  .odds-alts h3 { font-size: 18px; }
+  .odds-alts li { padding: 6px 0; }
+  .odds-alts li b { grid-row: span 2; font-size: 26px; }
+  .odds-alts li span { display: block; font-size: 13px; color: var(--ink-2); }
+}
+
+/* ── 다가오는 선물 날 ── */
+.dates-sub { margin: 10px auto 0; max-width: 34em; font-size: 15px; color: var(--ink-2); text-align: center; text-wrap: balance; }
+.days { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 10px; min-height: 420px; align-content: start; }
+.day { padding: 14px 16px; border-radius: 22px; background: var(--tile); display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; align-items: baseline; }
+.day-left { grid-row: span 2; align-self: center; font-size: 30px; font-weight: 800; letter-spacing: -0.04em; color: var(--accent-ink); min-width: 2.6em; }
+.day h3 { font-size: 19px; font-weight: 700; }
+.day-when { font-size: 14px; color: var(--ink-2); }
+.day ul { grid-column: 1 / -1; list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.day li a { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 50px; padding: 4px 6px; border-radius: 14px; line-height: 1.3; text-align: center; background: var(--bg); color: var(--ink); font-size: 14px; font-weight: 600; }
+.day li b { color: var(--accent-ink); font-weight: 800; }
+@media (min-width: 834px) {
+  .days { grid-template-columns: 1.25fr 1fr 1fr; gap: 14px; min-height: 340px; }
+  .day { display: flex; flex-direction: column; align-items: stretch; padding: 26px 24px; border-radius: 24px; }
+  .day-left { align-self: flex-start; font-size: 56px; line-height: 1; }
+  .day h3 { margin-top: 12px; font-size: 24px; }
+  .day ul { margin-top: auto; padding-top: 24px; grid-template-columns: 1fr; }
+  .day li a { flex-direction: row; justify-content: space-between; min-height: 44px; padding: 0 16px; font-size: 16px; }
+}
+
+/* ── 지난주와 달라졌어요 ── */
+.ch-sub { margin: 10px auto 0; max-width: 34em; font-size: 15px; color: var(--ink-2); text-align: center; text-wrap: balance; }
+.ch-cols { margin-top: 22px; display: grid; gap: 22px; }
+.ch h3 { font-size: 19px; font-weight: 700; }
+.ch h3 .num { color: var(--accent-ink); }
+.ch ul { list-style: none; margin: 6px 0 0; padding: 0; }
+.ch li { display: grid; grid-template-columns: 7.2em minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 5px 0; font-size: 15px; line-height: 1.4; }
+.ch li a { font-weight: 600; padding: 3px 0; }
+@media (min-width: 834px) {
+  .ch-cols { grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 36px; }
+  .ch-cols > :only-child { grid-column: 1 / -1; }
+  .ch h3 { font-size: 24px; }
+  .ch li { font-size: 17px; padding: 9px 0; }
+}
+
+/* 키가 작은 휴대폰: 여백과 덧붙인 설명을 줄여 한 화면에 가깝게 */
+@media (max-width: 599px) and (max-height: 720px) {
+  .odds, .dates, .changes { padding-block: 14px; }
+  .odds-people, .odds-alts li:nth-child(3), .ch li:nth-child(4) { display: none; }
+  .odds .sec-title { font-size: 24px; }
+  .odds-card { margin-top: 10px; padding: 12px; gap: 8px; }
+  .odds-num { font-size: 58px; }
+  .odds-fact, .odds-src { font-size: 12px; }
+  .odds-src { margin-top: 8px; }
+  .days { margin-top: 12px; gap: 8px; }
+  .day { padding: 10px 14px; }
+}
 
 /* ── 세 묶음 소개 (휴대폰은 세 장을 위아래로, 넓은 화면은 한 줄로) ── */
 .kinds { max-width: var(--max); margin: 0 auto; padding: 40px 0; display: flex; flex-direction: column; justify-content: center; }
@@ -599,11 +695,7 @@ main { display: block; }
 /* ── 첫 화면: 다른 방법으로 보기 (설 특집 · 동네 꽃집) ── */
 .more-ways { max-width: var(--max); margin: 0 auto; padding: 40px var(--gutter); display: grid; gap: 12px; align-content: center; }
 @media (min-width: 768px) {
-  .more-ways { grid-template-columns: 1.15fr 1fr; grid-template-rows: repeat(2, minmax(250px, auto)); gap: 16px; }
-  .mw.mw-room { grid-row: 1 / -1; background: var(--accent-soft) url('/img/gift.webp') no-repeat right 28px bottom 26px / min(62%, 380px) auto; }
-  .mw-room .mw-ico svg { width: 56px; height: 56px; }
-  .mw.mw-room strong { font-size: clamp(30px, 3.4vw, 44px); letter-spacing: -0.035em; text-wrap: balance; }
-  .mw.mw-room > span:not(.mw-ico):not(.mw-go) { font-size: 18px; }
+  .more-ways { grid-template-columns: 1.15fr 1fr; grid-auto-rows: minmax(300px, auto); gap: 16px; }
 }
 .mw {
   display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-height: 200px;
@@ -612,7 +704,6 @@ main { display: block; }
 }
 .mw:hover { text-decoration: none; transform: translateY(-3px); box-shadow: var(--shadow); }
 .mw:active { transform: scale(0.98); }
-.mw-room { border: 0; background: var(--accent-soft); font: inherit; text-align: left; cursor: pointer; }
 .mw-season, .mw-local { background: var(--tile); }
 .mw-ico svg { width: 36px; height: 36px; color: var(--accent); }
 .mw strong { margin-top: 10px; font-size: clamp(22px, 5.4vw, 28px); font-weight: 700; letter-spacing: -0.025em; line-height: 1.2; }

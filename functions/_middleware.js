@@ -37,6 +37,7 @@ export async function onRequest(context) {
     rw.on('#root > .app', setAttr('class', `app is-${first?.kind ?? 'other'}`))
       .on('main#main', { element(el) { el.setInnerContent(first?.html ?? (m.status === 404 ? NOT_FOUND : ''), { html: true }); } });
   }
+  for (const [name, html] of Object.entries(first?.slots ?? {})) rw.on(`[data-slot="${name}"]`, { element(el) { el.setInnerContent(html, { html: true }); } });
   if (first && Object.keys(first.boot).length) {
     rw.on('body', { element(el) { el.append(`<script type="application/json" id="boot">${bootJSON(first.boot)}</script>`, { html: true }); } });
   }

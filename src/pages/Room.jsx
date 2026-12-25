@@ -1,7 +1,7 @@
 // 함께 고르는 선물 방: /room/:id
 // 방 정보는 /api/room (D1), 브랜드 목록·겹침 위험도는 /api/picks/{key} (저장된 GenRank.com 응답)
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ApiError, getJSON, postJSON, roomToken, savedNick, saveNick, usePicks, useManyPicks, RISK_TEXT, eul, shortDate } from '../lib.js';
+import { ApiError, getJSON, postJSON, roomToken, savedNick, saveNick, saveRoom, usePicks, useManyPicks, RISK_TEXT, eul, shortDate } from '../lib.js';
 import { CATALOG, GROUPS, catalogEntry, genrankCategoryUrl } from '../../lib/catalog.js';
 import { ShareBar, useToast } from '../components/Share.jsx';
 import { CatIcon, IconRoom, IconDone, IconClose, IconOut, IconFind } from '../icons.jsx';
@@ -55,6 +55,8 @@ export default function Room({ id }) {
 
   const name = room?.title || NAME;
   useEffect(() => { document.title = `${name} | 선물 겹침 방지기`; }, [name]);
+
+  useEffect(() => { if (room) saveRoom({ id, title: room.title, expires_at: room.expires_at }); }, [id, room?.title, room?.expires_at]);
 
   if (st.status === 'loading') {
     return <div className="room"><div className="room-head"><div className="sk sk-line" /><div className="sk sk-title" /></div><div className="sk sk-verdict" /></div>;

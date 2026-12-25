@@ -74,5 +74,7 @@ try {
   console.log(`멈춤: ${e.message}`);
   failed++;
 }
+// 첫 화면과 설 특집은 위에서 채운 결과를 모아 만든다
+for (const p of ['/api/home', '/api/overview']) { const { status, body } = await get(p); console.log(p, status, body?.week_start ?? body?.code ?? ''); }
 console.log(`끝: 새로 받은 종류 ${fetched}개, 실패 ${failed}개, ${Math.round((Date.now() - t0) / 1000)}초`);
 process.exitCode = failed > 5 ? 1 : 0;

@@ -10,7 +10,7 @@ import {
   CoffeeIcon, CookingPotIcon, ForkKnifeIcon, BedIcon, PottedPlantIcon, LampIcon,
   ChatCircleDotsIcon, GlobeIcon, ChatCircleIcon, FlowerTulipIcon, MapPinIcon, CalendarStarIcon,
   TentIcon, GolfIcon, NotebookIcon, PenNibIcon, SmileyIcon, DiceFiveIcon, PuzzlePieceIcon, PawPrintIcon,
-  MagnifyingGlassIcon, ArrowsClockwiseIcon, RankingIcon, UsersThreeIcon, CheckCircleIcon, XIcon,
+  MagnifyingGlassIcon, ArrowsClockwiseIcon, RankingIcon, UsersThreeIcon, CheckCircleIcon, XIcon, UserIcon as PersonIcon, MinusIcon, PlusIcon,
 } from '@phosphor-icons/react';
 
 const p = { 'aria-hidden': true, focusable: false };
@@ -35,6 +35,9 @@ export const IconFind = () => <MagnifyingGlassIcon {...p} weight="bold" />;
 export const IconWeek = () => <ArrowsClockwiseIcon {...p} weight="bold" />;
 export const IconRank = () => <RankingIcon {...p} weight="bold" />;
 export const IconRoom = () => <UsersThreeIcon {...p} weight="bold" />;
+export const IconPerson = () => <PersonIcon {...p} weight="fill" />;
+export const IconMinus = () => <MinusIcon {...p} weight="bold" />;
+export const IconPlus = () => <PlusIcon {...p} weight="bold" />;
 export const IconDone = () => <CheckCircleIcon {...p} weight="fill" />;
 export const IconClose = () => <XIcon {...p} weight="bold" />;
 

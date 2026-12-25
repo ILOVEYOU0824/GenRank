@@ -79,6 +79,14 @@ export function roomToken() {
     return null;
   }
 }
+// 마지막으로 연 선물 방 (이 기기에만). 첫 화면에서 이어서 볼 수 있게
+export const saveRoom = (r) => { try { localStorage.setItem('gr-last-room', JSON.stringify({ id: r.id, title: r.title ?? '', until: r.expires_at })); } catch { /* 저장 못 해도 괜찮음 */ } };
+export function lastRoom() {
+  try {
+    const r = JSON.parse(localStorage.getItem('gr-last-room'));
+    return r && /^[a-z2-9]{10}$/.test(r.id) && Date.parse(r.until) > Date.now() ? r : null;
+  } catch { return null; }
+}
 export const savedNick = () => { try { return localStorage.getItem('gr-nick') ?? ''; } catch { return ''; } };
 export const saveNick = (n) => { try { localStorage.setItem('gr-nick', n); } catch { /* 저장 못 해도 괜찮음 */ } };
 

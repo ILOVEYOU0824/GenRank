@@ -52,9 +52,9 @@ function render(name, s) {
 }
 
 render('default', svg({
-  lines: ['그 선물, 남들도 AI한테', '추천받았을지 몰라요.'],
-  sub: '사기 전에, 겹칠 만한 브랜드인지 확인하세요.',
-  size: 62,
+  lines: ['친구끼리 선물,', '안 겹치게.'],
+  sub: '방을 만들어 단톡방에 보내면, 누가 뭘 골랐는지 보여요.',
+  size: 76,
 }));
 for (const c of CATALOG) {
   render(c.slug, svg({
