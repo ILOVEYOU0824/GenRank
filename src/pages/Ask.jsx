@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { getJSON, postJSON, roomToken } from '../lib.js';
 import { sizesOf } from '../../lib/ring.js';
-import { sizesBlock } from '../../lib/ring-html.js';
+import { ringFigure, sizesBlock } from '../../lib/ring-html.js';
 import RingTool from '../components/RingTool.jsx';
 import Cover from '../components/Cover.jsx';
 import { SendAsk } from '../components/AskStart.jsx';
@@ -48,7 +48,7 @@ export default function Ask({ id }) {
     const s = sizesOf(ask.mm);
     return (
       <>
-        <section className="r-out"><h1><span className="r-ho num">{s.ho}호</span></h1><p className="r-mm num">친구가 잰 안지름 {s.id}mm, 둘레 {s.around}mm</p><p className="r-note">화면으로 잰 값이라 한 호쯤 다를 수 있어요. 교환되는지 먼저 확인하고 사세요.</p></section>
+        <section className="r-out"><div className="r-top"><h1><span className="r-ho num">{s.ho}호</span></h1><div dangerouslySetInnerHTML={{ __html: ringFigure(s) }} /></div><p className="r-mm num">친구가 잰 안지름 {s.id}mm, 둘레 {s.around}mm</p><p className="r-note">화면으로 잰 값이라 한 호쯤 다를 수 있어요. 교환되는지 먼저 확인하고 사세요.</p></section>
         <section className="r-sec"><h2 className="sec-title">브랜드마다 이 숫자로 주문하세요.</h2><DataNote api={ring} /><div dangerouslySetInnerHTML={{ __html: sizesBlock(s, ring.data) }} /></section>
       </>
     );
@@ -58,9 +58,9 @@ export default function Ask({ id }) {
   }
   return (
     <>
-      <section className="r-hero screen" aria-labelledby="ask-h1">
+      <section className="r-hero screen" aria-label="친구 반지 재기">
         <RingTool intro={!again} startLabel="재 볼게" onDone={send} onHide={() => setCover(true)} doneLabel={busy ? '보내는 중' : '틈이 사라졌어요, 보내기'} busy={busy}>
-          <div className="rt-copy"><h1 id="ask-h1">반지 하나만 몰래 재 줘.</h1><p>빼 둔 반지를 화면에 올리고, 안쪽 틈이 사라질 때까지 빛을 키우면 돼요.</p></div>
+          <div className="rt-copy"><h1>반지 하나만 몰래 재 줘.</h1><p>빼 둔 반지를 이 화면에 올리면 돼요. 1분이면 끝나요.</p></div>
         </RingTool>
       </section>
       {cover ? <Cover onBack={() => setCover(false)} /> : null}

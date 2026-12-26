@@ -57,20 +57,21 @@ render('default', svg({
   sub: '방을 만들어 단톡방에 보내면, 누가 뭘 골랐는지 보여요.',
   size: 76,
 }));
-// 반지: 어두운 화면 위의 빛과, 그 위에 올린 반지
-const dark = (inner) => `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#0b0b0c"/>${inner}</svg>`;
-const RING = `data:image/png;base64,${(await sharp(join(ROOT, 'public', 'img', 'ring.webp')).png().toBuffer()).toString('base64')}`;
-render('ring', dark(`<circle cx="890" cy="325" r="178" fill="#f5f5f7"/><image x="585" y="20" width="610" height="610" href="${RING}"/>
-  <text font-family="Pretendard" font-weight="800" font-size="82" letter-spacing="-3" fill="#f5f5f7"><tspan x="80" y="250">상대 몰래,</tspan><tspan x="80" y="350">반지 호수 재기.</tspan></text>
-  <text x="80" y="420" font-family="Pretendard" font-weight="500" font-size="30" fill="#a1a1a6">빼 둔 반지를 폰 화면에 올려 보세요.</text>
-  <text x="80" y="560" font-family="Pretendard" font-weight="700" font-size="24" fill="#ff7a6a">빼 둔 반지</text>`));
+// 반지: 첫 화면과 같은 그림. 폰 위에 올린 반지
+const page = (inner, bg = '#f5f5f7') => `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="${bg}"/>${inner}</svg>`;
+const pic = async (f) => `data:image/png;base64,${(await sharp(join(ROOT, 'public', 'img', f)).png().toBuffer()).toString('base64')}`;
+const RING = await pic('ring.webp');
+render('ring', page(`<image x="560" y="-60" width="700" height="770" href="${await pic('phone-fit.webp')}"/>
+  <text font-family="Pretendard" font-weight="700" font-size="80" letter-spacing="-3" fill="#1d1d1f"><tspan x="80" y="250">상대 몰래,</tspan><tspan x="80" y="346">반지 호수 재기.</tspan></text>
+  <text x="80" y="414" font-family="Pretendard" font-weight="500" font-size="30" fill="#6e6e73">빼 둔 반지를 폰 화면에 올려 보세요.</text>
+  <text x="80" y="560" font-family="Pretendard" font-weight="700" font-size="24" fill="#b42a1f">빼 둔 반지</text>`));
 // 호수와 브랜드 주소마다 다른 그림: 그 주소의 숫자를 크게
 const ringPage = async (name, big, small, note) => {
-  const s = dark(`<circle cx="930" cy="325" r="146" fill="#f5f5f7"/><image x="680" y="75" width="500" height="500" href="${RING}"/>
-  <text x="74" y="262" font-family="Pretendard" font-weight="800" font-size="${big.length > 4 ? 104 : 176}" letter-spacing="-6" fill="#f5f5f7">${big}</text>
-  <text x="80" y="340" font-family="Pretendard" font-weight="600" font-size="38" fill="#f5f5f7">${small}</text>
-  <text x="80" y="396" font-family="Pretendard" font-weight="500" font-size="30" fill="#a1a1a6">${note}</text>
-  <text x="80" y="560" font-family="Pretendard" font-weight="700" font-size="24" fill="#ff7a6a">빼 둔 반지</text>`);
+  const s = page(`<image x="680" y="75" width="500" height="500" href="${RING}"/>
+  <text x="74" y="262" font-family="Pretendard" font-weight="800" font-size="${big.length > 4 ? 104 : 176}" letter-spacing="-6" fill="#1d1d1f">${big}</text>
+  <text x="80" y="340" font-family="Pretendard" font-weight="600" font-size="38" fill="#1d1d1f">${small}</text>
+  <text x="80" y="396" font-family="Pretendard" font-weight="500" font-size="30" fill="#6e6e73">${note}</text>
+  <text x="80" y="560" font-family="Pretendard" font-weight="700" font-size="24" fill="#b42a1f">빼 둔 반지</text>`);
   const png = await sharp(new Resvg(s, { font: { fontFiles, loadSystemFonts: false, defaultFontFamily: 'Pretendard' }, fitTo: { mode: 'width', value: 1200 } }).render().asPng()).png({ palette: true, quality: 85 }).toBuffer();
   writeFileSync(join(OUT, `ring-${name}.png`), png);
 };
@@ -84,7 +85,7 @@ await ringPage('cartier', '까르띠에', `국내 11호 반지는 ${cartierOf(s1
 await ringPage('tiffany', '티파니', `국내 11호 반지는 ${s11.tiffany.size}`, '0.5 단위로 나가는 티파니 사이즈');
 await ringPage('bulgari', '불가리', `국내 11호 반지는 ${s11.bulgari}`, '국내 호수에 40을 더한 숫자');
 // 부탁 링크용: 무엇을 부탁하는지 드러나지 않게
-render('ask', dark('<text x="600" y="345" text-anchor="middle" font-family="Pretendard" font-weight="800" font-size="84" letter-spacing="-3" fill="#f5f5f7">잠깐 도와줘</text>'));
+render('ask', page('<text x="600" y="345" text-anchor="middle" font-family="Pretendard" font-weight="800" font-size="84" letter-spacing="-3" fill="#f5f5f7">잠깐 도와줘</text>', '#0b0b0c'));
 for (const c of CATALOG) {
   render(c.slug, svg({
     lines: [`${esc(c.label)} 선물, 겹칠까?`],

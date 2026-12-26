@@ -5,3 +5,6 @@ node_modules
 dist
 scripts/samples
 video
+
+# 그림 만들기 중간 파일
+scripts/pictures/*.png

@@ -5,7 +5,7 @@ import { CARD_MM, COIN_MM, MAX_MM, MIN_MM, clampMm, guessPxPerMm, okPxPerMm, siz
 import { saveScale, savedScale } from '../ring-store.js';
 import { IconMinus, IconPlus } from '../icons.jsx';
 
-// public/img/ring.webp: three.js로 만든 반지 그림. 한 변이 30mm, 반지 안지름이 17.3mm
+// public/img/ring.webp: 위에서 본 반지 그림(직접 만든 3D). 한 변이 30mm, 반지 안지름이 17.3mm
 const DEMO_MM = 17.3;
 const IMG_MM = 30;
 
@@ -66,24 +66,36 @@ export default function RingTool({ children, doneLabel = '틈이 사라졌어요
     setDraft(null); setMode('measure');
   }
 
+  // 첫 장면: 폰 위에 올린 반지. 덜 찬 그림이 걷히면서 틈이 사라진 그림이 나온다 (쓰는 법을 한 번 보여 주는 움직임)
+  if (first) {
+    return (
+      <div className="rt rt-intro">
+        {children}
+        <div className="btns">
+          <button type="button" className="btn" onClick={() => (fitted ? setMode('measure') : openFit('card'))}>{startLabel}</button>
+          <button type="button" className="btn ghost" onClick={() => { setDemo(true); setMode('measure'); }}>반지 없이 해 보기</button>
+        </div>
+        <div className="rt-photo">
+          <img src="/img/phone-fit.webp" width="890" height="1030" fetchPriority="high" alt="폰 화면의 밝은 원 위에 금반지를 올린 모습. 원이 반지 안쪽을 꽉 채우자 화면에 14호라고 나온다" />
+          <img className="rt-gap" src="/img/phone-gap.webp" width="890" height="1030" alt="" fetchPriority="high" />
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className={`rt${fitting ? ' rt-fit' : ''}${first ? ' rt-intro' : ''}`}>
+    <div className={`rt${fitting ? ' rt-fit' : ''} rt-dark`}>
       {fitting ? (
         <div className="rt-copy" ref={copy} tabIndex={-1}>
-          <h2>{mode === 'card' ? '먼저, 카드로 화면 크기를 맞춰요.' : '500원 동전에 맞추세요.'}</h2>
+          <h1>{mode === 'card' ? '먼저, 카드로 화면 크기를 맞춰요.' : '500원 동전에 맞추세요.'}</h1>
           <p>{mode === 'card' ? '신용카드나 교통카드를 세워서 올리고, 밝은 면의 양옆이 카드와 같아질 때까지 움직이세요.' : '동전을 올리고, 밝은 원이 동전 밖으로 막 보이기 직전까지 움직이세요.'}</p>
         </div>
-      ) : first || !intro ? children : (
-        <div className="rt-copy" ref={copy} tabIndex={-1}><h2>반지를 빛 위에 올리세요.</h2><p>안쪽의 어두운 틈이 막 사라질 때까지 빛을 키우세요.</p></div>
+      ) : (
+        <div className="rt-copy" ref={copy} tabIndex={-1}><h1>반지를 빛 위에 올리세요.</h1><p>안쪽의 어두운 틈이 막 사라질 때까지 빛을 키우세요.</p></div>
       )}
 
       <div className="rt-stage">
-        {first ? (
-          <div className="rt-show">
-            <span className="rt-glow" />
-            <img src="/img/ring.webp" width="720" height="720" alt="밝은 원 위에 올린 반지. 원이 커지면서 반지 안쪽의 어두운 틈이 사라진다" fetchPriority="high" />
-          </div>
-        ) : fitting
+        {fitting
           ? <div className={`rt-ref rt-${mode}`} style={{ width: ref * px, height: (mode === 'card' ? 34 : ref) * px }} />
           : <>
             <div className="rt-disc" style={{ width: mm * scale, height: mm * scale }} />
@@ -91,13 +103,7 @@ export default function RingTool({ children, doneLabel = '틈이 사라졌어요
           </>}
       </div>
 
-      {first ? (
-        <div className="rt-ctl">
-          <p className="rt-now rt-found"><b className="num">{sizesOf(DEMO_MM).ho}호</b><span>틈이 사라진 순간의 크기</span></p>
-          <div className="rt-btns"><button type="button" className="btn" onClick={() => (fitted ? setMode('measure') : openFit('card'))}>{startLabel}</button></div>
-          <div className="rt-links"><button type="button" onClick={() => { setDemo(true); setMode('measure'); }}>반지 없이 해 보기</button></div>
-        </div>
-      ) : fitting ? (
+      {fitting ? (
         <div className="rt-ctl">
           <Range id="rt-fit" label="맞출 크기" min={3} max={mode === 'card' ? 7.5 : 9} step={0.02} value={px} onChange={setDraft} text={`1mm에 ${px.toFixed(2)}픽셀`} />
           <div className="rt-btns">

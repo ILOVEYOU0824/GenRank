@@ -68,13 +68,13 @@ GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작. 마감 2027-0
 - 재기: src/components/RingTool.jsx. 원의 지름(mm) = 픽셀 ÷ 화면 1mm 픽셀(카드 53.98mm·500원 26.5mm로 맞춤, `gr-ring-scale`). 틈이 막 사라진 순간의 지름이 안지름
 - 표: lib/ring.js. 불가리·티파니·까르띠에 한국 공식 표를 옮긴 값만. 식으로 지어낸 호수를 넣지 않는다. 표를 확인하지 못한 브랜드는 그렇게 적는다
 - 데이터: lib/ring-data.js(`/api/ring`, `ring1:{week}`). 브랜드는 `raw:` matrix만, 질문 셋(주얼리·커플링·웨딩 밴드)만 주 1번 3건 새로 받음. 셋 다 그 주 답이면 `ringc:{week}`(400일)에 센 수를 저장하고 ring-facts.js 합계에 더함(addFacts). talkTitle은 센 결과에 따라 바뀜. 화면 조각은 lib/ring-html.js 한곳(첫 HTML의 data-slot과 React가 같이 씀)
-- 재는 순서: 첫 장면(intro, 반지 그림 public/img/ring.webp) → 처음이면 카드로 화면 맞추기 → 재기. ring.webp는 three.js로 직접 만든 그림(한 변 30mm, 안지름 17.3mm 비율)이고 og/ring.png도 이걸 쓴다
+- 재는 순서: 첫 장면(intro, 폰 위의 반지 phone-gap.webp가 걷히며 phone-fit.webp) → 처음이면 카드로 화면 맞추기 → 재기. 그림(public/img의 phone-*, bands, dish, box, ring)은 scripts/pictures/render.py(Blender) → export.mjs로 만든다. ring.webp는 한 변 30mm, 안지름 17.3mm 비율을 지킨다(시범 재기에 그대로 씀). og도 이 그림을 쓴다
 - 결과: 주문 메모(memoText)·이 폰에 저장·한 번 더 재기. 브랜드별 숫자는 눈금자(rulerOf/rulerBlock, 자리는 공식 표 둘레 그대로)와 한 줄씩, 카드 격자로 되돌리지 않는다. 호수·브랜드마다 og 그림(`npm run og`)
 - 캘린더 알림: lib/remind.js, `/api/remind?d=`. 저장 안 함, 네 주 전, 제목·본문에 반지라는 말을 넣지 않는다
 - 주소: `/ring/{5~25}` 호수별, `/ring/{cartier|tiffany|bulgari}` 브랜드별(brandPageBlock). 새 주소는 lib/meta.js·first-html.js·sitemap·App.jsx를 같이 고친다
 - 66편·132편 합계(lib/ring-facts.js)와 docs/ring-answers.md는 `node scripts/ring-answers.mjs`가 만든다(질문 셋: 주얼리 선물, 커플링, 웨딩 밴드). 세는 규칙은 그 답들을 보며 맞춘 것이라 '검증된 정확도'라고 쓰지 않는다
 - 부탁 링크: lib/ask.js(D1 ring_asks, 30일). 미리보기·제목에 반지라는 말을 넣지 않는다. 숫자는 부탁한 사람과 잰 사람에게만
-- 이 화면들은 늘 어두운 색(src/ring.css). 정확도는 진짜 반지로 재 보기 전까지 숫자로 자랑하지 않는다
+- 디자인(src/ring.css, README의 화면 디자인): 흰색·#f5f5f7 바탕, 기기의 어두운 모드를 따름. 재는 동안만(.rt-dark) 늘 까맣고 무채색. 강조색은 styles.css의 빨강 하나, 단추 알약·타일 28px·입력칸 12px. 정확도는 진짜 반지로 재 보기 전까지 숫자로 자랑하지 않는다
 
 ## 선물 종류 (lib/catalog.js)
 - 7개 분야(GROUPS) 43개. 첫 화면은 분야 칩 + 분야별 한 줄 타일(GiftPicker). 새로 넣을 땐 실제 응답에서 세 묶음이 채워지는지 먼저 확인, 아이콘(src/icons.jsx CAT)·OG(npm run og)도 함께
