@@ -103,7 +103,7 @@ export default function Ring() {
 
       <section className="r-sec" aria-labelledby="sz-h">
         <h2 id="sz-h" className="sec-title">{runs.length ? `${s.ho}호 반지,` : `11호 반지도`} 브랜드마다 숫자가 달라요.</h2>
-        <p className="r-sub">둘레 {GAP.mm}mm를 불가리 표는 {GAP.bulgari}호, 티파니 표는 {GAP.tiffany}호로 적어요. {runs.length ? '방금 잰 반지는 이 숫자로 주문하세요.' : '아래는 안지름 16.3mm 반지의 예예요.'}</p>
+        <p className="r-sub">둘레 {GAP.mm}mm를 불가리 표는 {GAP.bulgari}호, 티파니 표는 {GAP.tiffany}호로 적어요. 불가리는 손가락, 티파니는 반지 안쪽을 잰 둘레예요. {runs.length ? '방금 잰 반지는 이 숫자로 주문하세요.' : '아래는 안지름 16.3mm 반지의 예예요.'}</p>
         <DataNote api={api} />
         {runs.length || api.data ? <div dangerouslySetInnerHTML={{ __html: sizesBlock(s, api.data) }} /> : <div data-slot="sizes" dangerouslySetInnerHTML={{ __html: sizesBlock(s, null) }} />}
       </section>
