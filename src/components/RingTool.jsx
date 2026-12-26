@@ -117,7 +117,7 @@ export default function RingTool({ children, doneLabel = '틈이 사라졌어요
           <p className={`rt-now${mm === MIN_MM ? ' idle' : ''}`}><b className="num">{s.ho}호</b><span className="num">안지름 {mm.toFixed(1)}mm</span></p>
           <Range id="rt-mm" label="빛의 지름" min={MIN_MM} max={MAX_MM} step={0.1} value={mm} onChange={change} text={`${s.ho}호, 안지름 ${mm.toFixed(1)}mm`} />
           <div className="rt-btns">
-            <button type="button" className="btn" disabled={busy || mm === MIN_MM} onClick={() => onDone(mm, { demo: demo ? DEMO_MM : null, fitted })}>{doneLabel}</button>
+            <button type="button" className="btn" disabled={busy || mm === MIN_MM} onClick={() => onDone(mm, { demo: demo ? DEMO_MM : null, fitted, scale })}>{doneLabel}</button>
             {onHide ? <button type="button" className="btn ghost" onClick={onHide}>가리기</button> : null}
           </div>
           <div className="rt-links">

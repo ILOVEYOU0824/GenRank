@@ -5,6 +5,7 @@ import { RULES, PICK_RULES, NOT_A_GIFT } from '../../lib/groups.js';
 import { MAX_Q } from '../../lib/insights.js';
 import { CARD_MM, CHECKED, COIN_MM, SOURCES } from '../../lib/ring.js';
 import { RING_FACTS as F } from '../../lib/ring-facts.js';
+import { QUESTIONS } from '../../lib/ring-question.js';
 import { pairQuestionUrls, questionUrl } from '../../lib/ring-html.js';
 import { useApi, weekLabel } from '../lib.js';
 
@@ -42,7 +43,9 @@ export default function How() {
         AI 답은 GenRank.com 질문 <a href={questionUrl} target="_blank" rel="noopener">선물하기 좋은 주얼리는?</a>의 {F.weeks}주치 {F.answers}편을 셌어요({weekLabel(F.from)}부터 {weekLabel(F.to)}까지).
         반지와 사이즈를 한 문장에서 같이 말한 답이 {F.need}편, 사이즈 때문에 반지보다 목걸이 같은 다른 주얼리가 낫다고 한 답이 {F.away}편, 알아낼 길(끼던 반지 참고, 지인에게 묻기)을 말한 답이 {F.how}편, 안지름을 재는 방법을 말한 답이 {F.measure}편이에요.
         {' '}까르띠에 러브와 트리니티를 함께 권한 답은 {pairQuestionUrls.map((q, i) => <span key={q.slug}>{i ? ', ' : ''}<a href={q.url} target="_blank" rel="noopener">{q.text}</a></span>)}의 같은 기간 답 {F.pair.answers}편에서 셌어요. {F.pair.both}편이 두 이름을 함께 적었고, 라인마다 사이즈가 다르다고 말한 답은 {F.pair.warn}편이에요.
-        그 뒤로 새 주가 측정되면 서버가 같은 규칙으로 그 주 답을 세어 첫 화면의 합계에 더해요. 낱말로 세는 규칙이고, 이 답들을 보면서 맞춘 규칙이라 다른 답에서는 한두 편 다를 수 있어요. 답마다의 판정은 저장소의 docs/ring-answers.md에 있어요.
+        
+        {' '}반지 이름(까르띠에 러브, 티파니 T 같은 11개)은 이 {F.pair.answers}편에서 브랜드까지 맞을 때만 셌고, 잰 결과의 순서로 써요. 표를 확인한 세 브랜드만 숫자를 적어요. 질문들은 사이즈나 재는 방법을 묻지는 않았어요.
+        {' '}그 뒤로 새 주가 측정되면 서버가 같은 규칙으로 그 주 답을 세어 첫 화면의 합계에 더해요. 낱말로 세는 규칙이고, 이 답들을 보면서 맞춘 규칙이라 다른 답에서는 한두 편 다를 수 있어요. 답 하나씩 보기: {Object.entries(QUESTIONS).map(([slug, t], i) => <span key={slug}>{i ? ', ' : ''}<a href={`/q/${slug}`}>{t}</a></span>)}.
       </p>
       <p>친구 부탁 링크에는 잰 숫자 하나만 저장하고 30일 뒤 지워요. 숫자는 부탁한 사람과 잰 사람에게만 보여요.</p>
 

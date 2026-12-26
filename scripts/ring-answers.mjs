@@ -1,10 +1,11 @@
 // 주얼리 질문 세 개의 AI 답을 주마다 받아, 반지 호수를 어떻게 말하는지 센다.
-// 결과: docs/ring-answers.md (답마다 판정), lib/ring-facts.js (화면에 쓰는 합계)
+// 결과: docs/ring-answers.md (답마다 판정), lib/ring-facts.js (화면에 쓰는 합계), lib/ring-rows.js (질문마다 답 목록, /q/{질문})
 //   node scripts/ring-answers.mjs                 .dev.vars의 키로 GenRank.com에서 받는다 (주마다 1건, 천천히)
 //   RING_CACHE=폴더 node scripts/ring-answers.mjs   전에 받아 둔 응답({주}__{질문}.json)으로 다시 센다
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { readAnswer, readPair } from '../lib/ring-answers.js';
+import { answerRow, pairRow } from '../lib/ring-answers.js';
+import { countRings } from '../lib/ring-lines.js';
 import { PAIR_QUESTIONS, RING_QUESTION } from '../lib/ring-question.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -30,21 +31,25 @@ async function read(slug, judge) {
     const body = await load(w, slug);
     if (body?.week_start !== w) { console.log(w, slug, '답 없음'); continue; }
     const names = new Map((body.models ?? []).map((m) => [m.model_id, m.name]));
-    for (const x of body.responses ?? []) if (x.response_text) rows.push({ week: w, ai: names.get(x.model_id) ?? x.model_id, ...judge(x.response_text) });
+    for (const x of body.responses ?? []) if (x.response_text) rows.push({ week: w, ...judge(names.get(x.model_id) ?? x.model_id, x.response_text) });
   }
   return rows;
 }
-const rows = await read(RING_QUESTION, readAnswer);
+const rows = await read(RING_QUESTION, answerRow);
 const pairs = [];
-for (const q of PAIR_QUESTIONS) pairs.push(...(await read(q.slug, readPair)).map((r) => ({ ...r, q })));
+for (const q of PAIR_QUESTIONS) pairs.push(...(await read(q.slug, pairRow)).map((r) => ({ ...r, q })));
 const both = pairs.filter((r) => r.pair);
 const n = (k) => rows.filter((r) => r[k]).length;
 const facts = {
   from: rows[0].week, to: rows.at(-1).week, weeks: new Set(rows.map((r) => r.week)).size, answers: rows.length,
   need: n('need'), away: n('away'), how: n('how'), measure: n('measure'),
   pair: { answers: pairs.length, both: both.length, warn: both.filter((r) => r.warn).length },
+  rings: countRings(pairs.map((r) => r.rings)),
 };
 writeFileSync(`${ROOT}lib/ring-facts.js`, `// scripts/ring-answers.mjs가 만든다. 근거는 docs/ring-answers.md\nexport const RING_FACTS = ${JSON.stringify(facts)};\n`);
+const slim = ({ q, ...r }) => Object.fromEntries(Object.entries(r).filter(([, v]) => v && v.length !== 0));
+const bySlug = { [RING_QUESTION]: rows.map(slim), ...Object.fromEntries(PAIR_QUESTIONS.map((q) => [q.slug, pairs.filter((r) => r.q === q).map(slim)])) };
+writeFileSync(`${ROOT}lib/ring-rows.js`, `// scripts/ring-answers.mjs가 만든다. 질문마다 답 하나씩: 주, AI, 판정, 답 속 문장(90자까지)\nexport const RING_ROWS = ${JSON.stringify(bySlug, null, 0).replace(/\},\{/g, '},\n{')};\n`);
 const cut = (s) => (s && s.length > 70 ? `${s.slice(0, 70)}…` : s ?? '').replace(/\|/g, ' ');
 writeFileSync(`${ROOT}docs/ring-answers.md`, `# AI는 반지 호수를 어떻게 말하나
 

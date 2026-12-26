@@ -19,7 +19,7 @@ export async function onRequest(context) {
   // 데이터·글꼴·그림 같은 파일은 그대로
   if (url.pathname.startsWith('/api/') || /\.[a-z0-9]+$/i.test(url.pathname) && url.pathname !== '/index.html') return context.next();
   const own = /^\/(index\.html|how\/?|gifts\/?)?$/.test(url.pathname); // 빌드 때 그려 둔 화면
-  const ringPath = /^\/(ring|ask)\//.test(url.pathname);
+  const ringPath = /^\/(ring|ask|q)\//.test(url.pathname);
   const m = metaFor(url.pathname, url.origin);
   const kv = context.env.CACHE ? kvStore(context.env.CACHE) : null;
   const photo = m.hero && kv ? soon(heroPhoto(kv, m.hero)) : null;
@@ -36,7 +36,9 @@ export async function onRequest(context) {
   const rw = new HTMLRewriter();
   if (!own) {
     // 틀(머리·꼬리)은 첫 화면 것을 쓰고 본문만 바꾼다
-    rw.on('#root > .app', setAttr('class', `app is-${first?.kind ?? 'other'}`))
+    // React가 틀에 넣어 둔 첫 화면 그림 미리 받기는 다른 화면에서 쓰지 않는다
+    rw.on('#root > link[rel="preload"]', { element(el) { el.remove(); } })
+      .on('#root > .app', setAttr('class', `app is-${first?.kind ?? 'other'}`))
       .on('main#main', { element(el) { el.setInnerContent(first?.html ?? (m.status === 404 ? NOT_FOUND : ''), { html: true }); } });
   }
   for (const [name, html] of Object.entries(first?.slots ?? {})) rw.on(`[data-slot="${name}"]`, { element(el) { el.setInnerContent(html, { html: true }); } });

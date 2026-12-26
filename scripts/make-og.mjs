@@ -7,6 +7,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 import { CATALOG } from '../lib/catalog.js';
+import { QUESTIONS } from '../lib/ring-question.js';
 import { HO_PAGES, cartierSpan, idOfHo, sizesOf } from '../lib/ring.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -84,6 +85,7 @@ const s11 = sizesOf(idOfHo(11));
 await ringPage('cartier', '까르띠에', `국내 11호 반지는 ${cartierOf(s11)}`, '같은 손가락도 라인마다 숫자가 달라요');
 await ringPage('tiffany', '티파니', `국내 11호 반지는 ${s11.tiffany.size}`, '0.5 단위로 나가는 티파니 사이즈');
 await ringPage('bulgari', '불가리', `국내 11호 반지는 ${s11.bulgari}`, '국내 호수에 40을 더한 숫자');
+for (const [slug, text] of Object.entries(QUESTIONS)) await ringPage(slug, 'AI 답 하나씩', `“${text}”`, '주마다 세고, 답 속 문장을 적었어요');
 // 부탁 링크용: 무엇을 부탁하는지 드러나지 않게
 render('ask', page('<text x="600" y="345" text-anchor="middle" font-family="Pretendard" font-weight="800" font-size="84" letter-spacing="-3" fill="#f5f5f7">잠깐 도와줘</text>', '#0b0b0c'));
 for (const c of CATALOG) {
