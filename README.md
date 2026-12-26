@@ -3,6 +3,7 @@
 **연인에게 몰래 반지를 사 주려는데 호수를 모르는 20~30대가, 상대가 빼 둔 반지를 자기 폰 화면에 올려 호수를 재고 브랜드마다 몇으로 주문할지 확인하는 도구예요.**
 
 배포 주소: https://gift-overlap.pages.dev  
+시연 영상(58초): https://youtu.be/xk-W8YRYwCg  
 데이터 출처: [GenRank.com](https://www.genrank.com) (GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작)
 
 | 재기 | 반지 없이 해 보기 | 결과 |
