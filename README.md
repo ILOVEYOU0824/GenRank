@@ -6,9 +6,9 @@
 시연 영상(58초): https://youtu.be/xk-W8YRYwCg  
 데이터 출처: [GenRank.com](https://www.genrank.com) (GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작)
 
-| 첫 화면 | 카드로 화면 맞추기 | 반지 없이 해 보기 | 잰 결과 |
+| 첫 화면 | 반지 없이 해 보기 | 잰 결과 | 브랜드별 눈금자 |
 |---|---|---|---|
-| ![첫 화면](docs/screenshots/ring-home.png) | ![카드 맞추기](docs/screenshots/ring-fit.png) | ![시범 반지](docs/screenshots/ring-demo.png) | ![잰 결과](docs/screenshots/ring-result.png) |
+| ![첫 화면](docs/screenshots/ring-home.png) | ![시범 반지](docs/screenshots/ring-demo.png) | ![잰 결과](docs/screenshots/ring-result.png) | ![브랜드별 눈금자](docs/screenshots/ring-ruler.png) |
 
 360 × 740 휴대폰 크기에서 찍은 화면이에요. 320px 폭까지 가로로 넘치지 않고, 재는 단추가 한 화면 안에 있어요([docs/phone-check.md](docs/phone-check.md)).
 
@@ -17,6 +17,8 @@
 - **AI는 반지 말고 목걸이를 권해요.** "선물하기 좋은 주얼리는?"에 AI들이 9주 동안 한 답 66편 중 39편이 사이즈 때문에 반지보다 목걸이 같은 다른 주얼리가 낫다고 했어요. 반지를 재는 방법을 말한 답은 0편이에요.
 - **AI가 함께 권하는 까르띠에 두 반지는 같은 손가락인데 숫자가 달라요.** 커플링과 웨딩 밴드를 물은 답 132편 중 32편이 러브와 트리니티를 함께 권했는데, 사이즈가 다르다고 알려 준 답은 0편이에요. 까르띠에 공식 표에서 러브 스몰은 트리니티 라지보다 3 커요. ([그 화면](docs/screenshots/ring-pair.png), [까르띠에 화면](docs/screenshots/ring-cartier.png))
 - **둘레 54.4mm를 불가리 표는 14호, 티파니 표는 15호로 적어요.** 불가리는 손가락에 줄자를 감은 둘레, 티파니는 반지 안쪽 둘레라 재는 기준도 달라요.
+
+66편과 132편은 2026년 12월 20일 주까지 센 수예요. 그 뒤로 새 주가 측정되면 서버(`lib/ring-data.js`)가 같은 규칙으로 그 주 답을 세어 화면의 합계에 더하고, 결과가 바뀌면 제목도 바뀌어요. 규칙은 이 답들을 보며 맞춘 것이라 한두 편은 다르게 셀 수 있어요.
 
 답마다의 판정, 센 문장, 규칙의 한계는 [docs/ring-answers.md](docs/ring-answers.md)에 모두 적었어요. 사이즈표는 세 브랜드의 한국 공식 안내를 2026-12-26에 확인한 거예요.
 
@@ -47,8 +49,8 @@ http://localhost:8788 에서 열려요. 테스트는 `npm test`예요. `.dev.var
 |---|---|
 | `/runs` | 측정이 끝난 최신 주 확인 |
 | `/categories/{key}/matrix` | 잰 결과에서 브랜드를 세우는 순서와 "AI 답 192번 중 78번", AI 서비스별 언급 (AI별 차이) |
-| `/questions/results` | 이번 주 AI가 반지 호수를 뭐라고 했는지 (AI 답 원문) |
-| `/questions/{slug}/results?week=` | 위의 66편과 132편. 화면이 아니라 `scripts/ring-answers.mjs`가 불러 세고, 결과를 `lib/ring-facts.js`에 적어요 |
+| `/questions/results` | 이번 주 AI가 반지 호수를 뭐라고 했는지 (AI 답 원문). 주얼리·커플링·웨딩 밴드 질문 셋을 주 1번 받아 위의 합계에 더해요 |
+| `/questions/{slug}/results?week=` | 위의 66편과 132편(지난 9주). 화면이 아니라 `scripts/ring-answers.mjs`가 불러 세고, 결과를 `lib/ring-facts.js`에 적어요 |
 | `/categories/{key}/rankings`, `/history` | `/gifts`: 이번 주 순위, 4주 변화 그래프 (순위 변화) |
 | `/categories/{key}/graph` | `/gifts`: 같은 답에 함께 나온 덜 흔한 브랜드 |
 | `/categories/{key}/questions`, `/citations` | `/gifts`: 실제 질문, AI가 인용한 사이트 (출처) |
@@ -58,14 +60,14 @@ http://localhost:8788 에서 열려요. 테스트는 `npm test`예요. `.dev.var
 ### 저장하고, 새 주가 되면 갱신하기
 
 - `lib/service.js`의 `latestWeek()`가 `/runs`를 보고 최신 완료 주를 정해요. 주가 바뀌었을 때만 새로 받아요.
-- `lib/ring-data.js`의 `getRing()`이 반지 화면 데이터를 `ring1:{측정 주}` 키로 Cloudflare KV에 저장해요. 새 주를 덜 받았으면 다 받은 지난 주를 측정 주와 함께 보여 줘요. 다른 선물은 `lib/service.js`의 `getGroups()`가 "종류 × 주"로 저장해요. 방문자가 늘어도 API 호출은 늘지 않아요.
+- `lib/ring-data.js`의 `getRing()`이 반지 화면 데이터를 `ring1:{측정 주}`, 그 주에 센 수를 `ringc:{측정 주}` 키로 Cloudflare KV에 저장해요. 새 주를 덜 받았으면 다 받은 지난 주를 측정 주와 함께 보여 줘요. 다른 선물은 `lib/service.js`의 `getGroups()`가 "종류 × 주"로 저장해요. 방문자가 늘어도 API 호출은 늘지 않아요.
 - `lib/genrank.js`의 `callGenRank()`가 `429`의 `Retry-After`를 지키고 바로 다시 부르지 않아요. 쓰는 엔드포인트만 부를 수 있어요.
 - GitHub Actions(`.github/workflows/warm.yml`)가 월~토 새벽에 `scripts/warm.mjs`로 저장소를 미리 채워요. 한도가 작은 일요일에는 쉬어요.
 - 이 동작은 `test/ring.test.js`와 `test/server.test.js`가 확인해요.
 
 ### 주소마다 제목과 본문
 
-`functions/_middleware.js`가 주소마다 제목, 설명, 미리보기 그림(og), canonical을 넣고(`lib/meta.js`), 저장해 둔 결과를 첫 HTML 본문에 써요(`lib/first-html.js`). 자바스크립트를 실행하지 않는 검색엔진도 읽을 수 있어요. 목록은 [/sitemap.xml](https://gift-overlap.pages.dev/sitemap.xml)에 있어요.
+`functions/_middleware.js`가 주소마다 제목, 설명, 미리보기 그림(og), canonical을 넣고(`lib/meta.js`). 반지 호수 21개와 브랜드 3개는 그 숫자를 적은 그림이 따로 있고(`public/og/`), 저장해 둔 결과를 첫 HTML 본문에 써요(`lib/first-html.js`). 자바스크립트를 실행하지 않는 검색엔진도 읽을 수 있어요. 목록은 [/sitemap.xml](https://gift-overlap.pages.dev/sitemap.xml)에 있어요.
 
 | 주소 | 화면 |
 |---|---|
@@ -74,6 +76,24 @@ http://localhost:8788 에서 열려요. 테스트는 `npm test`예요. `.dev.var
 | `/c/{종류}`, `/c/{종류}?b={브랜드}` | 선물 43개 종류와 브랜드마다 겹치기 쉬운지 |
 | `/local/{지역}` | 지역마다 꽃집 |
 
+### 데이터가 비거나 느리거나 못 받을 때
+
+사이즈표와 재기는 GenRank.com 없이도 되고, 브랜드 자리에 이렇게 나와요(`src/pages/Ring.jsx`의 `DataNote`).
+
+| 상황 | 화면 문구 | 직접 보기 |
+|---|---|---|
+| 비었을 때 | 이번 주에는 AI가 꺼낸 브랜드가 아직 없어요. 사이즈표만 보여 드려요. | [?demo=empty](https://gift-overlap.pages.dev/?demo=empty) |
+| 느릴 때 | AI가 꺼낸 브랜드를 받는 중이에요. 사이즈표는 먼저 볼 수 있어요. | [?demo=slow](https://gift-overlap.pages.dev/?demo=slow) |
+| 못 받았을 때 | AI가 꺼낸 브랜드를 지금 받지 못했어요. 사이즈표는 그대로 쓸 수 있어요. (다시 받기 단추) | [?demo=error](https://gift-overlap.pages.dev/?demo=error) |
+
+## 휴대폰 화면을 이렇게 만들었어요
+
+- **재는 동안 화면을 내리지 않아요.** 320 × 568에서도 반지 올릴 자리와 단추가 한 화면에 들어가고, 반지를 올린 곳은 밀어도 화면이 움직이지 않아요(`touch-action: none`). 재는 화면의 단추 높이는 48~50px이에요.
+- **어두운 화면에 빛은 하나예요.** 반지 안쪽 틈을 봐야 해서 기기 설정과 상관없이 배경은 `#0b0b0c`, 빛은 `#f5f5f7`이에요. 강조색은 `#ff6b5a` 하나만 써요.
+- **숫자가 가장 커요.** 잰 호수, 브랜드 숫자, 설명 순서로 작아지고 설명 글은 15~17px, 출처 줄은 13px이에요.
+- **브랜드별 숫자는 눈금자로 보여 줘요.** 안지름 한 줄을 국내 호수, 티파니, 불가리, 까르띠에 눈금이 나눠 써요. 숫자 자리는 공식 표의 둘레 그대로예요(`lib/ring.js`의 `rulerOf()`). 좁은 화면에서는 큰 숫자 옆의 작은 숫자를 숨기고 눈금만 남겨요.
+- 스타일은 `src/ring.css` 한 파일에 있고, 화면 크기마다 잰 값은 [docs/phone-check.md](docs/phone-check.md)에 있어요.
+
 ## 왜 만들었나요
 
 - **지금은**: 상대의 반지를 몰래 들고 나가 매장에 가져가거나, 눈대중으로 사고 교환해요. AI에게 주얼리 선물을 물으면 사이즈를 모르면 어렵다거나 목걸이가 낫다는 답이 많고, 재는 방법은 알려 주지 않았어요(위의 66편).
@@ -81,15 +101,14 @@ http://localhost:8788 에서 열려요. 테스트는 `npm test`예요. `.dev.var
 
 ## 쓰는 법
 
-1. **반지 재기**를 누르고, 처음 한 번만 신용카드나 500원 동전에 화면 크기를 맞춰요. 이 폰에만 저장해요.
+1. **반지 재기**를 누르고, 처음 한 번만 신용카드나 500원 동전에 화면 크기를 맞춰요([그 화면](docs/screenshots/ring-fit.png)). 이 폰에만 저장해요.
 2. 반지를 올리고 빛을 키우다가 틈이 막 사라졌을 때 멈춰요. 여러 번 재면 가운데 값을 써요. 누가 오면 **가리기**를 눌러 장보기 메모로 덮어요.
 3. 호수와 함께, 이번 주 AI가 많이 꺼낸 브랜드 순서로 주문할 숫자가 나와요. 공식 표를 확인하지 못한 브랜드는 그렇다고 적어요.
-4. 직접 못 재면 친구에게 부탁 링크를 보내요. 미리보기에는 "잠깐 도와줘"만 나오고, 잰 호수는 부탁한 사람과 잰 친구에게만 보여요.
-5. 저장한 호수는 다음에 열 때 첫 화면 바로 아래에 있어요. 밸런타인데이까지 남은 날과, 매주 바뀌는 브랜드 언급 수를 함께 볼 수 있어요.
+4. **주문 메모 복사**를 누르면 호수와 브랜드별 숫자, 교환되는지 묻는 문장이 복사돼요. 매장이나 쇼핑몰에 물어볼 때 붙여 넣어요.
+5. 직접 못 재면 친구에게 부탁 링크를 보내요. 미리보기에는 "잠깐 도와줘"만 나오고, 잰 호수는 부탁한 사람과 잰 친구에게만 보여요.
+6. 밸런타인데이나 우리 기념일을 캘린더에 넣으면 네 주 전 아침에 알려 줘요. 상대가 봐도 모르게 제목은 "메모 확인"이에요(`/api/remind`, 날짜는 저장하지 않아요). 저장한 호수는 다음에 열 때 첫 화면 바로 아래에 있어요.
 
 화면으로 잰 값이라 한 호쯤 다를 수 있다고 화면에도 적었어요. 만든 사람이 진짜 반지로 재 봤을 때는 한 호 안쪽이었지만, 여러 반지와 폰으로 잰 정확도는 아니에요.
-
-데이터가 없거나 느리거나 받지 못할 때의 화면은 [?demo=empty](https://gift-overlap.pages.dev/?demo=empty), [?demo=slow](https://gift-overlap.pages.dev/?demo=slow), [?demo=error](https://gift-overlap.pages.dev/?demo=error)로 볼 수 있어요.
 
 ## 다른 선물도: 선물 겹침 방지기
 

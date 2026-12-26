@@ -7,6 +7,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 import { CATALOG } from '../lib/catalog.js';
+import { HO_PAGES, cartierSpan, idOfHo, sizesOf } from '../lib/ring.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'public', 'og');
@@ -63,6 +64,25 @@ render('ring', dark(`<circle cx="890" cy="325" r="178" fill="#f5f5f7"/><image x=
   <text font-family="Pretendard" font-weight="800" font-size="82" letter-spacing="-3" fill="#f5f5f7"><tspan x="80" y="250">상대 몰래,</tspan><tspan x="80" y="350">반지 호수 재기.</tspan></text>
   <text x="80" y="420" font-family="Pretendard" font-weight="500" font-size="30" fill="#a1a1a6">빼 둔 반지를 폰 화면에 올려 보세요.</text>
   <text x="80" y="560" font-family="Pretendard" font-weight="700" font-size="24" fill="#ff7a6a">빼 둔 반지</text>`));
+// 호수와 브랜드 주소마다 다른 그림: 그 주소의 숫자를 크게
+const ringPage = async (name, big, small, note) => {
+  const s = dark(`<circle cx="930" cy="325" r="146" fill="#f5f5f7"/><image x="680" y="75" width="500" height="500" href="${RING}"/>
+  <text x="74" y="262" font-family="Pretendard" font-weight="800" font-size="${big.length > 4 ? 104 : 176}" letter-spacing="-6" fill="#f5f5f7">${big}</text>
+  <text x="80" y="340" font-family="Pretendard" font-weight="600" font-size="38" fill="#f5f5f7">${small}</text>
+  <text x="80" y="396" font-family="Pretendard" font-weight="500" font-size="30" fill="#a1a1a6">${note}</text>
+  <text x="80" y="560" font-family="Pretendard" font-weight="700" font-size="24" fill="#ff7a6a">빼 둔 반지</text>`);
+  const png = await sharp(new Resvg(s, { font: { fontFiles, loadSystemFonts: false, defaultFontFamily: 'Pretendard' }, fitTo: { mode: 'width', value: 1200 } }).render().asPng()).png({ palette: true, quality: 85 }).toBuffer();
+  writeFileSync(join(OUT, `ring-${name}.png`), png);
+};
+const cartierOf = (s) => { const c = cartierSpan(s); return c.min === c.max ? c.min : `${c.min}~${c.max}`; };
+for (const n of HO_PAGES) {
+  const s = sizesOf(idOfHo(n));
+  await ringPage(n, `${n}호`, `안지름 ${s.id}mm, 둘레 ${s.around}mm`, `티파니 ${s.tiffany.size}, 불가리 ${s.bulgari}, 까르띠에 ${cartierOf(s)}`);
+}
+const s11 = sizesOf(idOfHo(11));
+await ringPage('cartier', '까르띠에', `국내 11호 반지는 ${cartierOf(s11)}`, '같은 손가락도 라인마다 숫자가 달라요');
+await ringPage('tiffany', '티파니', `국내 11호 반지는 ${s11.tiffany.size}`, '0.5 단위로 나가는 티파니 사이즈');
+await ringPage('bulgari', '불가리', `국내 11호 반지는 ${s11.bulgari}`, '국내 호수에 40을 더한 숫자');
 // 부탁 링크용: 무엇을 부탁하는지 드러나지 않게
 render('ask', dark('<text x="600" y="345" text-anchor="middle" font-family="Pretendard" font-weight="800" font-size="84" letter-spacing="-3" fill="#f5f5f7">잠깐 도와줘</text>'));
 for (const c of CATALOG) {

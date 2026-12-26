@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useApi, shortDate } from '../lib.js';
-import { BRANDS, FINGERS, HO_PAGES, START_MM, fingerNote, idOfHo, middle, sizesOf } from '../../lib/ring.js';
-import { brandPageBlock, orderBlock, pairBlock, sizesBlock, tableGaps, talkBlock } from '../../lib/ring-html.js';
+import { BRANDS, FINGERS, HO_PAGES, START_MM, fingerNote, idOfHo, memoText, middle, sizesOf } from '../../lib/ring.js';
+import { brandPageBlock, orderBlock, pairBlock, sizesBlock, tableGaps, talkBlock, talkTitle } from '../../lib/ring-html.js';
 import { upcoming } from '../../lib/dates.js';
 import RingTool from '../components/RingTool.jsx';
 import Cover from '../components/Cover.jsx';
@@ -36,6 +36,10 @@ function Result({ runs, data, onAgain, onSaved, toast }) {
   const [finger, setFinger] = useState('ring');
   const [saved, setSaved] = useState(false);
   const spread = Math.max(...runs.map((r) => r.mm)) - Math.min(...runs.map((r) => r.mm));
+  async function copy() {
+    const text = memoText(s, finger);
+    try { await navigator.clipboard.writeText(text); toast('복사했어요. 문의할 때 붙여 넣으세요'); } catch { window.prompt('아래 메모를 복사해 주세요', text); }
+  }
   return (
     <section className="r-out screen" id="result" aria-labelledby="out-h" tabIndex={-1}>
       <h2 id="out-h"><span className="r-ho num">{s.ho}호</span></h2>
@@ -53,11 +57,29 @@ function Result({ runs, data, onAgain, onSaved, toast }) {
         </>
       )}
       <div className="btns">
-        <button type="button" className="btn" onClick={onAgain}>{demo ? '진짜 반지 재기' : '한 번 더 재기'}</button>
+        {demo ? <button type="button" className="btn" onClick={onAgain}>진짜 반지 재기</button> : <button type="button" className="btn" onClick={copy}>주문 메모 복사</button>}
         {demo ? null : <button type="button" className="btn ghost" disabled={saved} onClick={() => { if (addRing({ id, ho: s.ho, finger, at: Date.now() })) { setSaved(true); onSaved(); } else toast('이 브라우저에는 저장할 수 없어요'); }}>{saved ? '저장했어요' : '이 폰에 저장'}</button>}
       </div>
-      <p className="r-note">화면으로 잰 값이라 한 호쯤 다를 수 있어요. 교환되는지 먼저 확인하고 사세요.</p>
+      <p className="r-note">화면으로 잰 값이라 {Math.max(1, s.ho - 1)}호나 {s.ho + 1}호일 수도 있어요. 교환되는지 먼저 물어보세요.{demo ? null : <> <button type="button" className="linkish" onClick={onAgain}>한 번 더 재기</button></>}</p>
     </section>
+  );
+}
+
+/** 줄 날 네 주 전에 뜨는 캘린더 알림. 파일은 /api/remind가 만들고 아무것도 저장하지 않는다 */
+function Remind({ days }) {
+  const [date, setDate] = useState('');
+  const tomorrow = new Date(Date.now() + 33 * 3600_000).toISOString().slice(0, 10);
+  const ok = date >= tomorrow;
+  return (
+    <div className="r-remind">
+      <ul className="r-days">{days.map((d) => <li key={d.date}><span>{d.name}</span><b className="num">{d.left ? `${d.left}일 남음` : '오늘'}</b>{d.left ? <a href={`/api/remind?d=${d.date}`}>캘린더에 넣기</a> : null}</li>)}</ul>
+      <div className="r-date">
+        <label htmlFor="give">우리 기념일</label>
+        <input id="give" type="date" min={tomorrow} value={date} onChange={(e) => setDate(e.target.value)} />
+        <a className="btn ghost" href={ok ? `/api/remind?d=${date}` : undefined} aria-disabled={!ok}>캘린더에 넣기</a>
+      </div>
+      <p className="r-note">네 주 전 아침에 알려 줘요. 주문하고 사이즈를 바꿀 시간이에요. 캘린더에는 ‘메모 확인’이라고만 보이고, 열면 이 사이트 주소가 있어요.</p>
+    </div>
   );
 }
 
@@ -87,19 +109,19 @@ export default function Ring() {
     tool.current?.scrollIntoView();
   }
 
-  const keep = mine.rings.length || mine.days.length ? (
+  const keep = (
       <section className="r-sec r-keep" aria-labelledby="keep-h">
-        <h2 id="keep-h" className="sec-title">{mine.rings.length ? '저장한 호수.' : '다음 기념일 전에.'}</h2>
+        <h2 id="keep-h" className="sec-title">{mine.rings.length ? '저장한 호수.' : '줄 날을 정해 두세요.'}</h2>
         {mine.rings.length ? (
           <>
             <ul className="r-saved">{mine.rings.map((r) => <li key={r.at}><a className="num" href={`/ring/${Math.min(25, Math.max(5, sizesOf(r.id).ho))}`}>{sizesOf(r.id).ho}호</a><span>{FINGERS[r.finger] ?? ''} 반지, {shortDate(new Date(r.at + 9 * 3600_000).toISOString().slice(0, 10))}에 잼</span></li>)}</ul>
             <p className="r-note">누르면 이번 주 AI가 많이 꺼낸 브랜드에서는 몇인지 보여요. 이 폰에만 있어요. <button type="button" className="linkish" onClick={() => { clearRings(); setMine((m) => ({ ...m, rings: [] })); }}>모두 지우기</button></p>
           </>
         ) : null}
-        {mine.rings.length ? null : <p className="r-sub">잰 호수를 저장해 두면, 다음에 열 때 첫 화면 바로 아래에 있어요. 브랜드 언급 수는 매주 새로 바뀌어요.</p>}
-        {mine.days.length ? <ul className="r-days">{mine.days.map((d) => <li key={d.date}><span>{d.name}</span><b className="num">{d.left ? `${d.left}일 남음` : '오늘'}</b></li>)}</ul> : null}
+        {mine.rings.length ? null : <p className="r-sub">잰 호수를 이 폰에 저장하면 다음에 열 때 맨 위에 있어요. 그 호수로 볼 브랜드는 매주 새 AI 답으로 바뀌어요.</p>}
+        <Remind days={mine.days} />
       </section>
-    ) : null;
+    );
 
   return (
     <>
@@ -127,11 +149,11 @@ export default function Ring() {
 
       <section className="r-sec r-pair" aria-labelledby="pr-h">
         <h2 id="pr-h" className="sec-title">같은 손가락, 같은 까르띠에인데 숫자가 달라요.</h2>
-        <div dangerouslySetInnerHTML={{ __html: pairBlock(s) }} />
+        <div data-slot="pair" dangerouslySetInnerHTML={{ __html: pairBlock(s, api.data) }} />
       </section>
 
       <section className="r-sec r-talk" aria-labelledby="tk-h">
-        <h2 id="tk-h" className="sec-title">AI는 반지 말고 목걸이를 권해요.</h2>
+        <h2 id="tk-h" className="sec-title" data-slot="talk-h">{talkTitle(api.data)}</h2>
         <div data-slot="talk" dangerouslySetInnerHTML={{ __html: talkBlock(api.data) }} />
       </section>
 
