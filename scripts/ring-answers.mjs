@@ -1,11 +1,11 @@
-// '선물하기 좋은 주얼리는?'에 대한 AI 답을 주마다 받아, 반지 호수를 어떻게 말하는지 센다.
+// 주얼리 질문 세 개의 AI 답을 주마다 받아, 반지 호수를 어떻게 말하는지 센다.
 // 결과: docs/ring-answers.md (답마다 판정), lib/ring-facts.js (화면에 쓰는 합계)
 //   node scripts/ring-answers.mjs                 .dev.vars의 키로 GenRank.com에서 받는다 (주마다 1건, 천천히)
 //   RING_CACHE=폴더 node scripts/ring-answers.mjs   전에 받아 둔 응답({주}__{질문}.json)으로 다시 센다
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { readAnswer } from '../lib/ring-answers.js';
-import { RING_QUESTION } from '../lib/ring-question.js';
+import { readAnswer, readPair } from '../lib/ring-answers.js';
+import { PAIR_QUESTIONS, RING_QUESTION } from '../lib/ring-question.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const FROM = '2026-10-25', TO = '2026-12-20';
@@ -14,25 +14,36 @@ for (let t = Date.parse(FROM); t <= Date.parse(TO); t += 7 * 86400_000) weeks.pu
 
 const cache = process.env.RING_CACHE;
 let key = null;
-async function load(week) {
-  const file = cache && `${cache}/${week}__${RING_QUESTION}.json`;
+async function load(week, slug) {
+  const file = cache && `${cache}/${week}__${slug}.json`;
   if (file) return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null;
   key ??= readFileSync(`${ROOT}.dev.vars`, 'utf8').split(/\r?\n/).find((l) => l.startsWith('GENRANK_API_KEY=')).slice(16).trim();
-  const r = await fetch(`https://www.genrank.com/api/v2/questions/${RING_QUESTION}/results?language=ko&week=${week}`, { headers: { Authorization: `Bearer ${key}` } });
+  const r = await fetch(`https://www.genrank.com/api/v2/questions/${slug}/results?language=ko&week=${week}`, { headers: { Authorization: `Bearer ${key}` } });
   await new Promise((d) => setTimeout(d, 3000));
   if (r.status === 429) throw new Error('한도에 걸렸어요. 나중에 다시 하세요');
   return r.ok ? r.json() : null;
 }
 
-const rows = [];
-for (const w of weeks) {
-  const body = await load(w);
-  if (body?.week_start !== w) { console.log(w, '답 없음'); continue; }
-  const names = new Map((body.models ?? []).map((m) => [m.model_id, m.name]));
-  for (const x of body.responses ?? []) if (x.response_text) rows.push({ week: w, ai: names.get(x.model_id) ?? x.model_id, ...readAnswer(x.response_text) });
+async function read(slug, judge) {
+  const rows = [];
+  for (const w of weeks) {
+    const body = await load(w, slug);
+    if (body?.week_start !== w) { console.log(w, slug, '답 없음'); continue; }
+    const names = new Map((body.models ?? []).map((m) => [m.model_id, m.name]));
+    for (const x of body.responses ?? []) if (x.response_text) rows.push({ week: w, ai: names.get(x.model_id) ?? x.model_id, ...judge(x.response_text) });
+  }
+  return rows;
 }
+const rows = await read(RING_QUESTION, readAnswer);
+const pairs = [];
+for (const q of PAIR_QUESTIONS) pairs.push(...(await read(q.slug, readPair)).map((r) => ({ ...r, q })));
+const both = pairs.filter((r) => r.pair);
 const n = (k) => rows.filter((r) => r[k]).length;
-const facts = { from: rows[0].week, to: rows.at(-1).week, weeks: new Set(rows.map((r) => r.week)).size, answers: rows.length, need: n('need'), how: n('how'), measure: n('measure') };
+const facts = {
+  from: rows[0].week, to: rows.at(-1).week, weeks: new Set(rows.map((r) => r.week)).size, answers: rows.length,
+  need: n('need'), away: n('away'), how: n('how'), measure: n('measure'),
+  pair: { answers: pairs.length, both: both.length, warn: both.filter((r) => r.warn).length },
+};
 writeFileSync(`${ROOT}lib/ring-facts.js`, `// scripts/ring-answers.mjs가 만든다. 근거는 docs/ring-answers.md\nexport const RING_FACTS = ${JSON.stringify(facts)};\n`);
 const cut = (s) => (s && s.length > 70 ? `${s.slice(0, 70)}…` : s ?? '').replace(/\|/g, ' ');
 writeFileSync(`${ROOT}docs/ring-answers.md`, `# AI는 반지 호수를 어떻게 말하나
@@ -43,6 +54,7 @@ ${facts.from} 주부터 ${facts.to} 주까지 ${facts.weeks}주치입니다. 출
 | 센 것 | 답 |
 |---|---|
 | 반지는 크기(호수)를 알아야 한다고 말한 답 | ${facts.need}편 |
+| 크기 때문에 반지보다 목걸이·귀걸이 같은 다른 주얼리가 낫다고 한 답 | ${facts.away}편 |
 | 그 크기를 알아낼 길을 말한 답 (끼던 반지 참고, 지인에게 묻기) | ${facts.how}편 |
 | 반지를 재는 방법(안지름 mm)을 말한 답 | ${facts.measure}편 |
 
@@ -51,8 +63,18 @@ ${facts.from} 주부터 ${facts.to} 주까지 ${facts.weeks}주치입니다. 출
 그래서 따로 검증한 정확도가 아니며, 아래 표의 문장을 직접 읽고 확인할 수 있게 모두 적었습니다.
 다시 세기: \`node scripts/ring-answers.mjs\`
 
-| 주 | AI | 크기 필요 | 알아낼 길 | 재는 법 | 답 속 문장 |
-|---|---|---|---|---|---|
-${rows.map((r) => `| ${r.week} | ${r.ai} | ${r.need ? 'O' : ''} | ${r.how ? 'O' : ''} | ${r.measure ? 'O' : ''} | ${cut(r.line)} |`).join('\n')}
+| 주 | AI | 크기 필요 | 다른 주얼리 권함 | 알아낼 길 | 재는 법 | 답 속 문장 |
+|---|---|---|---|---|---|---|
+${rows.map((r) => `| ${r.week} | ${r.ai} | ${r.need ? 'O' : ''} | ${r.away ? 'O' : ''} | ${r.how ? 'O' : ''} | ${r.measure ? 'O' : ''} | ${cut(r.line)} |`).join('\n')}
+
+## 까르띠에 러브와 트리니티를 함께 권한 답
+
+까르띠에 공식 표에서는 같은 손가락이라도 러브 스몰이 트리니티 라지보다 3 큰 숫자입니다([lib/ring.js](../lib/ring.js)).
+${PAIR_QUESTIONS.map((q) => `[${q.text}](https://www.genrank.com/ko-kr/q/${q.slug})`).join(', ')}에 AI들이 한 답 ${facts.pair.answers}편 중 ${facts.pair.both}편이 두 반지를 함께 권했고,
+라인마다 사이즈가 다르다고 알려 준 답은 ${facts.pair.warn}편입니다.
+
+| 주 | AI | 질문 | 답 속 문장 |
+|---|---|---|---|
+${both.map((r) => `| ${r.week} | ${r.ai} | ${r.q.text} | ${cut(r.line)} |`).join('\n')}
 `);
 console.log(facts);

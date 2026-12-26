@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useApi, shortDate } from '../lib.js';
-import { FINGERS, HO_PAGES, START_MM, fingerNote, idOfHo, middle, sizesOf } from '../../lib/ring.js';
-import { sizesBlock, tableGaps, talkBlock } from '../../lib/ring-html.js';
+import { BRANDS, FINGERS, HO_PAGES, START_MM, fingerNote, idOfHo, middle, sizesOf } from '../../lib/ring.js';
+import { brandPageBlock, orderBlock, pairBlock, sizesBlock, tableGaps, talkBlock } from '../../lib/ring-html.js';
 import { upcoming } from '../../lib/dates.js';
 import RingTool from '../components/RingTool.jsx';
 import Cover from '../components/Cover.jsx';
@@ -29,7 +29,7 @@ export function DataNote({ api }) {
   return null;
 }
 
-function Result({ runs, onAgain, onSaved, toast }) {
+function Result({ runs, data, onAgain, onSaved, toast }) {
   const id = middle(runs.map((r) => r.mm));
   const s = sizesOf(id);
   const demo = runs.at(-1).demo;
@@ -40,6 +40,7 @@ function Result({ runs, onAgain, onSaved, toast }) {
     <section className="r-out screen" id="result" aria-labelledby="out-h" tabIndex={-1}>
       <h2 id="out-h"><span className="r-ho num">{s.ho}호</span></h2>
       <p className="r-mm num">안지름 {s.id}mm, 둘레 {s.around}mm{runs.length > 1 ? `. ${runs.length}번 잰 값의 가운데` : ''}</p>
+      <div dangerouslySetInnerHTML={{ __html: orderBlock(s, data) }} />
       {demo ? <p className="r-note">시범 반지의 안지름은 {demo}mm예요. {Math.abs(demo - id) < 0.05 ? '똑같이 쟀어요.' : `${Math.abs(demo - id).toFixed(1)}mm 다르게 쟀어요.`}</p> : (
         <>
           <fieldset className="r-finger">
@@ -86,20 +87,36 @@ export default function Ring() {
     tool.current?.scrollIntoView();
   }
 
+  const keep = mine.rings.length || mine.days.length ? (
+      <section className="r-sec r-keep" aria-labelledby="keep-h">
+        <h2 id="keep-h" className="sec-title">{mine.rings.length ? '저장한 호수.' : '다음 기념일 전에.'}</h2>
+        {mine.rings.length ? (
+          <>
+            <ul className="r-saved">{mine.rings.map((r) => <li key={r.at}><a className="num" href={`/ring/${Math.min(25, Math.max(5, sizesOf(r.id).ho))}`}>{sizesOf(r.id).ho}호</a><span>{FINGERS[r.finger] ?? ''} 반지, {shortDate(new Date(r.at + 9 * 3600_000).toISOString().slice(0, 10))}에 잼</span></li>)}</ul>
+            <p className="r-note">누르면 이번 주 AI가 많이 꺼낸 브랜드에서는 몇인지 보여요. 이 폰에만 있어요. <button type="button" className="linkish" onClick={() => { clearRings(); setMine((m) => ({ ...m, rings: [] })); }}>모두 지우기</button></p>
+          </>
+        ) : null}
+        {mine.rings.length ? null : <p className="r-sub">잰 호수를 저장해 두면, 다음에 열 때 첫 화면 바로 아래에 있어요. 브랜드 언급 수는 매주 새로 바뀌어요.</p>}
+        {mine.days.length ? <ul className="r-days">{mine.days.map((d) => <li key={d.date}><span>{d.name}</span><b className="num">{d.left ? `${d.left}일 남음` : '오늘'}</b></li>)}</ul> : null}
+      </section>
+    ) : null;
+
   return (
     <>
       <section className="r-hero screen" ref={tool} aria-labelledby="ring-h">
-        <RingTool key={round} autoDemo={round === 0} onDone={done} onHide={() => setCover(true)}>
+        <RingTool key={round} intro={round === 0} autoDemo={round === 0} onDone={done} onHide={() => setCover(true)}>
           <div className="rt-copy">
             <h1 id="ring-h">상대 몰래, 반지 호수 재기.</h1>
-            <p>빼 둔 반지를 폰 화면에 올리고, 안쪽의 어두운 틈이 사라질 때까지 빛을 키우세요.</p>
+            <p>빼 둔 반지를 폰 화면에 올리고, 안쪽 틈이 사라질 때까지 빛을 키우면 돼요.</p>
           </div>
         </RingTool>
         <figure className="r-qr"><img src="/img/qr.svg" width="132" height="132" alt="이 주소를 폰으로 여는 QR 코드" loading="lazy" /><figcaption>반지는 폰 화면에 올려 재세요.</figcaption></figure>
       </section>
       {cover ? <Cover onBack={() => setCover(false)} /> : null}
 
-      {runs.length ? <Result key={runs.length} runs={runs} onAgain={again} onSaved={() => setMine((m) => ({ ...m, rings: savedRings() }))} toast={toast} /> : null}
+      {runs.length ? <Result key={runs.length} runs={runs} data={api.data} onAgain={again} onSaved={() => setMine((m) => ({ ...m, rings: savedRings() }))} toast={toast} /> : null}
+
+      {mine.rings.length ? keep : null}
 
       <section className="r-sec" aria-labelledby="sz-h">
         <h2 id="sz-h" className="sec-title">{runs.length ? `${s.ho}호 반지,` : `11호 반지도`} 브랜드마다 숫자가 달라요.</h2>
@@ -108,8 +125,13 @@ export default function Ring() {
         {runs.length || api.data ? <div dangerouslySetInnerHTML={{ __html: sizesBlock(s, api.data) }} /> : <div data-slot="sizes" dangerouslySetInnerHTML={{ __html: sizesBlock(s, null) }} />}
       </section>
 
+      <section className="r-sec r-pair" aria-labelledby="pr-h">
+        <h2 id="pr-h" className="sec-title">같은 손가락, 같은 까르띠에인데 숫자가 달라요.</h2>
+        <div dangerouslySetInnerHTML={{ __html: pairBlock(s) }} />
+      </section>
+
       <section className="r-sec r-talk" aria-labelledby="tk-h">
-        <h2 id="tk-h" className="sec-title">AI는 재는 법까지 말해 주지 않아요.</h2>
+        <h2 id="tk-h" className="sec-title">AI는 반지 말고 목걸이를 권해요.</h2>
         <div data-slot="talk" dangerouslySetInnerHTML={{ __html: talkBlock(api.data) }} />
       </section>
 
@@ -120,24 +142,31 @@ export default function Ring() {
         {mine.asks.length ? <p className="r-note">{mine.asks.map((a, i) => <a key={a.id} href={`/ask/${a.id}`}>{mine.asks.length > 1 ? `부탁 ${i + 1} ` : '지난 부탁 '}확인하기</a>)}</p> : null}
       </section>
 
-      {mine.rings.length || mine.days.length ? (
-        <section className="r-sec r-keep" aria-labelledby="keep-h">
-          <h2 id="keep-h" className="sec-title">{mine.rings.length ? '저장한 호수.' : '다음 기념일 전에.'}</h2>
-          {mine.rings.length ? (
-            <>
-              <ul className="r-saved">{mine.rings.map((r) => <li key={r.at}><b className="num">{sizesOf(r.id).ho}호</b><span>{FINGERS[r.finger] ?? ''} 반지, {shortDate(new Date(r.at + 9 * 3600_000).toISOString().slice(0, 10))}에 잼</span></li>)}</ul>
-              <p className="r-note">이 폰에만 있어요. <button type="button" className="linkish" onClick={() => { clearRings(); setMine((m) => ({ ...m, rings: [] })); }}>모두 지우기</button></p>
-            </>
-          ) : null}
-          {mine.days.length ? <ul className="r-days">{mine.days.map((d) => <li key={d.date}><span>{d.name}</span><b className="num">{d.left ? `${d.left}일 남음` : '오늘'}</b></li>)}</ul> : null}
-        </section>
-      ) : null}
+      {mine.rings.length ? null : keep}
 
       <nav className="r-sec r-nums" aria-labelledby="nums-h">
         <h2 id="nums-h" className="sec-title">호수를 이미 안다면.</h2>
         <ul>{HO_PAGES.map((n) => <li key={n}><a href={`/ring/${n}`}>{n}호</a></li>)}</ul>
       </nav>
       {toastNode}
+    </>
+  );
+}
+
+/** /ring/{브랜드}: 호수를 이 브랜드 숫자로 */
+export function RingBrand({ table }) {
+  const name = BRANDS[table];
+  useEffect(() => { document.title = `${name} 반지 사이즈표와 한국 호수 | 빼 둔 반지`; }, [name]);
+  const api = useRing();
+  return (
+    <>
+      <section className="r-out r-brand" aria-labelledby="br-h">
+        <h1 id="br-h" className="r-h">{name} 반지 사이즈.</h1>
+        <p className="r-sub">상대가 끼던 반지의 호수를 {name} 숫자로 바꿔 보세요.</p>
+        <div className="btns"><a className="btn" href="/">호수부터 재기</a></div>
+        <DataNote api={api} />
+      </section>
+      <div dangerouslySetInnerHTML={{ __html: brandPageBlock(table, api.data) }} />
     </>
   );
 }

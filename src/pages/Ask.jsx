@@ -59,8 +59,8 @@ export default function Ask({ id }) {
   return (
     <>
       <section className="r-hero screen" aria-labelledby="ask-h1">
-        <RingTool onDone={send} onHide={() => setCover(true)} doneLabel={busy ? '보내는 중' : '틈이 사라졌어요, 보내기'} busy={busy}>
-          <div className="rt-copy"><h1 id="ask-h1">반지 하나만 몰래 재 줘.</h1><p>빼 둔 반지를 화면에 올리고, 안쪽의 어두운 틈이 사라질 때까지 빛을 키우세요.</p></div>
+        <RingTool intro={!again} startLabel="재 볼게" onDone={send} onHide={() => setCover(true)} doneLabel={busy ? '보내는 중' : '틈이 사라졌어요, 보내기'} busy={busy}>
+          <div className="rt-copy"><h1 id="ask-h1">반지 하나만 몰래 재 줘.</h1><p>빼 둔 반지를 화면에 올리고, 안쪽 틈이 사라질 때까지 빛을 키우면 돼요.</p></div>
         </RingTool>
       </section>
       {cover ? <Cover onBack={() => setCover(false)} /> : null}

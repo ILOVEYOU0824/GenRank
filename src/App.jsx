@@ -2,9 +2,9 @@ import { useEffect } from 'react';
 import { usePath, onLinkClick } from './lib.js';
 import { catalogBySlug } from '../lib/catalog.js';
 import Home from './pages/Home.jsx';
-import Ring, { RingSize } from './pages/Ring.jsx';
+import Ring, { RingBrand, RingSize } from './pages/Ring.jsx';
 import Ask from './pages/Ask.jsx';
-import { HO_PAGES } from '../lib/ring.js';
+import { BRANDS, HO_PAGES } from '../lib/ring.js';
 import Result from './pages/Result.jsx';
 import How from './pages/How.jsx';
 import { LocalIndex, LocalResult } from './pages/Local.jsx';
@@ -29,8 +29,10 @@ export default function App({ initialPath }) {
   let kind = 'other';
   const m = path.match(/^\/c\/([a-z-]+)\/?$/);
   const ho = path.match(/^\/ring\/(\d{1,2})\/?$/);
+  const brand = path.match(/^\/ring\/([a-z]+)\/?$/)?.[1];
   if (path === '/' || path === '') { page = <Ring />; kind = 'ring'; }
   else if (ho && HO_PAGES.includes(Number(ho[1]))) { page = <RingSize key={ho[1]} ho={Number(ho[1])} />; kind = 'ring'; }
+  else if (Object.hasOwn(BRANDS, brand ?? '')) { page = <RingBrand key={brand} table={brand} />; kind = 'ring'; }
   else if (/^\/ask\/[a-z2-9]{10}\/?$/.test(path)) { const a = path.split('/')[2]; page = <Ask key={a} id={a} />; kind = 'ring'; }
   else if (/^\/gifts\/?$/.test(path)) { page = <Home />; kind = 'home'; }
   else if (m && catalogBySlug(m[1])) { page = <Result key={m[1]} entry={catalogBySlug(m[1])} />; kind = 'result'; }

@@ -5,7 +5,9 @@ import { CARD_MM, COIN_MM, MAX_MM, MIN_MM, clampMm, guessPxPerMm, okPxPerMm, siz
 import { saveScale, savedScale } from '../ring-store.js';
 import { IconMinus, IconPlus } from '../icons.jsx';
 
-const DEMO_MM = 17.3; // 시범 반지의 안지름
+// public/img/ring.webp: three.js로 만든 반지 그림. 한 변이 30mm, 반지 안지름이 17.3mm
+const DEMO_MM = 17.3;
+const IMG_MM = 30;
 
 function Range({ id, label, value, min, max, step, onChange, text }) {
   const nudge = (d) => onChange(Math.min(max, Math.max(min, Math.round((value + d) * 100) / 100)));
@@ -19,10 +21,12 @@ function Range({ id, label, value, min, max, step, onChange, text }) {
   );
 }
 
-export default function RingTool({ children, doneLabel = '틈이 사라졌어요', onDone, onHide, busy = false, autoDemo = false }) {
+export default function RingTool({ children, doneLabel = '틈이 사라졌어요', onDone, onHide, busy = false, autoDemo = false, intro = false, startLabel = '반지 재기' }) {
   const [scale, setScale] = useState(guessPxPerMm()); // 화면 1mm가 몇 px인지
   const [fitted, setFitted] = useState(false);
-  const [mode, setMode] = useState('measure'); // measure | card | coin
+  const [mode, setMode] = useState(intro ? 'intro' : 'measure'); // intro | card | coin | measure
+  const copy = useRef(null);
+  const moved = useRef(false);
   const [mm, setMm] = useState(MIN_MM);
   const [demo, setDemo] = useState(false);
   const [draft, setDraft] = useState(null);
@@ -33,8 +37,11 @@ export default function RingTool({ children, doneLabel = '틈이 사라졌어요
     const v = savedScale();
     if (v) { setScale(v); setFitted(true); }
     else if (!window.matchMedia('(pointer: coarse)').matches) setScale(96 / 25.4); // 컴퓨터 화면의 어림값
-    if (autoDemo && new URLSearchParams(window.location.search).get('demo') === 'ring') setDemo(true);
+    if (!v && !intro) setMode('card'); // 시범만 해 보고 진짜 반지를 재러 온 사람도 화면부터 맞춘다
+    if (autoDemo && new URLSearchParams(window.location.search).get('demo') === 'ring') { setDemo(true); setMode('measure'); }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // 단계가 바뀌면 새 안내부터 읽히게
+  useEffect(() => { if (moved.current) copy.current?.focus({ preventScroll: true }); moved.current = true; }, [mode]);
   // 재는 동안 화면이 꺼지지 않게 (지원하는 브라우저만)
   useEffect(() => {
     let lock = null, gone = false;
@@ -49,7 +56,8 @@ export default function RingTool({ children, doneLabel = '틈이 사라졌어요
     if (lastHo.current !== null && lastHo.current !== ho) navigator.vibrate?.(8);
     lastHo.current = ho;
   }
-  const fitting = mode !== 'measure';
+  const first = mode === 'intro';
+  const fitting = mode === 'card' || mode === 'coin';
   const ref = mode === 'coin' ? COIN_MM : CARD_MM;
   const px = draft ?? scale;
   function openFit(m) { setDraft(scale); setMode(m); }
@@ -59,30 +67,44 @@ export default function RingTool({ children, doneLabel = '틈이 사라졌어요
   }
 
   return (
-    <div className={`rt${fitting ? ' rt-fit' : ''}`}>
+    <div className={`rt${fitting ? ' rt-fit' : ''}${first ? ' rt-intro' : ''}`}>
       {fitting ? (
-        <div className="rt-copy">
-          <h2>{mode === 'card' ? '카드 짧은 쪽에 맞추세요.' : '500원 동전에 맞추세요.'}</h2>
+        <div className="rt-copy" ref={copy} tabIndex={-1}>
+          <h2>{mode === 'card' ? '먼저, 카드로 화면 크기를 맞춰요.' : '500원 동전에 맞추세요.'}</h2>
           <p>{mode === 'card' ? '신용카드나 교통카드를 세워서 올리고, 밝은 면의 양옆이 카드와 같아질 때까지 움직이세요.' : '동전을 올리고, 밝은 원이 동전 밖으로 막 보이기 직전까지 움직이세요.'}</p>
         </div>
-      ) : children}
+      ) : first || !intro ? children : (
+        <div className="rt-copy" ref={copy} tabIndex={-1}><h2>반지를 빛 위에 올리세요.</h2><p>안쪽의 어두운 틈이 막 사라질 때까지 빛을 키우세요.</p></div>
+      )}
 
       <div className="rt-stage">
-        {fitting
+        {first ? (
+          <div className="rt-show">
+            <span className="rt-glow" />
+            <img src="/img/ring.webp" width="720" height="720" alt="밝은 원 위에 올린 반지. 원이 커지면서 반지 안쪽의 어두운 틈이 사라진다" fetchPriority="high" />
+          </div>
+        ) : fitting
           ? <div className={`rt-ref rt-${mode}`} style={{ width: ref * px, height: (mode === 'card' ? 34 : ref) * px }} />
           : <>
             <div className="rt-disc" style={{ width: mm * scale, height: mm * scale }} />
-            {demo ? <div className="rt-demo" style={{ width: (DEMO_MM + 5) * scale, height: (DEMO_MM + 5) * scale, borderWidth: 2.5 * scale }} aria-hidden="true" /> : null}
+            {demo ? <img className="rt-demo" src="/img/ring.webp" alt="" style={{ width: IMG_MM * scale, height: IMG_MM * scale }} /> : null}
           </>}
       </div>
 
-      {fitting ? (
+      {first ? (
+        <div className="rt-ctl">
+          <p className="rt-now rt-found"><b className="num">{sizesOf(DEMO_MM).ho}호</b><span>틈이 사라진 순간의 크기</span></p>
+          <div className="rt-btns"><button type="button" className="btn" onClick={() => (fitted ? setMode('measure') : openFit('card'))}>{startLabel}</button></div>
+          <div className="rt-links"><button type="button" onClick={() => { setDemo(true); setMode('measure'); }}>반지 없이 해 보기</button></div>
+        </div>
+      ) : fitting ? (
         <div className="rt-ctl">
           <Range id="rt-fit" label="맞출 크기" min={3} max={mode === 'card' ? 7.5 : 9} step={0.02} value={px} onChange={setDraft} text={`1mm에 ${px.toFixed(2)}픽셀`} />
           <div className="rt-btns">
             <button type="button" className="btn" onClick={saveFit}>크기가 같아요</button>
             <button type="button" className="btn ghost" onClick={() => setMode(mode === 'card' ? 'coin' : 'card')}>{mode === 'card' ? '500원으로' : '카드로'}</button>
           </div>
+          {fitted ? null : <div className="rt-links"><button type="button" onClick={() => { setDraft(null); setMode('measure'); }}>나중에 맞추기</button></div>}
         </div>
       ) : (
         <div className="rt-ctl">
@@ -93,8 +115,8 @@ export default function RingTool({ children, doneLabel = '틈이 사라졌어요
             {onHide ? <button type="button" className="btn ghost" onClick={onHide}>가리기</button> : null}
           </div>
           <div className="rt-links">
-            <button type="button" onClick={() => openFit('card')}>{fitted ? '화면 크기 다시 맞추기' : '카드로 화면 크기 맞추기 (꼭 한 번)'}</button>
-            <button type="button" onClick={() => { setDemo(!demo); change(MIN_MM); }}>{demo ? '시범 반지 치우기' : '반지 없이 해 보기'}</button>
+            <button type="button" onClick={() => openFit('card')}>{fitted ? '화면 크기 다시 맞추기' : '카드로 화면 크기 맞추기'}</button>
+            <button type="button" onClick={() => { setDemo(!demo); change(MIN_MM); if (demo && !fitted) openFit('card'); }}>{demo ? '시범 반지 치우기' : '반지 없이 해 보기'}</button>
           </div>
         </div>
       )}

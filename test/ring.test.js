@@ -1,13 +1,14 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import { BULGARI, HO_PAGES, TIFFANY, cartierSpan, idOfHo, middle, sizesOf } from '../lib/ring.js';
-import { sizesBlock, tableGaps, talkBlock } from '../lib/ring-html.js';
-import { readAnswer } from '../lib/ring-answers.js';
+import { BRANDS, BULGARI, HO_PAGES, TIFFANY, cartierSpan, idOfHo, middle, sizesOf } from '../lib/ring.js';
+import { brandPageBlock, orderBlock, pairBlock, sizesBlock, tableGaps, talkBlock } from '../lib/ring-html.js';
+import { RING_FACTS } from '../lib/ring-facts.js';
+import { readAnswer, readPair } from '../lib/ring-answers.js';
 import { getRing, ringBrands } from '../lib/ring-data.js';
 import { createAsk, getAsk, answerAsk, resetAskSchema } from '../lib/ask.js';
 import { metaFor } from '../lib/meta.js';
-import { firstPage } from '../lib/first-html.js';
+import { firstPage, sitemap } from '../lib/first-html.js';
 import { memoryKV } from '../lib/store.js';
 
 function fakeD1() {
@@ -111,4 +112,44 @@ test('첫 HTML: 첫 화면과 호수 화면에 이번 주 숫자와 출처가 �
   const p = await firstPage(kv, new URL('https://x.test/ring/14'), NOW);
   assert.equal(p.kind, 'ring');
   assert.ok(p.html.includes('14호') && p.html.includes('답 192번 중 78번') && p.html.includes('15호예요'));
+});
+
+test('AI 답 읽기: 사이즈 때문에 다른 주얼리를 권한 답, 러브와 트리니티를 함께 권한 답', () => {
+  assert.equal(readAnswer('반지는 호수를 모르면 실패하기 쉽습니다. 조절 가능한 목걸이를 고르세요.').away, true);
+  assert.equal(readAnswer('반지는 호수를 확인하세요. 색도 중요해요.').away, false);
+  assert.equal(readAnswer('목걸이가 가장 무난해요.').away, false);
+  assert.deepEqual((({ pair, warn }) => [pair, warn])(readPair('까르띠에: 러브 링, 트리니티 링')), [true, false]);
+  assert.equal(readPair('까르띠에는 러브와 트리니티처럼 라인마다 사이즈가 달라요.').warn, true);
+  assert.equal(readPair('까르띠에 러브 링').pair, false);
+});
+
+test('재자마자 보는 답: 언급 수가 많은 브랜드부터, 표 밖이면 뺀다', () => {
+  const data = { week_start: '2026-12-20', brands: [{ slug: 't', table: 'tiffany', mentions: 90, trials: 192, on: 5, surfaces: 6 }, { slug: 'c', table: 'cartier', mentions: 78, trials: 192, on: 6, surfaces: 6 }] };
+  const html = orderBlock(sizesOf(idOfHo(11)), data);
+  assert.ok(html.indexOf('티파니') < html.indexOf('까르띠에') && html.indexOf('까르띠에') < html.indexOf('불가리'));
+  assert.ok(html.includes('49~52') && html.includes('AI 답 90번') && html.includes('192번') && html.includes('GenRank.com'));
+  assert.ok(!orderBlock(sizesOf(13), data).includes('티파니'));
+  assert.ok(orderBlock(sizesOf(16.3), null).includes('51'));
+});
+
+test('러브와 트리니티: 화면 숫자는 까르띠에 표와 센 결과 그대로', () => {
+  const html = pairBlock(sizesOf(idOfHo(11)));
+  assert.ok(html.includes('>52<') && html.includes('>49<'));
+  assert.ok(html.includes(`${RING_FACTS.pair.answers}편 중 ${RING_FACTS.pair.both}편`) && html.includes('GenRank.com'));
+});
+
+test('브랜드 주소: 표를 확인한 세 곳만, 제목·첫 HTML·sitemap에 있다', async () => {
+  const kv = memoryKV(() => NOW);
+  await kv.putJSON('runs:state', { week_start: '2026-12-20', checked_at: NOW });
+  await kv.putJSON('ring1:2026-12-20', { week_start: '2026-12-20', whole: true, window: null, talk: null, brands: [{ name: 'Cartier', slug: 'cartier', mentions: 78, trials: 192, on: 6, surfaces: 6, table: 'cartier' }] });
+  const map = await sitemap(kv, 'https://x.test');
+  for (const [t, name] of Object.entries(BRANDS)) {
+    assert.ok(metaFor(`/ring/${t}`, 'https://x.test').title.startsWith(name));
+    const p = await firstPage(kv, new URL(`https://x.test/ring/${t}`), NOW);
+    assert.ok(p.kind === 'ring' && p.html.includes(`${name} 공식 사이즈표`));
+    assert.ok(map.includes(`/ring/${t}<`));
+  }
+  assert.ok(brandPageBlock('cartier', await kv.getJSON('ring1:2026-12-20')).includes('답 192번 중 <b class="num">78번</b>'));
+  assert.equal(metaFor('/ring/chanel', 'https://x.test').status, 404);
+  assert.equal(metaFor('/ring/constructor', 'https://x.test').status, 404);
 });
