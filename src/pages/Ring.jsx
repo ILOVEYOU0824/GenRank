@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useApi, shortDate } from '../lib.js';
 import { BRANDS, FINGERS, HO_PAGES, START_MM, fingerNote, idOfHo, memoText, middle, refit, sizesOf } from '../../lib/ring.js';
 import { askText, ringsFor } from '../../lib/ring-lines.js';
@@ -138,7 +138,6 @@ export default function Ring() {
   const [mine, setMine] = useState({ rings: [], asks: [], days: [], day: null });
   const [fix, setFix] = useState(false); // 잰 뒤에 카드만 맞추러 온 동안
   const [toastNode, toast] = useToast();
-  const tool = useRef(null);
   useEffect(() => {
     setMine({ rings: savedRings(), asks: myAsks(), days: ringDays(Date.now()), day: savedDay(kstDay(Date.now())) });
     const kept = savedRings()[0];
@@ -169,7 +168,7 @@ export default function Ring() {
   function again() {
     if (runs.at(-1)?.demo) setRuns([]);
     setRound((n) => n + 1);
-    tool.current?.scrollIntoView();
+    window.scrollTo(0, 0);
   }
 
   const saved = mine.rings.length || mine.day ? (
@@ -184,7 +183,7 @@ export default function Ring() {
 
   return (
     <>
-      <section className="r-hero screen" ref={tool} aria-label="반지 재기">
+      <section className="r-hero screen" aria-label="반지 재기">
         <RingTool key={round} intro={round === 0} autoDemo={round === 0} onFit={fix ? fixed : null} onDone={done} onHide={() => setCover(true)}>
           <div className="rt-copy">
             <h1>상대 몰래, 반지 호수 재기.</h1>
