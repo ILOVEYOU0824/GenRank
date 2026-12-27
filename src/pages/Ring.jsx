@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { useApi, shortDate } from '../lib.js';
-import { BRANDS, FINGERS, HO_PAGES, START_MM, fingerNote, idOfHo, memoText, middle, sizesOf } from '../../lib/ring.js';
-import { brandPageBlock, daysBlock, orderBlock, orderList, orderNote, pairBlock, questionBlock, questionTitle, ringFigure, sizesBlock, storesBlock, tableGaps, talkBlock, talkTitle } from '../../lib/ring-html.js';
+import { BRANDS, FINGERS, HO_PAGES, START_MM, fingerNote, idOfHo, memoText, middle, refit, sizesOf } from '../../lib/ring.js';
+import { askText, ringsFor } from '../../lib/ring-lines.js';
+import { LEAD_DAYS } from '../../lib/remind.js';
+import { brandPageBlock, daysBlock, orderBlock, orderNote, orderRings, orderSource, pairBlock, pairQuestionUrls, pairSource, priceUrl, questionBlock, questionTitle, ringFigure, sizesBlock, storesBlock, tableGaps, talkBlock, talkTitle, weekLine } from '../../lib/ring-html.js';
 import { ringDays } from '../../lib/dates.js';
 import { QUESTIONS } from '../../lib/ring-question.js';
 import RingTool from '../components/RingTool.jsx';
 import Cover from '../components/Cover.jsx';
 import AskStart from '../components/AskStart.jsx';
 import { useToast } from '../components/Share.jsx';
-import { addRing, clearRings, myAsks, savedRings } from '../ring-store.js';
+import { addRing, clearRings, myAsks, saveDay, savedDay, savedRings } from '../ring-store.js';
 
 export const RING_TITLE = '빼 둔 반지 | 상대 몰래 반지 호수 재기';
 const START_HO = sizesOf(START_MM).ho;
@@ -31,31 +33,55 @@ export function DataNote({ api }) {
   return null;
 }
 
+/** 화면 크기를 모르고 잰 값: 주문할 숫자는 아직 보여 주지 않고, 카드부터 대게 한다 */
+function RoughResult({ runs, onFit }) {
+  const s = sizesOf(middle(runs.map((r) => r.mm)));
+  return (
+    <section className="r-out screen" id="result" aria-labelledby="out-h" tabIndex={-1}>
+      <h2 id="out-h"><span className="r-ho num">{s.ho}호<small>쯤</small></span></h2>
+      <p className="r-mm">반지는 제자리에 두세요.</p>
+      <p className="r-sub">폰마다 화면 크기가 달라서 아직 몇 호 틀릴 수 있어요. 카드나 500원 동전을 한 번 대면 방금 잰 값이 바로잡혀요. 반지를 다시 올리지 않아도 돼요.</p>
+      <div className="btns"><button type="button" className="btn" onClick={onFit}>카드로 바로잡기</button></div>
+    </section>
+  );
+}
+
 function Result({ runs, data, onAgain, onSaved, toast }) {
   const id = middle(runs.map((r) => r.mm));
   const s = sizesOf(id);
-  const { demo, fitted } = runs.at(-1);
-  const rough = !demo && !fitted; // 화면 크기를 안 맞춘 값은 주문에 쓰지 않게
+  const { demo } = runs.at(-1);
+  const rings = orderRings(s, data);
+  const [pick, setPick] = useState(null);
+  const ring = rings.find((r) => r.id === pick) ?? rings[0]; // 살 반지. 아래 단추 둘이 이 반지로 움직인다
   const [finger, setFinger] = useState('ring');
   const [saved, setSaved] = useState(false);
   const spread = Math.max(...runs.map((r) => r.mm)) - Math.min(...runs.map((r) => r.mm));
-  async function copy() {
-    const text = memoText(s, finger);
-    try { await navigator.clipboard.writeText(text); toast('복사했어요. 문의할 때 붙여 넣으세요'); } catch { window.prompt('아래 메모를 복사해 주세요', text); }
+  async function copy(text) {
+    try { await navigator.clipboard.writeText(text); toast('복사했어요. 문의할 때 붙여 넣으세요'); } catch { window.prompt('아래 글을 복사해 주세요', text); }
   }
   return (
     <>
       <section className="r-out screen" id="result" aria-labelledby="out-h" tabIndex={-1}>
         <div className="r-top"><h2 id="out-h"><span className="r-ho num">{s.ho}호</span></h2><div dangerouslySetInnerHTML={{ __html: ringFigure(s) }} /></div>
-        <p className="r-mm num">안지름 {s.id}mm, 둘레 {s.around}mm{runs.length > 1 ? `. ${runs.length}번 잰 값의 가운데` : ''}</p>
-        {rough ? <p className="r-warn">화면 크기를 맞추지 않은 어림값이에요. 몇 호씩 틀릴 수 있으니, 카드로 맞추고 다시 잰 뒤에 주문하세요.</p> : null}
+        <p className="r-mm num"><span>안지름 {s.id}mm, 둘레 {s.around}mm{runs.length > 1 ? `. ${runs.length}번 잰 값의 가운데` : ''}</span>
+          {demo ? null : <button type="button" className="linkish" disabled={saved} onClick={() => { if (addRing({ id, ho: s.ho, finger, ring: ring?.id, at: Date.now() })) { setSaved(true); onSaved(); } else toast('이 브라우저에는 저장할 수 없어요'); }}>{saved ? '저장했어요' : '이 폰에 저장'}</button>}
+        </p>
         {demo ? <p className="r-note">시범 반지의 안지름은 {demo}mm예요. {Math.abs(demo - id) < 0.05 ? '똑같이 쟀어요.' : `${Math.abs(demo - id).toFixed(1)}mm 다르게 쟀어요.`}</p> : null}
         {!demo && runs.length > 1 && spread > 0.4 ? <p className="r-warn">잴 때마다 {spread.toFixed(1)}mm 차이가 났어요. 반지 바로 위에서 내려다보고 한 번 더 재세요.</p> : null}
-        <div dangerouslySetInnerHTML={{ __html: orderList(s, data) }} />
+        <fieldset className="od-pick">
+          <legend>살 반지를 고르세요.</legend>
+          {rings.map((r) => (
+            <div key={r.id}>
+              <label><input type="radio" name="ring" checked={r === ring} onChange={() => setPick(r.id)} /><b className="num">{r.num}</b><span>{r.name}{r.note ? <small className="num">{r.note}</small> : null}</span></label>
+              <a className="num" href={pairQuestionUrls[0].url} target="_blank" rel="noopener" aria-label={`${r.name}, AI 답 ${r.n}편에 나옴. GenRank.com에서 보기`}>AI 답 {r.n}편</a>
+            </div>
+          ))}
+        </fieldset>
+        <p className="od-src" dangerouslySetInnerHTML={{ __html: orderSource(data) }} />
         <div className="btns">
-          {demo || rough ? <button type="button" className="btn" onClick={onAgain}>{demo ? '진짜 반지 재기' : '카드로 맞추고 다시 재기'}</button> : null}
-          <button type="button" className={demo || rough ? 'btn ghost' : 'btn'} onClick={copy}>주문 메모 복사</button>
-          {demo || rough ? null : <button type="button" className="btn ghost" disabled={saved} onClick={() => { if (addRing({ id, ho: s.ho, finger, at: Date.now() })) { setSaved(true); onSaved(); } else toast('이 브라우저에는 저장할 수 없어요'); }}>{saved ? '저장했어요' : '이 폰에 저장'}</button>}
+          {demo ? <button type="button" className="btn" onClick={onAgain}>진짜 반지 재기</button> : null}
+          <button type="button" className={demo ? 'btn ghost' : 'btn'} onClick={() => copy(askText(s, ring, { finger: finger === 'unknown' ? '' : FINGERS[finger], demo: !!demo }))}>문의 글 복사</button>
+          {demo ? null : <a className="btn ghost" href={priceUrl(ring)} target="_blank" rel="noopener" aria-label={`${ring.name} ${ring.num} 가격 보기`}>가격 보기</a>}
         </div>
       </section>
       <section className="r-sec r-before" aria-labelledby="bf-h">
@@ -65,7 +91,7 @@ function Result({ runs, data, onAgain, onSaved, toast }) {
           <div className="seg">{Object.entries(FINGERS).map(([k, t]) => <button type="button" key={k} aria-pressed={finger === k} onClick={() => setFinger(k)}>{t}</button>)}</div>
         </fieldset>
         <p className="r-note">{fingerNote[finger]} 폭이 넓은 반지는 더 끼어요.</p>
-        {rough ? null : <p className="r-note">화면으로 잰 값이라 {Math.max(1, s.ho - 1)}호나 {s.ho + 1}호일 수도 있어요. 교환되는지 먼저 물어보세요.{demo ? null : <> <button type="button" className="linkish" onClick={onAgain}>한 번 더 재기</button></>}</p>}
+        <p className="r-note">화면으로 잰 값이라 {Math.max(1, s.ho - 1)}호나 {s.ho + 1}호일 수도 있어요. 교환되는지 먼저 물어보세요.{demo ? null : <> <button type="button" className="linkish" onClick={onAgain}>한 번 더 재기</button> <button type="button" className="linkish" onClick={() => copy(memoText(s, finger))}>모든 브랜드 숫자 복사</button></>}</p>
         <div dangerouslySetInnerHTML={{ __html: storesBlock() + orderNote(s, data) }} />
       </section>
     </>
@@ -73,8 +99,9 @@ function Result({ runs, data, onAgain, onSaved, toast }) {
 }
 
 /** 줄 날 네 주 전에 뜨는 캘린더 알림. 파일은 /api/remind가 만들고 아무것도 저장하지 않는다 */
-function Remind({ days }) {
+function Remind({ days, day, onDay }) {
   const [date, setDate] = useState('');
+  useEffect(() => { if (day) setDate(day); }, [day]);
   const tomorrow = new Date(Date.now() + 33 * 3600_000).toISOString().slice(0, 10);
   const ok = date >= tomorrow;
   return (
@@ -82,13 +109,25 @@ function Remind({ days }) {
       <ul className="r-days" data-slot="days" dangerouslySetInnerHTML={{ __html: daysBlock(days) }} />
       <div className="r-date">
         <label htmlFor="give">우리 기념일</label>
-        <input id="give" type="date" min={tomorrow} value={date} onChange={(e) => setDate(e.target.value)} />
+        <input id="give" type="date" min={tomorrow} value={date} onChange={(e) => { setDate(e.target.value); if (e.target.value >= tomorrow) onDay(e.target.value); }} />
         <a className="btn ghost" href={ok ? `/api/remind?d=${date}` : undefined} aria-disabled={!ok}>캘린더에 넣기</a>
       </div>
-      <p className="r-note">캘린더에는 ‘메모 확인’이라고만 보여요. 열면 이 사이트 주소가 있어요.</p>
+      <p className="r-note">캘린더에는 ‘메모 확인’이라고만 보여요. 우리 기념일은 이 폰에만 적어 두고, 다음에 열면 며칠 남았는지 먼저 보여 줘요.</p>
     </div>
   );
 }
+
+const kstDay = (t) => new Date(t + 9 * 3600_000).toISOString().slice(0, 10);
+const koDay = (d) => `${Number(d.slice(5, 7))}월 ${Number(d.slice(8))}일`;
+/** 기념일까지 며칠, 언제까지 주문하면 사이즈를 바꿀 수 있나 */
+function dayLine(day) {
+  const left = Math.round((Date.parse(day) - Date.parse(kstDay(Date.now()))) / 86400_000);
+  const by = new Date(Date.parse(day) - LEAD_DAYS * 86400_000).toISOString().slice(0, 10);
+  if (!left) return '오늘이 우리 기념일이에요.';
+  return `우리 기념일까지 ${left}일 남았어요. ${left > LEAD_DAYS ? `${koDay(by)}까지 주문하면 사이즈를 바꿀 시간이 있어요.` : '사이즈를 바꿀 시간이 짧으니 지금 주문하세요.'}`;
+}
+/** 저장할 때 고른 반지 → '까르띠에 러브 52' */
+const ringName = (r) => { const x = ringsFor(sizesOf(r.id), { [r.ring]: 1 })[0]; return x?.num ? `${x.name} ${x.num}` : ''; };
 
 export default function Ring() {
   useEffect(() => { document.title = RING_TITLE; }, []);
@@ -96,19 +135,36 @@ export default function Ring() {
   const [runs, setRuns] = useState([]);
   const [cover, setCover] = useState(false);
   const [round, setRound] = useState(0);
-  const [mine, setMine] = useState({ rings: [], asks: [], days: [] });
+  const [mine, setMine] = useState({ rings: [], asks: [], days: [], day: null });
+  const [fix, setFix] = useState(false); // 잰 뒤에 카드만 맞추러 온 동안
   const [toastNode, toast] = useToast();
   const tool = useRef(null);
   useEffect(() => {
-    setMine({ rings: savedRings(), asks: myAsks(), days: ringDays(Date.now()) });
+    setMine({ rings: savedRings(), asks: myAsks(), days: ringDays(Date.now()), day: savedDay(kstDay(Date.now())) });
+    const kept = savedRings()[0];
+    if (kept) setPick(Math.min(HO_PAGES.at(-1), Math.max(HO_PAGES[0], sizesOf(kept.id).ho))); // 저장한 호수에서 이어서
   }, [runs]);
   const [pick, setPick] = useState(START_HO); // 재기 전에 밀어 보는 호수
-  const s = sizesOf(runs.length ? middle(runs.map((r) => r.mm)) : pick === START_HO ? START_MM : idOfHo(pick));
+  const last = runs.at(-1);
+  const rough = !!last && !last.demo && !last.fitted; // 화면 크기를 안 맞춘 값은 주문에 쓰지 않게
+  const measured = runs.length > 0 && !rough;
+  const s = sizesOf(measured ? middle(runs.map((r) => r.mm)) : pick === START_HO ? START_MM : idOfHo(pick));
 
   function done(mm, info) {
     // 시범으로 잰 값, 화면 크기를 다시 맞추기 전에 잰 값은 섞지 않는다
     setRuns((r) => [...r.filter((x) => x.demo === info.demo && x.fitted === info.fitted && x.scale === info.scale), { mm, at: Date.now(), ...info }]);
-    requestAnimationFrame(() => requestAnimationFrame(() => { const el = document.getElementById('result'); el?.scrollIntoView(); el?.focus({ preventScroll: true }); }));
+    if (!info.demo && !info.fitted) setPick(Math.min(HO_PAGES.at(-1), Math.max(HO_PAGES[0], sizesOf(mm).ho)));
+    showResult();
+  }
+  const showResult = () => requestAnimationFrame(() => requestAnimationFrame(() => { const el = document.getElementById('result'); el?.scrollIntoView(); el?.focus({ preventScroll: true }); }));
+  function openFix() { setFix(true); setRound((n) => n + 1); window.scrollTo(0, 0); }
+  /** 카드로 맞춘 배율로 이미 잰 값을 바로잡는다 */
+  function fixed(px) {
+    setFix(false);
+    setRound((n) => n + 1);
+    if (!px) { showResult(); return; }
+    const next = runs.map((r) => refit(r, px));
+    if (next.every(Boolean)) { setRuns(next); showResult(); } else { setRuns([]); toast('화면 크기를 맞췄어요. 반지를 한 번만 다시 재 주세요'); }
   }
   function again() {
     if (runs.at(-1)?.demo) setRuns([]);
@@ -116,36 +172,39 @@ export default function Ring() {
     tool.current?.scrollIntoView();
   }
 
-  const saved = mine.rings.length ? (
-    <section className="r-sec r-keep" aria-labelledby="keep-h">
-      <h2 id="keep-h" className="sec-title">저장한 호수.</h2>
-      <ul className="r-saved">{mine.rings.map((r) => <li key={r.at}><a className="num" href={`/ring/${Math.min(25, Math.max(5, sizesOf(r.id).ho))}`}>{sizesOf(r.id).ho}호</a><span>{FINGERS[r.finger] ?? ''} 반지, {shortDate(new Date(r.at + 9 * 3600_000).toISOString().slice(0, 10))}에 잼</span></li>)}</ul>
-      <p className="r-note">누르면 이번 주 AI가 많이 꺼낸 브랜드에서는 몇인지 보여요. 이 폰에만 있어요. <button type="button" className="linkish" onClick={() => { clearRings(); setMine((m) => ({ ...m, rings: [] })); }}>모두 지우기</button></p>
+  const saved = mine.rings.length || mine.day ? (
+    <section className="r-sec r-keep" id="keep" aria-labelledby="keep-h">
+      <h2 id="keep-h" className="sec-title">{mine.rings.length ? '저장한 호수.' : '적어 둔 기념일.'}</h2>
+      {mine.day ? <p className="r-sub">{dayLine(mine.day)}</p> : null}
+      <ul className="r-saved">{mine.rings.map((r) => <li key={r.at}><a className="num" href={`/ring/${Math.min(25, Math.max(5, sizesOf(r.id).ho))}`}>{sizesOf(r.id).ho}호</a><span>{FINGERS[r.finger] ?? ''} 반지{ringName(r) ? `, ${ringName(r)}` : ''}, {shortDate(kstDay(r.at))}에 잼</span></li>)}</ul>
+      {api.data?.rings ? <p className="r-note" dangerouslySetInnerHTML={{ __html: `${weekLine(s, api.data)} ${pairSource(api.data)}` }} /> : null}
+      <p className="r-note">{mine.rings.length ? '호수를 누르면 반지마다 몇인지 보여요. ' : ''}이 폰에만 있어요. <button type="button" className="linkish" onClick={() => { clearRings(); setMine((m) => ({ ...m, rings: [], day: null })); }}>모두 지우기</button></p>
     </section>
   ) : null;
 
   return (
     <>
       <section className="r-hero screen" ref={tool} aria-label="반지 재기">
-        <RingTool key={round} intro={round === 0} autoDemo={round === 0} onDone={done} onHide={() => setCover(true)}>
+        <RingTool key={round} intro={round === 0} autoDemo={round === 0} onFit={fix ? fixed : null} onDone={done} onHide={() => setCover(true)}>
           <div className="rt-copy">
             <h1>상대 몰래, 반지 호수 재기.</h1>
-            <p>빼 둔 반지를 폰 화면에 올리면 몇 호인지 나와요.</p>
+            {mine.rings.length ? <p>지난번에 잰 {sizesOf(mine.rings[0].id).ho}호가 있어요. <a href="#keep">다시 보기</a></p> : <p>빼 둔 반지를 폰 화면에 올리면 몇 호인지 나와요.</p>}
           </div>
         </RingTool>
         <figure className="r-qr"><img src="/img/qr.svg" width="132" height="132" alt="이 주소를 폰으로 여는 QR 코드" loading="lazy" /><figcaption>반지는 폰 화면에 올려 재세요.</figcaption></figure>
       </section>
       {cover ? <Cover onBack={() => setCover(false)} /> : null}
 
-      {runs.length ? <Result key={runs.at(-1).at} runs={runs} data={api.data} onAgain={again} onSaved={() => setMine((m) => ({ ...m, rings: savedRings() }))} toast={toast} /> : null}
+      {rough ? <RoughResult runs={runs} onFit={openFix} /> : null}
+      {measured ? <Result key={last.at} runs={runs} data={api.data} onAgain={again} onSaved={() => setMine((m) => ({ ...m, rings: savedRings() }))} toast={toast} /> : null}
 
       {saved}
 
       <section className="r-sec" aria-labelledby="sz-h">
-        <h2 id="sz-h" className="sec-title">{runs.length ? `${s.ho}호 반지, 브랜드마다 숫자가 달라요.` : `${s.ho}호라면 이 숫자로 주문해요.`}</h2>
-        {runs.length ? <p className="r-sub">방금 잰 반지는 이 숫자로 주문하세요.</p> : (
+        <h2 id="sz-h" className="sec-title">{measured ? `${s.ho}호 반지, 브랜드마다 숫자가 달라요.` : `반지가 ${s.ho}호라면 이 숫자예요.`}</h2>
+        {measured ? <p className="r-sub">빨간 줄에 걸린 숫자가 그 브랜드에서 부르는 사이즈예요.</p> : (
           <>
-            <p className="r-sub">호수를 밀어 보세요. AI가 커플링 답에서 말한 반지마다 숫자가 바뀌어요.</p>
+            <p className="r-sub">호수를 밀어 보세요. AI가 커플링과 웨딩 밴드 답에서 말한 반지마다 숫자가 바뀌어요.</p>
             <div className="r-pick"><label htmlFor="ho-pick" className="sr-only">호수</label><input id="ho-pick" type="range" min={HO_PAGES[0]} max={HO_PAGES.at(-1)} step="1" value={pick} aria-valuetext={`${pick}호`} onChange={(e) => setPick(Number(e.target.value))} /></div>
             <div data-slot="order" dangerouslySetInnerHTML={{ __html: orderBlock(s, api.data) }} />
           </>
@@ -179,7 +238,7 @@ export default function Ring() {
         <section className="r-tile r-day" aria-labelledby="day-h">
           <h2 id="day-h" className="sec-title">줄 날을 정해 두세요.</h2>
           <p className="r-sub">네 주 전 아침에 캘린더가 알려 줘요. 주문하고 사이즈를 바꿀 시간이에요.</p>
-          <Remind days={mine.days} />
+          <Remind days={mine.days} day={mine.day} onDay={(d) => { if (saveDay(d)) setMine((m) => ({ ...m, day: d })); }} />
           <img src="/img/box.webp" width="1200" height="1000" alt="빨간 상자에 담긴 반지" loading="lazy" decoding="async" />
         </section>
       </div>

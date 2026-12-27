@@ -9,7 +9,7 @@ import { countRings } from '../lib/ring-lines.js';
 import { PAIR_QUESTIONS, RING_QUESTION } from '../lib/ring-question.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const FROM = '2026-10-25', TO = '2026-12-20';
+const FROM = '2026-10-25', TO = '2026-12-27';
 const weeks = [];
 for (let t = Date.parse(FROM); t <= Date.parse(TO); t += 7 * 86400_000) weeks.push(new Date(t).toISOString().slice(0, 10));
 
@@ -59,12 +59,12 @@ ${facts.from} 주부터 ${facts.to} 주까지 ${facts.weeks}주치입니다. 출
 | 센 것 | 답 |
 |---|---|
 | 반지는 크기(호수)를 알아야 한다고 말한 답 | ${facts.need}편 |
-| 크기 때문에 반지보다 목걸이·귀걸이 같은 다른 주얼리가 낫다고 한 답 | ${facts.away}편 |
+| 크기 때문에 목걸이·귀걸이 같은 다른 주얼리를 권한 답 | ${facts.away}편 |
 | 그 크기를 알아낼 길을 말한 답 (끼던 반지 참고, 지인에게 묻기) | ${facts.how}편 |
 | 반지를 재는 방법(안지름 mm)을 말한 답 | ${facts.measure}편 |
 
-세는 규칙은 [lib/ring-answers.js](../lib/ring-answers.js)에 있고, 이 ${facts.answers}편을 보면서 맞춘 규칙입니다.
-개발에 쓴 AI 도구(Claude)가 답을 하나씩 읽어 판정한 뒤, 규칙과 다른 6편을 다시 보고 규칙을 고쳤고 1편은 판정을 바꿨습니다(40편에서 41편).
+세는 규칙은 [lib/ring-answers.js](../lib/ring-answers.js)에 있고, ${facts.from}~2026-12-20 주의 66편을 보면서 맞춘 규칙입니다. 그 뒤에 더한 주는 같은 규칙으로 세기만 했습니다.
+개발에 쓴 AI 도구(Claude)가 답을 하나씩 읽어 판정한 뒤, 규칙과 다른 6편을 다시 보고 규칙을 고쳤고 1편은 판정을 바꿨습니다(그 66편 가운데 40편에서 41편).
 그래서 따로 검증한 정확도가 아니며, 아래 표의 문장을 직접 읽고 확인할 수 있게 모두 적었습니다.
 다시 세기: \`node scripts/ring-answers.mjs\`
 
@@ -72,10 +72,10 @@ ${facts.from} 주부터 ${facts.to} 주까지 ${facts.weeks}주치입니다. 출
 |---|---|---|---|---|---|---|
 ${rows.map((r) => `| ${r.week} | ${r.ai} | ${r.need ? 'O' : ''} | ${r.away ? 'O' : ''} | ${r.how ? 'O' : ''} | ${r.measure ? 'O' : ''} | ${cut(r.line)} |`).join('\n')}
 
-## 까르띠에 러브와 트리니티를 함께 권한 답
+## 까르띠에 러브와 트리니티를 함께 말한 답
 
 까르띠에 공식 표에서는 같은 손가락이라도 러브 스몰이 트리니티 라지보다 3 큰 숫자입니다([lib/ring.js](../lib/ring.js)).
-${PAIR_QUESTIONS.map((q) => `[${q.text}](https://www.genrank.com/ko-kr/q/${q.slug})`).join(', ')}에 AI들이 한 답 ${facts.pair.answers}편 중 ${facts.pair.both}편이 두 반지를 함께 권했고,
+${PAIR_QUESTIONS.map((q) => `[${q.text}](https://www.genrank.com/ko-kr/q/${q.slug})`).join(', ')}에 AI들이 한 답 ${facts.pair.answers}편 중 ${facts.pair.both}편이 두 반지를 함께 말했고,
 라인마다 사이즈가 다르다고 알려 준 답은 ${facts.pair.warn}편입니다.
 
 | 주 | AI | 질문 | 답 속 문장 |

@@ -94,8 +94,21 @@ html:has(.rt-dark) { scroll-padding-top: 0; }
 .od li > div { display: grid; }
 .od li > div a { color: var(--ink); font-size: 16px; font-weight: 600; line-height: 1.3; padding: 4px 0 1px; }
 .od li > div a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.od li > div span a { display: inline; padding: 6px 0; font-size: 14px; font-weight: 400; color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line); }
 .od li > div span { font-size: 14px; line-height: 1.3; color: var(--ink-2); }
 .od li > a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; white-space: nowrap; }
+/* 잰 결과: 살 반지를 하나 고르면 아래 단추가 그 반지로 움직인다 */
+.od-pick { border: 0; margin: 0; padding: 0; min-width: 0; }
+.od-pick legend { padding: 0; font-size: 15px; font-weight: 600; }
+.od-pick > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.od-pick label { display: grid; grid-template-columns: 22px clamp(70px, 21vw, 104px) minmax(0, 1fr); gap: 10px; align-items: center; min-height: 48px; cursor: pointer; }
+.od-pick input { width: 22px; height: 22px; margin: 0; accent-color: var(--accent); }
+.od-pick b { font-size: clamp(25px, 7vw, 36px); line-height: 1.1; font-weight: 700; letter-spacing: -0.04em; white-space: nowrap; }
+.od-pick label > span { font-size: 16px; font-weight: 600; line-height: 1.25; }
+.od-pick small { display: block; font-size: 13px; font-weight: 400; color: var(--ink-2); }
+.od-pick > div > a { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; color: var(--ink-2); white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line); }
+@media (max-width: 350px) { .od-pick b { font-size: 21px; } .od-pick label { column-gap: 8px; } }
+@media (max-height: 700px) { .r-out { gap: 6px; padding-block: 12px; } .r-out:not(.r-size) .fig { width: 104px; } .r-out:not(.r-size) .r-ho { font-size: 72px; } .od-pick label { min-height: 44px; } }
 .od-src { margin-top: 10px; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
 .od-src a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .od-shop { display: flex; flex-wrap: wrap; align-items: center; column-gap: 18px; font-size: 15px; color: var(--ink-2); }
@@ -112,7 +125,11 @@ html:has(.rt-dark) { scroll-padding-top: 0; }
 .r-before .sec-title { margin-bottom: 24px; }
 .r-before > .r-note { text-align: left; }
 .r-h { font-size: clamp(34px, 9vw, 56px); line-height: 1.12; font-weight: 700; letter-spacing: -0.03em; }
-.r-mm { font-size: 19px; }
+.r-mm { font-size: 19px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 12px; }
+.r-size .r-mm { justify-content: center; }
+.r-mm .linkish { font-size: 15px; }
+.r-ho small { font-size: 0.36em; letter-spacing: -0.03em; margin-left: 0.12em; }
+.rt-intro .rt-copy p a { white-space: nowrap; }
 .r-finger { border: 0; margin: 6px 0 0; padding: 0; }
 .r-finger legend { padding: 0; margin-bottom: 8px; font-size: 15px; font-weight: 600; }
 .r-finger .seg { justify-content: flex-start; }
@@ -247,6 +264,8 @@ html:has(.rt-dark) { scroll-padding-top: 0; }
 .r-saved li, .r-days li { display: flex; align-items: baseline; gap: 12px; }
 .r-saved a { font-size: 28px; font-weight: 700; min-width: 2.2em; min-height: 44px; color: var(--ink); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
 .r-saved span { color: var(--ink-2); font-size: 15px; }
+.r-keep > .r-note { max-width: 36em; margin-inline: auto; }
+.r-keep > .r-note a { margin-right: 0; }
 .r-days { gap: 0; }
 .r-days a { margin-left: auto; color: var(--accent-ink); min-height: 44px; display: inline-flex; align-items: center; }
 .r-days b { font-weight: 400; color: var(--ink-2); }

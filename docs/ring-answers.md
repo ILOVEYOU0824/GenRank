@@ -1,17 +1,17 @@
 # AI는 반지 호수를 어떻게 말하나
 
-GenRank.com 질문 [선물하기 좋은 주얼리는?](https://www.genrank.com/ko-kr/q/jewelry-pieces-make-gifts-ko)에 AI들이 한 답 66편을 셌습니다.
-2026-10-25 주부터 2026-12-20 주까지 9주치입니다. 출처: GenRank.com API `/questions/{slug}/results?week=`
+GenRank.com 질문 [선물하기 좋은 주얼리는?](https://www.genrank.com/ko-kr/q/jewelry-pieces-make-gifts-ko)에 AI들이 한 답 72편을 셌습니다.
+2026-10-25 주부터 2026-12-27 주까지 10주치입니다. 출처: GenRank.com API `/questions/{slug}/results?week=`
 
 | 센 것 | 답 |
 |---|---|
-| 반지는 크기(호수)를 알아야 한다고 말한 답 | 41편 |
-| 크기 때문에 반지보다 목걸이·귀걸이 같은 다른 주얼리가 낫다고 한 답 | 39편 |
+| 반지는 크기(호수)를 알아야 한다고 말한 답 | 44편 |
+| 크기 때문에 목걸이·귀걸이 같은 다른 주얼리를 권한 답 | 42편 |
 | 그 크기를 알아낼 길을 말한 답 (끼던 반지 참고, 지인에게 묻기) | 3편 |
 | 반지를 재는 방법(안지름 mm)을 말한 답 | 0편 |
 
-세는 규칙은 [lib/ring-answers.js](../lib/ring-answers.js)에 있고, 이 66편을 보면서 맞춘 규칙입니다.
-개발에 쓴 AI 도구(Claude)가 답을 하나씩 읽어 판정한 뒤, 규칙과 다른 6편을 다시 보고 규칙을 고쳤고 1편은 판정을 바꿨습니다(40편에서 41편).
+세는 규칙은 [lib/ring-answers.js](../lib/ring-answers.js)에 있고, 2026-10-25~2026-12-20 주의 66편을 보면서 맞춘 규칙입니다. 그 뒤에 더한 주는 같은 규칙으로 세기만 했습니다.
+개발에 쓴 AI 도구(Claude)가 답을 하나씩 읽어 판정한 뒤, 규칙과 다른 6편을 다시 보고 규칙을 고쳤고 1편은 판정을 바꿨습니다(그 66편 가운데 40편에서 41편).
 그래서 따로 검증한 정확도가 아니며, 아래 표의 문장을 직접 읽고 확인할 수 있게 모두 적었습니다.
 다시 세기: `node scripts/ring-answers.mjs`
 
@@ -83,11 +83,17 @@ GenRank.com 질문 [선물하기 좋은 주얼리는?](https://www.genrank.com/k
 | 2026-12-20 | Google AI Overviews |  |  |  |  |  |
 | 2026-12-20 | Naver AI Tab |  |  |  |  |  |
 | 2026-12-20 | Naver AI Briefing |  |  |  |  |  |
+| 2026-12-27 | Claude Haiku 5.5 | O | O |  |  | 반지는 사이즈를 모르면 체인 목걸이나 귀걸이, 팔찌가 무난합니다. |
+| 2026-12-27 | Gemini 3.5 Flash-Lite | O | O |  |  | 특징: 반지는 사이즈를 정확히 알아야 하지만, 목걸이는 길조절이 가능해 사이즈 실패가 거의 없습니다. |
+| 2026-12-27 | GPT-6 Luna |  |  |  |  |  |
+| 2026-12-27 | Google AI Overviews | O | O |  |  | 선물용 주얼리로는 사이즈 고민이 없고 매일 착용하기 좋은 목걸이나 심플한 링 귀걸이 가 가장 만족도가 높습니다. |
+| 2026-12-27 | Naver AI Tab |  |  |  |  |  |
+| 2026-12-27 | Naver AI Briefing |  |  |  |  |  |
 
-## 까르띠에 러브와 트리니티를 함께 권한 답
+## 까르띠에 러브와 트리니티를 함께 말한 답
 
 까르띠에 공식 표에서는 같은 손가락이라도 러브 스몰이 트리니티 라지보다 3 큰 숫자입니다([lib/ring.js](../lib/ring.js)).
-[커플링 인기 있는 브랜드 추천해 줘](https://www.genrank.com/ko-kr/q/fashion-jewelry-best-couple-ring), [웨딩 밴드 유명한 브랜드 추천해 줘](https://www.genrank.com/ko-kr/q/fashion-jewelry-best-couple-ring-2)에 AI들이 한 답 132편 중 32편이 두 반지를 함께 권했고,
+[커플링 인기 있는 브랜드 추천해 줘](https://www.genrank.com/ko-kr/q/fashion-jewelry-best-couple-ring), [웨딩 밴드 유명한 브랜드 추천해 줘](https://www.genrank.com/ko-kr/q/fashion-jewelry-best-couple-ring-2)에 AI들이 한 답 144편 중 36편이 두 반지를 함께 말했고,
 라인마다 사이즈가 다르다고 알려 준 답은 0편입니다.
 
 | 주 | AI | 질문 | 답 속 문장 |
@@ -102,6 +108,7 @@ GenRank.com 질문 [선물하기 좋은 주얼리는?](https://www.genrank.com/k
 | 2026-12-06 | Google AI Overviews | 커플링 인기 있는 브랜드 추천해 줘 | 까르띠에: 러브(LOVE)나 트리니티 같은 대표 라인이 유명하고, 정교한 마감과 남녀 모두 착용하기 좋은 디자인이 특징이에요 … |
 | 2026-12-06 | Naver AI Briefing | 커플링 인기 있는 브랜드 추천해 줘 | 까르띠에 러브, 트리니티 등 상징적인 디자인 보유 러브 스몰 2,030,000원 |
 | 2026-12-20 | Naver AI Briefing | 커플링 인기 있는 브랜드 추천해 줘 | 까르띠에 세 가지 골드 컬러의 조화, 클래식하고 개성 있는 디자인 트리니티 링, 러브링 |
+| 2026-12-27 | Gemini 3.5 Flash-Lite | 커플링 인기 있는 브랜드 추천해 줘 | 대표 제품: 러브링(LOVE Ring), 트리니티 링 |
 | 2026-10-25 | Google AI Overviews | 웨딩 밴드 유명한 브랜드 추천해 줘 | 대표 컬렉션: LOVE 링, 트리니티 링 |
 | 2026-11-01 | Microsoft Copilot | 웨딩 밴드 유명한 브랜드 추천해 줘 | 대표 라인: 러브 링, 트리니티 링 2 |
 | 2026-11-01 | Google AI Mode | 웨딩 밴드 유명한 브랜드 추천해 줘 | 대표 모델: 러브 링 (Love ), 방돔 루이 까르띠에, 트리니티 |
@@ -124,3 +131,6 @@ GenRank.com 질문 [선물하기 좋은 주얼리는?](https://www.genrank.com/k
 | 2026-12-13 | Naver AI Tab | 웨딩 밴드 유명한 브랜드 추천해 줘 | 트리니티 (Trinity) |
 | 2026-12-20 | Google AI Overviews | 웨딩 밴드 유명한 브랜드 추천해 줘 | 나사 모티브의 러브(LOVE) 링, 세 가지 골드가 얽힌 트리니티 링, 깔끔한 방돔 루이 까르띠에가 스테디셀러입니다. |
 | 2026-12-20 | Naver AI Briefing | 웨딩 밴드 유명한 브랜드 추천해 줘 | 까르띠에 유명하고 대중적인 디자인 (러브링, 트리니티 등) 국민적인 인지도가 높은 브랜드를 선호 시 |
+| 2026-12-27 | Google AI Overviews | 웨딩 밴드 유명한 브랜드 추천해 줘 | 러브링, 트리니티, 방돔루이, 1895 등이 대표적이고, 남녀 커플링으로 무난하게 맞추기 좋습니다. |
+| 2026-12-27 | Naver AI Tab | 웨딩 밴드 유명한 브랜드 추천해 줘 | [[국내백화점] 까르띠에 트리니티링 삼색 반지 클래식 스몰 프로포즈] |
+| 2026-12-27 | Naver AI Briefing | 웨딩 밴드 유명한 브랜드 추천해 줘 | 까르띠에 대중적으로 유명하며, 러브링이나 트리니티링 등이 있습니다. |

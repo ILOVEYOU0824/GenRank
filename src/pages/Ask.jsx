@@ -59,7 +59,7 @@ export default function Ask({ id }) {
   return (
     <>
       <section className="r-hero screen" aria-label="친구 반지 재기">
-        <RingTool intro={!again} startLabel="재 볼게" onDone={send} onHide={() => setCover(true)} doneLabel={busy ? '보내는 중' : '틈이 사라졌어요, 보내기'} busy={busy}>
+        <RingTool intro={!again} cardFirst startLabel="재 볼게" onDone={send} onHide={() => setCover(true)} doneLabel={busy ? '보내는 중' : '틈이 사라졌어요, 보내기'} busy={busy}>
           <div className="rt-copy"><h1>반지 하나만 몰래 재 줘.</h1><p>빼 둔 반지를 이 화면에 올리면 돼요. 1분이면 끝나요.</p></div>
         </RingTool>
       </section>
