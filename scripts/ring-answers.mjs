@@ -43,7 +43,7 @@ const n = (k) => rows.filter((r) => r[k]).length;
 const facts = {
   from: rows[0].week, to: rows.at(-1).week, weeks: new Set(rows.map((r) => r.week)).size, answers: rows.length,
   need: n('need'), away: n('away'), how: n('how'), measure: n('measure'),
-  pair: { answers: pairs.length, both: both.length, warn: both.filter((r) => r.warn).length },
+  pair: { answers: pairs.length, both: both.length, warn: both.filter((r) => r.warn).length, fix: pairs.filter((r) => r.fix).length },
   rings: countRings(pairs.map((r) => r.rings)),
 };
 writeFileSync(`${ROOT}lib/ring-facts.js`, `// scripts/ring-answers.mjs가 만든다. 근거는 docs/ring-answers.md\nexport const RING_FACTS = ${JSON.stringify(facts)};\n`);
@@ -81,5 +81,15 @@ ${PAIR_QUESTIONS.map((q) => `[${q.text}](https://www.genrank.com/ko-kr/q/${q.slu
 | 주 | AI | 질문 | 답 속 문장 |
 |---|---|---|---|
 ${both.map((r) => `| ${r.week} | ${r.ai} | ${r.q.text} | ${cut(r.line)} |`).join('\n')}
+
+## 사이즈를 고칠 수 없는 반지, 부쉐론 콰트로
+
+부쉐론 한국 공식 안내는 "콰트로 링은 구매 후 사이즈 조절이 불가합니다"라고 적습니다([링 선택하기](https://www.boucheron.com/ko/choose-my-quatre-ring), 2026-12-28 확인).
+같은 답 ${facts.pair.answers}편 중 ${facts.rings.quatre}편이 콰트로를 말했고, 콰트로의 사이즈를 고칠 수 없거나 어렵다고 알려 준 답은 ${facts.pair.fix}편입니다.
+질문이 수선을 묻지는 않았습니다. 콰트로를 이름으로 말하지 않고 "사이즈 조절이 되는지 확인하라"고만 한 답은 세지 않았습니다. 콰트로와 사이즈를 함께 말한 문장은 개발에 쓴 AI 도구(Claude)가 모두 읽어 확인했습니다.
+
+| 주 | AI | 질문 | 답 속 문장 |
+|---|---|---|---|
+${pairs.filter((r) => r.fix).map((r) => `| ${r.week} | ${r.ai} | ${r.q.text} | ${cut(r.line)} |`).join('\n')}
 `);
 console.log(facts);

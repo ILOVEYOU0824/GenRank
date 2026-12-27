@@ -3,7 +3,7 @@ import { ROOM_RULES } from '../../lib/room-rules.js';
 import { CATALOG } from '../../lib/catalog.js';
 import { RULES, PICK_RULES, NOT_A_GIFT } from '../../lib/groups.js';
 import { MAX_Q } from '../../lib/insights.js';
-import { CARD_MM, CHECKED, COIN_MM, SOURCES } from '../../lib/ring.js';
+import { CARD_MM, CHECKED, COIN_MM, RESIZE, SOURCES, checkedOn } from '../../lib/ring.js';
 import { RING_FACTS as F } from '../../lib/ring-facts.js';
 import { QUESTIONS } from '../../lib/ring-question.js';
 import { pairQuestionUrls, questionUrl } from '../../lib/ring-html.js';
@@ -29,22 +29,22 @@ export default function How() {
 
       <h2 id="ring">반지 호수를 어떻게 재나요</h2>
       <p>
-        반지를 화면에 올리면 반지 안쪽으로 화면이 보여요. 가운데 밝은 원을 조금씩 키워서 반지와 원 사이의 어두운 틈이 막 사라졌을 때, 그 원의 지름이 반지 안지름이에요.
-        더 키워도 반지 테에 가려 보이지 않으니, 틈이 사라진 순간에 멈춰야 해요.
+        반지를 화면에 올리면 반지 안쪽으로 화면이 보여요. 단추를 누르고 있으면 가운데 밝은 원이 저절로 커져요. 반지와 원 사이의 어두운 틈이 막 사라졌을 때 손을 떼면, 그 원의 지름이 반지 안지름이에요.
+        더 키워도 반지 테에 가려 보이지 않으니, 틈이 사라진 순간에 손을 떼야 해요. 원은 1초에 0.5mm씩 커지고, 한 호는 약 0.3mm예요.
       </p>
       <p className="formula">안지름 = 원의 픽셀 수 ÷ 화면 1mm의 픽셀 수. 둘레 = 안지름 × 3.14159</p>
       <ul>
         <li>화면 1mm가 몇 픽셀인지는 폰마다 달라요. 카드 짧은 쪽({CARD_MM}mm)이나 500원 동전({COIN_MM}mm)에 한 번 맞추면 그 값을 이 폰에 저장해요. 맞추기 전에는 어림값이라 호수가 틀릴 수 있어요.</li>
         <li>호수는 불가리 한국 공식 표에서 둘레가 가장 가까운 줄이에요. 불가리 표의 둘레는 손가락에 줄자를 감아 잰 값이고 티파니 표는 반지 안쪽 값이라, 두 표의 호수가 다르게 나오는 곳이 있어요.</li>
         <li>까르띠에는 라인마다 권하는 사이즈가 달라요. 공식 표에 적힌 만큼 더하거나 뺐어요.</li>
-        <li>사이즈표 확인일 {CHECKED}: <a href={SOURCES.bulgari} target="_blank" rel="noopener">불가리</a>, <a href={SOURCES.tiffany} target="_blank" rel="noopener">티파니</a>, <a href={SOURCES.cartier} target="_blank" rel="noopener">까르띠에</a>. 동전 크기: <a href={SOURCES.coin} target="_blank" rel="noopener">한국은행</a>. 카드 크기: <a href={SOURCES.card} target="_blank" rel="noopener">ISO/IEC 7810</a>.</li>
+        <li>사이즈표 확인일 {CHECKED}: <a href={SOURCES.bulgari} target="_blank" rel="noopener">불가리</a>, <a href={SOURCES.tiffany} target="_blank" rel="noopener">티파니</a>, <a href={SOURCES.cartier} target="_blank" rel="noopener">까르띠에</a>. 부쉐론은 {checkedOn('boucheron')}에 확인했어요: <a href={SOURCES.boucheron} target="_blank" rel="noopener">부쉐론</a>. 동전 크기: <a href={SOURCES.coin} target="_blank" rel="noopener">한국은행</a>. 카드 크기: <a href={SOURCES.card} target="_blank" rel="noopener">ISO/IEC 7810</a>.</li>
       </ul>
       <p>
         AI 답은 GenRank.com 질문 <a href={questionUrl} target="_blank" rel="noopener">선물하기 좋은 주얼리는?</a>의 {F.weeks}주치 {F.answers}편을 셌어요({weekLabel(F.from)}부터 {weekLabel(F.to)}까지).
         반지와 사이즈를 한 문장에서 같이 말한 답이 {F.need}편, 사이즈 때문에 목걸이 같은 다른 주얼리를 권한 답이 {F.away}편, 알아낼 길(끼던 반지 참고, 지인에게 묻기)을 말한 답이 {F.how}편, 안지름을 재는 방법을 말한 답이 {F.measure}편이에요.
         {' '}까르띠에 러브와 트리니티를 함께 말한 답은 {pairQuestionUrls.map((q, i) => <span key={q.slug}>{i ? ', ' : ''}<a href={q.url} target="_blank" rel="noopener">{q.text}</a></span>)}의 같은 기간 답 {F.pair.answers}편에서 셌어요. {F.pair.both}편이 두 이름을 함께 적었고, 라인마다 사이즈가 다르다고 말한 답은 {F.pair.warn}편이에요.
         
-        {' '}반지 이름(까르띠에 러브, 티파니 T 같은 11개)은 이 {F.pair.answers}편에서 브랜드까지 맞을 때만 셌고, 잰 결과의 순서로 써요. 표를 확인한 세 브랜드만 숫자를 적어요. 질문들은 사이즈나 재는 방법을 묻지는 않았어요.
+        {' '}반지 이름(까르띠에 러브, 티파니 T 같은 11개)은 이 {F.pair.answers}편에서 브랜드까지 맞을 때만 셌고, 잰 결과의 순서로 써요. 표를 확인한 네 브랜드만 숫자를 적어요. 부쉐론 콰트로를 말한 답은 {F.rings.quatre}편이고, 콰트로의 사이즈를 고칠 수 없거나 어렵다고 말한 답은 {F.pair.fix}편이에요. 산 뒤에 고칠 수 있는지는 <a href={RESIZE.quatre.url} target="_blank" rel="noopener">부쉐론</a>, <a href={RESIZE.cartier.url} target="_blank" rel="noopener">까르띠에</a>, <a href={RESIZE.bulgari.url} target="_blank" rel="noopener">불가리</a>, <a href={RESIZE.tiffany.url} target="_blank" rel="noopener">티파니(미국)</a> 공식 안내에서 확인했어요. 질문들은 사이즈나 재는 방법을 묻지는 않았어요.
         {' '}그 뒤로 새 주가 측정되면 서버가 같은 규칙으로 그 주 답을 세어 첫 화면의 합계에 더해요. 낱말로 세는 규칙이고, 이 답들을 보면서 맞춘 규칙이라 다른 답에서는 한두 편 다를 수 있어요. 답 하나씩 보기: {Object.entries(QUESTIONS).map(([slug, t], i) => <span key={slug}>{i ? ', ' : ''}<a href={`/q/${slug}`}>{t}</a></span>)}.
       </p>
       <p>친구 부탁 링크에는 잰 숫자 하나만 저장하고 30일 뒤 지워요. 숫자는 부탁한 사람과 잰 사람에게만 보여요.</p>

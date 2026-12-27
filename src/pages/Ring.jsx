@@ -3,7 +3,7 @@ import { useApi, shortDate } from '../lib.js';
 import { BRANDS, FINGERS, HO_PAGES, START_MM, fingerNote, idOfHo, memoText, middle, refit, sizesOf } from '../../lib/ring.js';
 import { askText, ringsFor } from '../../lib/ring-lines.js';
 import { LEAD_DAYS } from '../../lib/remind.js';
-import { brandPageBlock, daysBlock, orderBlock, orderNote, orderRings, orderSource, pairBlock, pairQuestionUrls, pairSource, priceUrl, questionBlock, questionTitle, ringFigure, sizesBlock, storesBlock, tableGaps, talkBlock, talkTitle, weekLine } from '../../lib/ring-html.js';
+import { brandPageBlock, daysBlock, orderBlock, orderNote, orderRings, orderSource, pairQuestionUrls, pairSource, priceUrl, quatreBlock, quatreTitle, questionBlock, questionTitle, resizeLine, ringFigure, sizesBlock, storesBlock, tableGaps, talkBlock, talkTitle, weekLine } from '../../lib/ring-html.js';
 import { ringDays } from '../../lib/dates.js';
 import { QUESTIONS } from '../../lib/ring-question.js';
 import RingTool from '../components/RingTool.jsx';
@@ -46,7 +46,7 @@ function RoughResult({ runs, onFit }) {
   );
 }
 
-function Result({ runs, data, onAgain, onSaved, toast }) {
+function Result({ runs, data, onAgain, onSaved, toast, day }) {
   const id = middle(runs.map((r) => r.mm));
   const s = sizesOf(id);
   const { demo } = runs.at(-1);
@@ -77,6 +77,7 @@ function Result({ runs, data, onAgain, onSaved, toast }) {
             </div>
           ))}
         </fieldset>
+        <p className="od-fix" aria-live="polite" dangerouslySetInnerHTML={{ __html: resizeLine(ring) }} />
         <p className="od-src" dangerouslySetInnerHTML={{ __html: orderSource(data) }} />
         <div className="btns">
           {demo ? <button type="button" className="btn" onClick={onAgain}>진짜 반지 재기</button> : null}
@@ -94,6 +95,7 @@ function Result({ runs, data, onAgain, onSaved, toast }) {
         <p className="r-note">화면으로 잰 값이라 {Math.max(1, s.ho - 1)}호나 {s.ho + 1}호일 수도 있어요. 교환되는지 먼저 물어보세요.{demo ? null : <> <button type="button" className="linkish" onClick={onAgain}>한 번 더 재기</button> <button type="button" className="linkish" onClick={() => copy(memoText(s, finger))}>모든 브랜드 숫자 복사</button></>}</p>
         <div dangerouslySetInnerHTML={{ __html: storesBlock() + orderNote(s, data) }} />
       </section>
+      {day}
     </>
   );
 }
@@ -106,7 +108,7 @@ function Remind({ days, day, onDay }) {
   const ok = date >= tomorrow;
   return (
     <div className="r-remind">
-      <ul className="r-days" data-slot="days" dangerouslySetInnerHTML={{ __html: daysBlock(days) }} />
+      <ul className="r-days" dangerouslySetInnerHTML={{ __html: daysBlock(days) }} />
       <div className="r-date">
         <label htmlFor="give">우리 기념일</label>
         <input id="give" type="date" min={tomorrow} value={date} onChange={(e) => { setDate(e.target.value); if (e.target.value >= tomorrow) onDay(e.target.value); }} />
@@ -181,13 +183,23 @@ export default function Ring() {
     </section>
   ) : null;
 
+  // 줄 날은 호수를 알고 난 다음 일이라, 잰 뒤에만 보인다
+  const dayTile = (
+    <section className="r-tile r-solo" aria-labelledby="day-h">
+      <h2 id="day-h" className="sec-title">줄 날을 정해 두세요.</h2>
+      <p className="r-sub">네 주 전 아침에 캘린더가 알려 줘요. 주문하고 교환할 시간이에요.</p>
+      <Remind days={mine.days} day={mine.day} onDay={(d) => { if (saveDay(d)) setMine((m) => ({ ...m, day: d })); }} />
+      <img src="/img/box.webp" width="1200" height="1000" alt="빨간 상자에 담긴 반지" loading="lazy" decoding="async" />
+    </section>
+  );
+
   return (
     <>
       <section className="r-hero screen" aria-label="반지 재기">
         <RingTool key={round} intro={round === 0} autoDemo={round === 0} onFit={fix ? fixed : null} onDone={done} onHide={() => setCover(true)}>
           <div className="rt-copy">
             <h1>상대 몰래, 반지 호수 재기.</h1>
-            {mine.rings.length ? <p>지난번에 잰 {sizesOf(mine.rings[0].id).ho}호가 있어요. <a href="#keep">다시 보기</a></p> : <p>빼 둔 반지를 폰 화면에 올리면 몇 호인지 나와요.</p>}
+            {mine.rings.length ? <p>지난번에 잰 {sizesOf(mine.rings[0].id).ho}호가 있어요. <a href="#keep">다시 보기</a></p> : <p>빼 둔 반지를 폰에 올리고, 빛을 키우다 손을 떼면 돼요.</p>}
           </div>
         </RingTool>
         <figure className="r-qr"><img src="/img/qr.svg" width="132" height="132" alt="이 주소를 폰으로 여는 QR 코드" loading="lazy" /><figcaption>반지는 폰 화면에 올려 재세요.</figcaption></figure>
@@ -195,9 +207,17 @@ export default function Ring() {
       {cover ? <Cover onBack={() => setCover(false)} /> : null}
 
       {rough ? <RoughResult runs={runs} onFit={openFix} /> : null}
-      {measured ? <Result key={last.at} runs={runs} data={api.data} onAgain={again} onSaved={() => setMine((m) => ({ ...m, rings: savedRings() }))} toast={toast} /> : null}
+      {measured ? <Result key={last.at} runs={runs} data={api.data} onAgain={again} onSaved={() => setMine((m) => ({ ...m, rings: savedRings() }))} toast={toast} day={dayTile} /> : null}
 
       {saved}
+
+      <section className="r-tile r-pair" aria-labelledby="qt-h">
+        <div className="r-pair-t">
+          <h2 id="qt-h" className="sec-title" data-slot="quatre-h">{quatreTitle(api.data)}</h2>
+          <div data-slot="quatre" dangerouslySetInnerHTML={{ __html: quatreBlock(api.data) }} />
+        </div>
+        <img src="/img/bands.webp" width="1200" height="1000" alt="폭이 넓은 금반지와 폭이 좁은 은색 반지" loading="lazy" decoding="async" />
+      </section>
 
       <section className="r-sec" aria-labelledby="sz-h">
         <h2 id="sz-h" className="sec-title">{measured ? `${s.ho}호 반지, 브랜드마다 숫자가 달라요.` : `반지가 ${s.ho}호라면 이 숫자예요.`}</h2>
@@ -209,16 +229,10 @@ export default function Ring() {
           </>
         )}
         <DataNote api={api} />
-        <div data-slot="sizes" dangerouslySetInnerHTML={{ __html: sizesBlock(s, api.data) }} />
-        <p className="sz-foot">공식 표끼리도 호수가 달라요. 둘레 {GAP.mm}mm를 불가리 표는 {GAP.bulgari}호, 티파니 표는 {GAP.tiffany}호로 적어요. 불가리는 손가락, 티파니는 반지 안쪽을 잰 둘레예요. 여기서는 반지 안쪽을 재니, 불가리와 까르띠에는 한 호쯤 다를 수 있어요.</p>
-      </section>
-
-      <section className="r-tile r-pair" aria-labelledby="pr-h">
-        <div className="r-pair-t">
-          <h2 id="pr-h" className="sec-title">같은 손가락, 같은 까르띠에인데 숫자가 달라요.</h2>
-          <div data-slot="pair" dangerouslySetInnerHTML={{ __html: pairBlock(s, api.data) }} />
-        </div>
-        <img src="/img/bands.webp" width="1200" height="1000" alt="폭이 넓은 금반지와 폭이 좁은 은색 반지" loading="lazy" decoding="async" />
+        {/* 재기 전에는 접어 둔다: 첫 화면은 재기와 사실 하나, 바꿔 보는 호수만 */}
+        <details className="sz-more sz-all" key={measured ? 'open' : 'shut'} open={measured}><summary>눈금자와 다른 브랜드 보기</summary><div data-slot="sizes" dangerouslySetInnerHTML={{ __html: sizesBlock(s, api.data) }} />
+        <details className="sz-more r-nums"><summary>5호부터 25호까지 따로 보기</summary><ul>{HO_PAGES.map((n) => <li key={n}><a href={`/ring/${n}`}>{n}호</a></li>)}</ul></details>
+        <p className="sz-foot">공식 표끼리도 호수가 달라요. 둘레 {GAP.mm}mm를 불가리 표는 {GAP.bulgari}호, 티파니 표는 {GAP.tiffany}호로 적어요. 불가리는 손가락, 티파니는 반지 안쪽을 잰 둘레예요. 여기서는 반지 안쪽을 재니, 불가리와 까르띠에는 한 호쯤 다를 수 있어요.</p></details>
       </section>
 
       <section className="r-sec r-talk" aria-labelledby="tk-h">
@@ -226,26 +240,13 @@ export default function Ring() {
         <div data-slot="talk" dangerouslySetInnerHTML={{ __html: talkBlock(api.data) }} />
       </section>
 
-      <div className="r-two">
-        <section className="r-tile r-ask" id="ask" aria-labelledby="ask-h">
-          <h2 id="ask-h" className="sec-title">직접 못 재면, 친구에게.</h2>
-          <p className="r-sub">같이 사는 가족이나 친한 친구에게 링크를 보내세요. 잰 호수는 나와 그 친구만 볼 수 있어요.</p>
-          <AskStart toast={toast} />
-          {mine.asks.length ? <p className="r-note">{mine.asks.map((a, i) => <a key={a.id} href={`/ask/${a.id}`}>{mine.asks.length > 1 ? `부탁 ${i + 1} ` : '지난 부탁 '}확인하기</a>)}</p> : null}
-          <img src="/img/dish.webp" width="1200" height="960" alt="하얀 접시에 빼 둔 금반지" loading="lazy" decoding="async" />
-        </section>
-        <section className="r-tile r-day" aria-labelledby="day-h">
-          <h2 id="day-h" className="sec-title">줄 날을 정해 두세요.</h2>
-          <p className="r-sub">네 주 전 아침에 캘린더가 알려 줘요. 주문하고 사이즈를 바꿀 시간이에요.</p>
-          <Remind days={mine.days} day={mine.day} onDay={(d) => { if (saveDay(d)) setMine((m) => ({ ...m, day: d })); }} />
-          <img src="/img/box.webp" width="1200" height="1000" alt="빨간 상자에 담긴 반지" loading="lazy" decoding="async" />
-        </section>
-      </div>
-
-      <nav className="r-sec r-nums" aria-labelledby="nums-h">
-        <h2 id="nums-h" className="sec-title">호수를 이미 안다면.</h2>
-        <ul>{HO_PAGES.map((n) => <li key={n}><a href={`/ring/${n}`}>{n}호</a></li>)}</ul>
-      </nav>
+      <section className="r-tile r-solo" id="ask" aria-labelledby="ask-h">
+        <h2 id="ask-h" className="sec-title">직접 못 재면, 친구에게.</h2>
+        <p className="r-sub">같이 사는 가족이나 친한 친구에게 링크를 보내세요. 잰 호수는 나와 그 친구만 볼 수 있어요.</p>
+        <AskStart toast={toast} />
+        {mine.asks.length ? <p className="r-note">{mine.asks.map((a, i) => <a key={a.id} href={`/ask/${a.id}`}>{mine.asks.length > 1 ? `부탁 ${i + 1} ` : '지난 부탁 '}확인하기</a>)}</p> : null}
+        <img src="/img/dish.webp" width="1200" height="960" alt="하얀 접시에 빼 둔 금반지" loading="lazy" decoding="async" />
+      </section>
       {toastNode}
     </>
   );
