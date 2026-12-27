@@ -6,27 +6,29 @@
 시연 영상(62초): https://youtu.be/5QgRy7AI2V8  
 데이터 출처: [GenRank.com](https://www.genrank.com) (GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작)
 
-| 첫 화면 | 반지 없이 해 보기 | 잰 결과 | 브랜드별 눈금자 |
+| 첫 화면 | 시범 반지로 해 보기 | 잰 결과 | 브랜드별 눈금자 |
 |---|---|---|---|
 | ![첫 화면](docs/screenshots/ring-home.png) | ![시범 반지](docs/screenshots/ring-demo.png) | ![잰 결과](docs/screenshots/ring-result.png) | ![브랜드별 눈금자](docs/screenshots/ring-ruler.png) |
 
-360 × 740 휴대폰 크기에서 찍은 화면이에요. 320px 폭까지 가로로 넘치지 않고, 재는 단추가 한 화면 안에 있어요([docs/phone-check.md](docs/phone-check.md)).
+360 × 740 휴대폰 크기에서 찍은 화면이에요. 320px 폭까지 가로로 넘치지 않고, 반지 올릴 자리와 재는 단추가 한 화면 안에 있어요. 결과도 호수, 반지 다섯 줄, 단추까지 한 화면이에요. 잰 값은 [docs/phone-check.md](docs/phone-check.md)에 있어요.
+
+**두 번 여는 도구예요.** 반지를 빼 두기 전에 한 번 열어 카드로 화면 크기를 맞추고 기념일을 적어 둬요. 상대가 씻으러 가면 다시 열어 바로 재요. 그 뒤에 열면 저장한 호수, 기념일까지 남은 날, 그 반지를 이번 주 AI가 몇 편에서 말했는지가 먼저 보여요. 저장하지 않은 사람에게도 첫 화면 바로 아래에 이번 주 AI 답에 새로 나온 반지가 매주 바뀌어 나와요.
 
 ## 왜 만들었나요
 
-- **지금은**: 상대의 반지를 몰래 들고 매장에 가거나, 눈대중으로 사고 교환해요. AI에게 물어도 재는 방법은 나오지 않았어요.
+- **지금은**: 상대의 반지를 몰래 들고 매장에 가거나, 눈대중으로 사고 교환해요. AI에게 주얼리 선물을 물으면 답 72편 중 42편이 사이즈 때문에 다른 주얼리를 권했어요.
 - **이 서비스로는**: 상대가 씻는 동안 빼 둔 반지를 폰에 올리고 단추를 누르고 있으면 빛이 커져요. 안쪽의 어두운 틈이 사라질 때 손을 떼면 호수가 나와요. AI가 커플링 답에서 말한 반지마다 몇으로 주문할지도 바로 보여요.
 
 ## 데이터에서 찾은 것
 
 아래 수는 **2026년 10월 25일 주부터 12월 27일 주까지 10주치**예요. 사이트는 새 주가 측정될 때마다 더하므로 그 뒤에는 화면의 수가 더 커요. 화면에도 어느 주까지인지 적혀 있어요.
 
-- **AI가 두 번째로 많이 말한 반지는 사고 나면 사이즈를 못 고쳐요.** 부쉐론은 콰트로가 [구매 후 사이즈 조절이 불가하다](https://www.boucheron.com/ko/choose-my-quatre-ring)고 안내해요(2026-12-28 확인). 커플링과 웨딩 밴드를 물은 답 144편 중 81편이 콰트로를 말했고, 고칠 수 없거나 어렵다고 알려 준 답은 3편이에요(질문이 수선을 묻지는 않았어요). [커플링 답](https://gift-overlap.pages.dev/q/fashion-jewelry-best-couple-ring), [웨딩 밴드 답](https://gift-overlap.pages.dev/q/fashion-jewelry-best-couple-ring-2)
+- **AI가 두 번째로 많이 말한 반지는 사고 나면 사이즈를 못 고쳐요.** 부쉐론은 콰트로가 [구매 후 사이즈 조절이 불가하다](https://www.boucheron.com/ko/choose-my-quatre-ring)고 안내해요(2026-12-28 확인). 커플링과 웨딩 밴드를 물은 답 144편 중 81편이 콰트로를 말했고, 고칠 수 없거나 어렵다고 알려 준 답은 3편이에요(질문이 수선을 묻지는 않았어요). 어느 AI에게 묻느냐에 따라서도 달라요. 콰트로를 말한 답이 Gemini 3.5 Flash-Lite에서는 14편 중 14편, Naver AI Tab에서는 20편 중 1편이에요. 그래서 화면에서 물어본 AI를 고르면 그 AI가 말한 반지 순서로 바뀌어요. [커플링 답](https://gift-overlap.pages.dev/q/fashion-jewelry-best-couple-ring), [웨딩 밴드 답](https://gift-overlap.pages.dev/q/fashion-jewelry-best-couple-ring-2)
 - **AI 답 72편 중 42편은 사이즈 때문에 반지 말고 다른 주얼리를 권했어요.** "선물하기 좋은 주얼리는?"의 답이에요. 반지 재는 방법을 말한 답은 0편이에요(질문이 묻지는 않았어요). [답 72편 하나씩](https://gift-overlap.pages.dev/q/jewelry-pieces-make-gifts-ko)
-- **함께 말하는 까르띠에 두 반지는 같은 손가락인데 숫자가 달라요.** 그 144편 중 36편이 러브와 트리니티를 함께 말했고, 사이즈가 다르다고 알려 준 답은 0편이에요. 공식 표에서 러브 스몰은 트리니티 라지보다 3 커요([까르띠에 화면](https://gift-overlap.pages.dev/ring/cartier)).
+- **함께 말하는 까르띠에 두 반지는 같은 손가락인데 숫자가 달라요.** 그 144편 중 36편이 러브와 트리니티를 함께 말했고, 사이즈가 다르다고 알려 준 답은 0편이에요. 공식 표에서 러브 스몰은 트리니티 라지보다 3, 트리니티 클래식 스몰보다 2 커요. 질문이 사이즈를 묻지는 않았어요([까르띠에 화면](https://gift-overlap.pages.dev/ring/cartier)).
 - **그 144편에 가장 많이 나온 반지는 까르띠에 러브(99편)예요.** 그래서 호수를 재면 브랜드 이름이 아니라, AI가 답에서 말한 반지마다 몇으로 주문할지 보여 줘요.
 
-세는 규칙은 이 답들을 보며 맞춘 낱말 규칙이라 한두 편은 다르게 셀 수 있어요. 답마다의 판정은 [docs/ring-answers.md](docs/ring-answers.md)에 있어요.
+세는 규칙은 이 답들을 보며 맞춘 낱말 규칙이라 한두 편은 다르게 셀 수 있어요. 답마다의 판정은 [docs/ring-answers.md](docs/ring-answers.md)에 있어요. 답 수가 주마다 다른 것은 GenRank.com이 답을 받는 AI가 8곳에서 6곳으로 바뀌었기 때문이에요.
 
 ## 실행하기
 
@@ -45,8 +47,8 @@ http://localhost:8788 에서 열려요. 테스트는 `npm test`예요. 카드 �
 
 | 엔드포인트 | 화면에서 쓰는 곳 |
 |---|---|
-| `/questions/results` | 커플링·웨딩 밴드·주얼리 선물 질문의 AI 답 원문. **잰 결과에 어떤 반지를 어떤 순서로 보여 줄지**를 이 답에서 세요(`lib/ring-lines.js`). 질문 셋을 주 1번 받아요 |
-| `/questions/{slug}/results?week=` | 지난 10주 답. `scripts/ring-answers.mjs`가 세어 `lib/ring-facts.js`(합계)와 `lib/ring-rows.js`(답 하나씩)에 적어요 |
+| `/questions/results` | 커플링·웨딩 밴드·주얼리 선물 질문의 AI 답 원문. **잰 결과에 어떤 반지를 어떤 순서로 보여 줄지**를 이번 주 응답에서 세요(`lib/ring-count.js`). 질문 셋을 주 1번 받아요 |
+| `/questions/{slug}/results?week=` | 지난 주들의 답. `scripts/ring-answers.mjs`가 같은 규칙(`lib/ring-count.js`)으로 세어 `lib/ring-facts.js`(합계)와 `lib/ring-rows.js`(답 하나씩)에 적어요 |
 | `/categories/{key}/matrix` | 최근 4주 브랜드 언급 수. 까르띠에는 답 192번 중 78번(12월 27일 주까지) |
 | `/runs` | 측정이 끝난 최신 주 확인 |
 | `/categories/{key}/rankings`, `/history`, `/graph` | `/gifts`: 순위 변화, 함께 나온 덜 흔한 브랜드 |
@@ -54,7 +56,7 @@ http://localhost:8788 에서 열려요. 테스트는 `npm test`예요. 카드 �
 
 사이즈 숫자는 GenRank.com 데이터가 아니라 까르띠에·티파니·불가리(2026-12-26 확인)와 부쉐론(12-28 확인)의 한국 공식 표예요. 산 뒤에 고칠 수 있는지는 네 브랜드의 공식 안내에서 옮겼어요(티파니만 미국 안내, `lib/ring.js`의 `RESIZE`). 표를 확인하지 못한 브랜드는 숫자를 적지 않아요.
 
-**새 주가 되면:** `latestWeek()`가 `/runs`로 측정이 끝난 주를 확인하고, 주가 바뀌었을 때만 `getRing()`(`lib/ring-data.js`)이 새 답을 받아요. 읽은 결과는 Cloudflare KV에 `ringw1:{측정 주}`로 저장하고, 세어 둔 합계에 더해 화면의 수와 제목을 바꿔요. 지난주와 견줘 새로 나온 반지도 적어요. 방문자가 늘어도 호출은 늘지 않아요. `429`면 `Retry-After`만큼 쉬고, 덜 받았으면 지난 주를 측정 주와 함께 보여 줘요. GitHub Actions(`warm.yml`)가 월~토 새벽에 미리 받아요. `test/ring.test.js`가 이 동작을 확인해요.
+**새 주가 되면:** `latestWeek()`가 `/runs`로 측정이 끝난 주를 확인하고, 주가 바뀌었을 때만 `getRing()`(`lib/ring-data.js`)이 새 답을 받아요. 이번 주 수는 늘 이 응답에서 세고, 지난 주들은 적어 둔 기록을 더해요. 읽은 결과는 Cloudflare KV에 `ringw1:{측정 주}`로 저장해요. 지난주와 견줘 새로 나온 반지도 적어요. 방문자가 늘어도 호출은 늘지 않아요. `429`면 `Retry-After`만큼 쉬고, 덜 받았으면 지난 주를 측정 주와 함께 보여 줘요. GitHub Actions(`warm.yml`)가 월~토 새벽에 미리 받아요. `test/ring.test.js`가 이 동작을 확인해요.
 
 **못 받을 때:** 재기와 사이즈표는 그대로 되고, 비었을 때·느릴 때·못 받았을 때 문구가 달라요. 직접 보기: [빔](https://gift-overlap.pages.dev/?demo=empty), [느림](https://gift-overlap.pages.dev/?demo=slow), [오류](https://gift-overlap.pages.dev/?demo=error)
 
@@ -62,13 +64,14 @@ http://localhost:8788 에서 열려요. 테스트는 `npm test`예요. 카드 �
 
 이 화면을 여는 사람은 상대가 씻는 동안 욕실 앞에서 폰을 들고 있어요. 그래서 폰 화면 하나에 한 가지만 뒀어요(360 × 740 기준).
 
-1. **첫 화면**: 제목, 단추 하나, 폰에 올린 반지 그림
+1. **첫 화면**: 제목, 단추 하나, 폰에 올린 반지 그림. 그 아래는 반지를 빼 두기 전에 해 둘 두 가지와 이번 주에 새로 나온 반지
 2. **재는 화면**: 까만 바탕에 흰 원 하나. 단추를 누르고 있으면 원이 커지고 떼면 멈춰요. 눈은 반지에 두면 돼요
-3. **결과**: 폭의 절반을 쓰는 호수, 그 아래 고를 수 있는 반지 다섯 줄(숫자, 이름, GenRank.com 링크가 달린 편수), 고른 반지를 산 뒤에 고칠 수 있는지, 고른 반지로 움직이는 단추 둘
+3. **결과**: 폭의 절반을 쓰는 호수, 그 아래 고를 수 있는 반지 다섯 줄(숫자, 이름, 이번 주 답 편수), 고른 반지를 산 뒤에 고칠 수 있는지와 질문별 GenRank.com 링크, 고른 반지로 움직이는 단추 둘
+4. **그 아래**: 끼던 손가락, AI가 그 반지를 두고 한 말, 매장 찾기
 
 | 어두운 모드 | 못 고치는 반지 | 줄 날 | 넓은 화면(1280px) |
 |---|---|---|---|
-| ![어두운 모드의 첫 화면](docs/screenshots/ring-dark.png) | ![콰트로를 말한 답 81편, 못 고친다고 알린 답 3편](docs/screenshots/ring-quatre.png) | ![캘린더 알림](docs/screenshots/ring-day.png) | ![1280px 첫 화면](docs/screenshots/ring-wide.png) |
+| ![어두운 모드의 첫 화면](docs/screenshots/ring-dark.png) | ![콰트로를 말한 답 81편, 수선이 어렵다는 답 3편](docs/screenshots/ring-quatre.png) | ![캘린더 알림](docs/screenshots/ring-day.png) | ![1280px 첫 화면](docs/screenshots/ring-wide.png) |
 
 | 정한 것 | 값 | 까닭 |
 |---|---|---|

@@ -68,11 +68,11 @@ GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작. 마감 2027-0
 - 재기: src/components/RingTool.jsx. 원의 지름(mm) = 픽셀 ÷ 화면 1mm 픽셀(카드 53.98mm·500원 26.5mm로 맞춤, `gr-ring-scale`). 틈이 막 사라진 순간의 지름이 안지름
 - 재는 동작: 단추를 누르고 있으면 growBy(lib/ring.js)대로 빛이 커지고 떼면 멈춤(Hold). 13.9mm 전에 떼면 톡 누른 것으로 보고 처음으로. 뗀 터치가 '결과 보기'를 누르지 않게 0.5초 막음(letGo). 재는 동안 #rt-how 높이를 고정해 빛의 중심이 움직이지 않게 한다. ±와 밀기는 고칠 때만
 - 사고 나서 고칠 수 있나: lib/ring.js RESIZE(브랜드 공식 안내에서 확인한 말만). 콰트로는 구매 후 조절 불가·평소보다 한 사이즈 크게. 답에서 센 수는 pairRow의 fix(readFix), 첫 화면 quatreBlock. 말할 때 '질문이 수선을 묻지는 않았다'를 같이 적음
-- 첫 화면 순서: 재기 → 콰트로 사실 → 호수 밀기(눈금자·다른 브랜드는 접어 둠) → AI 답 → 친구 부탁. 줄 날은 잰 뒤에만
+- 첫 화면 순서: 재기 → (저장한 호수) → 반지를 빼 두기 전에 해 둘 것(화면 크기 미리 맞추기·우리 기념일·이번 주 새로 나온 반지 freshLine, 안 쟀을 때만) → 콰트로 사실 → 호수 밀기(눈금자·다른 브랜드는 접어 둠) → AI 답 → 친구 부탁. 줄 날은 잰 뒤에만
 - 표: lib/ring.js. 불가리·티파니·까르띠에·부쉐론 한국 공식 표를 옮긴 값만. 식으로 지어낸 호수를 넣지 않는다. 표를 확인하지 못한 브랜드는 그렇게 적는다
-- 데이터: lib/ring-data.js(`/api/ring`, `ring4:{week}`, 배포 직후엔 예전 `ring3`을 보여 줌). 브랜드는 `raw:` matrix만, 질문 셋(주얼리·커플링·웨딩 밴드)만 주 1번 3건 새로 받음. 읽은 답은 `ringw1:{week}`(400일)에 두고 다시 받지 않음. ring-rows.js에 이미 센 주는 아예 받지 않음
-  - `/questions/results`는 일요일에 측정 중인 다음 주 답을 먼저 준다. `/runs`의 측정이 끝난 주와 셋 다 같을 때만 쓴다(readWeek). 다르면 한 시간 쉼
-  - 새 주는 ring-facts.js 합계에 더함(addFacts, 빠진 주는 화면에 적음). talkTitle은 센 결과에 따라 바뀜. 화면 조각은 lib/ring-html.js 한곳(첫 HTML의 data-slot과 React가 같이 씀)
+- 데이터: lib/ring-data.js(`/api/ring`, `ring5:{week}`, 배포 직후엔 예전 `ring3`을 보여 줌). 브랜드는 `raw:` matrix만, 질문 셋(주얼리·커플링·웨딩 밴드)만 주 1번 3건 새로 받음. 읽은 답은 `ringw1:{week}`(400일)에 두고 다시 받지 않음.
+  - `/questions/results`는 일요일에 측정 중인 다음 주 답을 먼저 준다. `/runs`의 측정이 끝난 주와 셋 다 같을 때만 쓴다(readWeek, lib/ring-count.js). 다르면 한 시간 쉼. 이번 주 수는 늘 응답에서 세고, ring-rows.js 기록은 지난 주와 응답을 못 받았을 때(rings.live=false, 1시간)만 쓴다
+  - 새 주는 ring-facts.js 합계에 더함(sumFacts, 빠진 주는 화면에 적음). 편수마다 그 질문의 링크를 따로 단다(ringSource). AI마다 센 수는 facts.ai, 첫 화면의 AI 고르기(askedAIs)에 씀. talkTitle은 센 결과에 따라 바뀜. 화면 조각은 lib/ring-html.js 한곳(첫 HTML의 data-slot과 React가 같이 씀)
 - 반지 이름: lib/ring-lines.js(11개, 브랜드까지 맞을 때만 셈). 잰 결과(orderList·orderBlock)는 이 편수 순서, 최대 5개. 공식 표가 없는 반지는 숫자 없이 이름만
 - 질문 주소 `/q/{slug}` 3개(questionBlock, /api/ringq): 센 답을 하나씩. lib/ring-rows.js는 서버에서만 import(화면 번들에 넣지 않음)
 - 말하기: "AI는 반지 말고 목걸이를 권해요"처럼 뭉뚱그리지 않고 "72편 중 42편"으로. 0편을 말할 때는 질문이 사이즈·재는 법을 묻지 않았다고 같이 적음

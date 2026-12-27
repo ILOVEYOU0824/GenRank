@@ -8,7 +8,8 @@ const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); retu
 export const savedScale = () => { const v = read('gr-ring-scale'); return okPxPerMm(v) ? v : null; };
 export const saveScale = (v) => write('gr-ring-scale', v);
 export const savedRings = () => (Array.isArray(read('gr-ring-saved')) ? read('gr-ring-saved') : []).filter((r) => r?.id >= 13 && r.id <= 23);
-export const addRing = (r) => write('gr-ring-saved', [r, ...savedRings()].slice(0, 5));
+/** 같은 때 잰 값(at)을 다시 저장하면 바꾼 반지와 손가락으로 덮는다 */
+export const addRing = (r) => write('gr-ring-saved', [r, ...savedRings().filter((x) => x.at !== r.at)].slice(0, 5));
 export const clearRings = () => write('gr-ring-day', null) && write('gr-ring-saved', []);
 /** 적어 둔 기념일. 지난 날은 없는 것으로 본다 */
 export const savedDay = (today) => { const v = read('gr-ring-day'); return /^\d{4}-\d{2}-\d{2}$/.test(v) && v >= today ? v : null; };

@@ -112,13 +112,33 @@ html:has(.rt-dark) { scroll-padding-top: 0; }
 .od-pick b { font-size: clamp(25px, 7vw, 36px); line-height: 1.1; font-weight: 700; letter-spacing: -0.04em; white-space: nowrap; }
 .od-pick label > span { font-size: 16px; font-weight: 600; line-height: 1.25; }
 .od-pick small { display: block; font-size: 13px; font-weight: 400; color: var(--ink-2); }
-.od-pick > div > a { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; color: var(--ink-2); white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line); }
+.od-pick legend small { font-size: 14px; }
+.od-said { font-size: 14px; color: var(--ink-2); white-space: nowrap; }
 @media (max-width: 350px) { .od-pick b { font-size: 21px; } .od-pick label { column-gap: 8px; } }
 @media (max-height: 700px) { .r-out { gap: 6px; padding-block: 12px; } .r-out:not(.r-size) .fig { width: 104px; } .r-out:not(.r-size) .r-ho { font-size: 72px; } .od-pick label { min-height: 44px; } }
 .od-fix { font-size: 15px; line-height: 1.45; min-height: 2.9em; text-wrap: pretty; }
 .od-fix a { color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.od-head { margin: 18px auto 4px; max-width: 560px; font-size: 15px; color: var(--ink-2); }
+.od-week { margin: 22px auto 0; max-width: 560px; font-size: 17px; line-height: 1.5; text-wrap: pretty; }
+/* 반지를 만나기 전에 해 둘 것 */
+.r-ready ul { list-style: none; max-width: 560px; margin: 24px auto 0; padding: 0; display: grid; gap: 20px; }
+.r-ready li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.r-ready li > div { flex: 1 1 170px; }
+.r-ready b { display: block; font-size: 17px; font-weight: 600; }
+.r-ready li span { font-size: 15px; line-height: 1.45; color: var(--ink-2); }
+.r-ready input { min-height: 48px; padding: 0 14px; border: 1px solid var(--ink-2); border-radius: 12px; background: var(--bg); color: var(--ink); font: inherit; font-size: 16px; }
+.r-fresh { max-width: 560px; margin: 28px auto 0; font-size: 17px; line-height: 1.5; text-wrap: pretty; }
+.r-fresh b { font-weight: 600; }
+.r-fresh a, .od-week a { color: var(--ink-2); font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
+/* 이미 물어본 AI 고르기 */
+.od-ai { display: flex; align-items: center; justify-content: space-between; gap: 14px; max-width: 560px; margin: 18px auto 0; font-size: 15px; }
+.od-ai label { flex: none; }
+.od-ai select { min-height: 48px; min-width: 0; flex: 0 1 auto; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); font: inherit; font-size: 16px; }
+.r-sec .od-none { max-width: 560px; margin-inline: auto; text-align: left; }
+.r-before .od-says { margin: 24px 0 0; }
+.qt-ai { margin-top: 14px; font-size: 17px; line-height: 1.5; text-wrap: pretty; }
 .od-src { margin-top: 10px; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
-.od-src a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.od-src a, .r-sec .od-none a, .od-pick legend a { margin-right: 0; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .od-shop { display: flex; flex-wrap: wrap; align-items: center; column-gap: 18px; font-size: 15px; color: var(--ink-2); }
 .od-shop a { display: inline-flex; align-items: center; min-height: 44px; }
 .r-sec .od, .r-sec .od-src, .r-sec .od-shop { max-width: 560px; margin-inline: auto; }
@@ -133,7 +153,7 @@ html:has(.rt-dark) { scroll-padding-top: 0; }
 .r-before .sec-title { margin-bottom: 24px; }
 .r-before > .r-note { text-align: left; }
 .r-h { font-size: clamp(34px, 9vw, 56px); line-height: 1.12; font-weight: 700; letter-spacing: -0.03em; }
-.r-mm { font-size: 19px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 12px; }
+.r-mm { font-size: 17px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 12px; }
 .r-size .r-mm { justify-content: center; }
 .r-mm .linkish { font-size: 15px; }
 .r-ho small { font-size: 0.36em; letter-spacing: -0.03em; margin-left: 0.12em; }
@@ -191,7 +211,7 @@ html:has(.rt-dark) { scroll-padding-top: 0; }
 .sz-rest ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; }
 .sz-rest li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 14px; align-items: baseline; font-size: 15px; }
 .sz-rest li > a { padding: 11px 0; }
-.sz-rest li > a:first-child { color: var(--ink); font-weight: 600; }
+.sz-rest li > span { color: var(--ink); font-weight: 600; }
 .sz-rest li > a:nth-child(2) { color: var(--ink-2); }
 @media (max-width: 350px) { .sz-rest li { font-size: 14px; gap: 8px; } }
 .sz-foot { margin-top: 18px; font-size: 13px; line-height: 1.55; color: var(--ink-2); }
@@ -260,6 +280,7 @@ html:has(.rt-dark) { scroll-padding-top: 0; }
 .br-add b { white-space: nowrap; }
 .br-t { width: 100%; max-width: 640px; margin: 28px auto 0; border-collapse: collapse; font-size: 16px; }
 .br-t th, .br-t td { padding: 0 8px 0 0; height: 46px; text-align: left; font-weight: 400; }
+.br-t td { white-space: nowrap; }
 .br-t thead th { font-size: 13px; color: var(--ink-2); }
 .br-t tbody tr:nth-child(odd) > * { background: var(--tile); }
 .br-t tbody tr > :first-child { padding-left: 14px; border-radius: 12px 0 0 12px; }

@@ -14,7 +14,7 @@ import Room from './pages/Room.jsx';
 import { Logo, LogoRing } from './icons.jsx';
 
 function NotFound() {
-  useEffect(() => { document.title = '없는 페이지 | 선물 겹침 방지기'; }, []);
+  useEffect(() => { document.title = '없는 페이지 | 빼 둔 반지'; }, []);
   return (
     <section className="oops page-oops" role="alert">
       <h1>찾는 페이지가 없어요.</h1>

@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { BRANDS, BULGARI, HO_PAGES, MAX_MM, MIN_MM, RULER_MM, TIFFANY, cartierSpan, growBy, idOfHo, memoText, middle, refit, rulerOf, sizesOf } from '../lib/ring.js';
-import { brandPageBlock, orderBlock, orderRings, orderSource, priceUrl, quatreBlock, questionBlock, pairBlock, rulerBlock, sizesBlock, tableGaps, talkBlock, talkTitle, weekLine } from '../lib/ring-html.js';
+import { brandPageBlock, askedAIs, freshLine, keptLine, orderBlock, orderRings, priceUrl, ringSource, saysBlock, quatreBlock, questionBlock, pairBlock, rulerBlock, sizesBlock, tableGaps, talkBlock, talkTitle, weekLine } from '../lib/ring-html.js';
 import { RING_FACTS } from '../lib/ring-facts.js';
 import { readAnswer, readFix, readPair } from '../lib/ring-answers.js';
-import { addFacts, getQuestion, getRing, readWeek, ringBrands } from '../lib/ring-data.js';
+import { getQuestion, getRing, ringBrands } from '../lib/ring-data.js';
+import { readWeek, sumFacts, sumWeek } from '../lib/ring-count.js';
 import { askText, readRings, ringsFor } from '../lib/ring-lines.js';
 import { PAIR_QUESTIONS, QUESTIONS, RING_QUESTION } from '../lib/ring-question.js';
 import { RING_ROWS } from '../lib/ring-rows.js';
@@ -90,14 +91,44 @@ test('이번 주 데이터: 주 1번만 받고, 실패하면 지난 주를 보�
   assert.equal(next.state, 'stale');
 });
 
-test('세어 둔 주는 답을 다시 받지 않는다 (일요일에 다음 주 답이 먼저 와도 섞이지 않는다)', async () => {
+test('이번 주 응답을 못 받으면 기록으로 보여 주고 한 시간 뒤 다시 받는다', async () => {
   const kv = memoryKV(() => NOW), week = RING_FACTS.to;
   await kv.putJSON('runs:state', { week_start: week, checked_at: NOW });
   await kv.putJSON(`raw:products-fashion-jewelry:${week}`, { matrix: { surfaces: [{}], rows: [{ name: '티파니', slug: 't', rank: 1, total: { mentions: 2, trials: 8 }, cells: [{ mentions: 2 }] }] } });
-  const got = await getRing({ kv, apiKey: 'k', fetch: async () => { throw new Error('부르면 안 된다'); }, now: NOW });
-  assert.deepEqual([got.state, got.talk.week_start, got.facts.answers], ['fresh', week, RING_FACTS.answers]);
+  const got = await getRing({ kv, apiKey: 'k', fetch: async () => { throw new Error('막힘'); }, now: NOW });
+  assert.deepEqual([got.state, got.talk.week_start, got.facts.answers, got.rings.live], ['fresh', week, RING_FACTS.answers, false]);
   assert.equal(got.talk.answers, RING_ROWS[RING_QUESTION].filter((r) => r.week === week).length);
   assert.ok(got.talk.lines[0].away && got.rings.n.love > 0);
+});
+
+test('기록이 있는 주라도 이번 주 수는 응답에서 센다', async () => {
+  const kv = memoryKV(() => NOW), week = RING_FACTS.to;
+  await kv.putJSON('runs:state', { week_start: week, checked_at: NOW });
+  await kv.putJSON(`raw:products-fashion-jewelry:${week}`, { matrix: { surfaces: [{}], rows: [{ name: '티파니', slug: 't', rank: 1, total: { mentions: 2, trials: 8 }, cells: [{ mentions: 2 }] }] } });
+  const res = (text) => ({ week_start: week, models: [{ model_id: 'a', name: '새 AI' }], responses: [{ model_id: 'a', response_text: text }] });
+  let calls = 0;
+  const deps = { kv, apiKey: 'k', now: NOW, fetch: async () => { calls += 1; return Response.json({ results: [res('목걸이가 좋아요.'), res('쇼메가 좋아요.'), res('불가리 비제로원 반지는 굵은 띠가 겹친 모양이라 눈에 띄어요.')] }); } };
+  const got = await getRing(deps);
+  assert.deepEqual([got.rings.n, got.rings.answers, got.rings.live, calls], [{ bzero: 1 }, 2, true, 1]);
+  const was = RING_ROWS[RING_QUESTION].filter((r) => r.week === week).length;
+  assert.equal(got.facts.answers, RING_FACTS.answers - was + 1);
+  assert.equal(got.rings.says.bzero.ai, '새 AI');
+  const s = sizesOf(idOfHo(11)), first = orderRings(s, got)[0];
+  assert.deepEqual([first.id, first.said], ['bzero', '이번 주 1편']);
+  const src = ringSource(first, got);
+  for (const q of PAIR_QUESTIONS) assert.ok(src.includes(`/ko-kr/q/${q.slug}"`)); // 편수마다 그 질문으로
+  assert.ok(src.includes('커플링 답 1편 중 0편') && src.includes('웨딩 밴드 답 1편 중 1편') && saysBlock(first, got).includes(`/ko-kr/q/${PAIR_QUESTIONS[1].slug}`));
+  assert.deepEqual(askedAIs(got), ['새 AI']);
+  await getRing(deps);
+  assert.equal(calls, 1);
+});
+
+test('AI를 고르면 그 AI가 말한 반지와 편수만 나온다', () => {
+  const s = sizesOf(idOfHo(11));
+  for (const a of RING_FACTS.ai) for (const r of orderRings(s, null, a.name)) assert.equal(r.said, `${a.answers}편 중 ${a.rings[r.id]}편`);
+  const all = PAIR_QUESTIONS.flatMap((q) => RING_ROWS[q.slug]);
+  for (const a of RING_FACTS.ai) assert.equal(a.rings.quatre ?? 0, all.filter((r) => r.ai === a.name && r.rings?.includes('quatre')).length);
+  for (const id of Object.keys(RING_FACTS.rings)) assert.equal(PAIR_QUESTIONS.reduce((n, q) => n + (RING_FACTS.by[q.slug].rings[id] ?? 0), 0), RING_FACTS.rings[id]);
 });
 
 test('부탁 링크: 숫자는 부탁한 사람과 잰 사람만 보고, 먼저 잰 사람만 고친다', async () => {
@@ -127,7 +158,7 @@ test('첫 HTML: 첫 화면과 호수 화면에 이번 주 숫자와 출처가 �
   const kv = memoryKV(() => NOW);
   assert.deepEqual((await firstPage(kv, new URL('https://x.test/'), NOW)).boot, {});
   await kv.putJSON('runs:state', { week_start: '2026-12-20', checked_at: NOW });
-  await kv.putJSON('ring4:2026-12-20', { week_start: '2026-12-20', whole: true, window: null, talk: null, brands: [{ name: 'Cartier', slug: 'cartier', mentions: 78, trials: 192, on: 6, surfaces: 6, table: 'cartier' }] });
+  await kv.putJSON('ring5:2026-12-20', { week_start: '2026-12-20', whole: true, window: null, talk: null, brands: [{ name: 'Cartier', slug: 'cartier', mentions: 78, trials: 192, on: 6, surfaces: 6, table: 'cartier' }] });
   const home = await firstPage(kv, new URL('https://x.test/'), NOW);
   assert.ok(home.slots.sizes.includes('답 192번 중 78번') && /출처: <a [^>]+>GenRank\.com/.test(home.slots.talk) && home.slots.order.includes('까르띠에 러브') && home.slots['quatre-h'].includes('못 고쳐요') && home.slots.quatre.includes('boucheron.com/ko/'));
   const p = await firstPage(kv, new URL('https://x.test/ring/14'), NOW);
@@ -162,12 +193,12 @@ test('반지 이름 세기: 브랜드가 맞을 때만, 다른 반지 이름과 
 test('재자마자 보는 답: 답에서 많이 나온 반지부터, 표가 없으면 숫자를 지어내지 않는다', () => {
   const s = sizesOf(idOfHo(11));
   const facts = { ...RING_FACTS, rings: { trinity: 9, bzero: 40, love: 20, quatre: 50, t: 5, bee: 3 } };
-  const html = orderBlock(s, { facts, rings: { answers: 12, n: { love: 8, bzero: 3 } } });
+  const html = orderBlock(s, { week_start: '2026-12-27', facts, rings: { answers: 12, n: { love: 8, bzero: 3 } } });
   const at = (t) => html.indexOf(t);
-  assert.ok(at('불가리 비제로원') < at('까르띠에 러브') && at('까르띠에 러브') < at('까르띠에 트리니티') && at('까르띠에 트리니티') < at('티파니 T'));
+  assert.ok(at('/ring/cartier') < at('/ring/bulgari') && at('/ring/bulgari') < at('/ring/boucheron'));
   assert.ok(html.includes('>51<') && html.includes('>52<') && html.includes('>49~50<') && html.includes('>5.5<'));
-  assert.ok(html.includes('AI 답 40편') && html.includes('쇼메 비 마이 러브(3편)') && html.includes('이번 주 답 12편에서는 까르띠에 러브가 8편') && html.includes('GenRank.com'));
-  assert.ok(orderSource({ facts }).includes('GenRank.com') && orderRings(s, { facts })[0].num === '52' && orderRings(s, { facts })[1].num === '51');
+  assert.ok(html.includes('이번 주 3편') && html.includes('쇼메 비 마이 러브(10주 합계 3편)') && html.includes('2026년 12월 27일 주 답 12편에서는 까르띠에 러브가 8편') && html.includes('GenRank.com'));
+  assert.ok(ringSource({ id: 'love' }, { facts }).includes('GenRank.com') && orderRings(s, { facts })[0].num === '52' && orderRings(s, { facts })[1].num === '51');
   assert.ok(!orderBlock(sizesOf(13), { facts }).includes('>티파니 T<'));
   assert.ok(ringsFor(s, facts.rings).every((r) => (r.table ? r.num : r.num === null)));
   assert.ok(orderBlock(s, null).includes(`${RING_FACTS.pair.answers}편`)); // 데이터를 못 받아도 저장해 둔 합계
@@ -220,8 +251,8 @@ test('이번 주 답이 덜 왔으면 저장하지 않고 한 시간 쉬고, 받
 });
 
 test('답을 못 받은 주가 끼면 몇 주 빠졌는지 알린다', () => {
-  const w = { week: NEXT2, talk: { answers: 1, need: 0, away: 0, how: 0, measure: 0 }, pair: { answers: 2, both: 0, warn: 0 }, rings: {} };
-  const facts = addFacts(RING_FACTS, [null, w]);
+  const rows = () => Object.fromEntries(Object.keys(QUESTIONS).map((slug) => [slug, [{ ai: 'a' }]]));
+  const facts = sumFacts([sumWeek(NEXT2, rows()), null, sumWeek(RING_FACTS.to, rows())]);
   assert.equal(facts.missed, 1);
   assert.ok(talkBlock({ facts }).includes('1주는 답을 받지 못해 빠졌어요'));
 });
@@ -236,7 +267,7 @@ test('콰트로: 고칠 수 없다고 알린 답만 세고, 공식 안내대로 
   assert.ok(all.filter((r) => r.fix).every((r) => r.rings.includes('quatre')));
   assert.deepEqual(sizesOf(idOfHo(11)).boucheron, { usual: 51, quatre: 52 });
   assert.equal(sizesOf(MAX_MM).boucheron?.quatre ?? 71, 71);
-  const html = quatreBlock({ facts: { ...RING_FACTS, pair: { answers: 9, both: 1, warn: 0 } } }); // fix가 없는 예전 저장본
+  const html = quatreBlock({ facts: { ...RING_FACTS, by: undefined, pair: { answers: 9, both: 1, warn: 0 } } }); // 질문마다 센 수가 없는 예전 저장본
   assert.ok(html.includes(`${RING_FACTS.rings.quatre}편`) && html.includes(`${RING_FACTS.pair.fix}편`) && html.includes('GenRank.com'));
 });
 
@@ -256,7 +287,7 @@ test('러브와 트리니티: 화면 숫자는 까르띠에 표와 센 결과 �
 test('브랜드 주소: 표를 확인한 세 곳만, 제목·첫 HTML·sitemap에 있다', async () => {
   const kv = memoryKV(() => NOW);
   await kv.putJSON('runs:state', { week_start: '2026-12-20', checked_at: NOW });
-  await kv.putJSON('ring4:2026-12-20', { week_start: '2026-12-20', whole: true, window: null, talk: null, brands: [{ name: 'Cartier', slug: 'cartier', mentions: 78, trials: 192, on: 6, surfaces: 6, table: 'cartier' }] });
+  await kv.putJSON('ring5:2026-12-20', { week_start: '2026-12-20', whole: true, window: null, talk: null, brands: [{ name: 'Cartier', slug: 'cartier', mentions: 78, trials: 192, on: 6, surfaces: 6, table: 'cartier' }] });
   const map = await sitemap(kv, 'https://x.test');
   for (const [t, name] of Object.entries(BRANDS)) {
     assert.ok(metaFor(`/ring/${t}`, 'https://x.test').title.startsWith(name));
@@ -264,7 +295,7 @@ test('브랜드 주소: 표를 확인한 세 곳만, 제목·첫 HTML·sitemap�
     assert.ok(p.kind === 'ring' && p.html.includes(`${name} 공식 사이즈표`));
     assert.ok(map.includes(`/ring/${t}<`));
   }
-  assert.ok(brandPageBlock('cartier', await kv.getJSON('ring4:2026-12-20')).includes('답 192번 중 <b class="num">78번</b>'));
+  assert.ok(brandPageBlock('cartier', await kv.getJSON('ring5:2026-12-20')).includes('답 192번 중 <b class="num">78번</b>'));
   assert.equal(metaFor('/ring/chanel', 'https://x.test').status, 404);
   assert.equal(metaFor('/ring/constructor', 'https://x.test').status, 404);
 });
@@ -296,10 +327,6 @@ test('캘린더 알림: 네 주 전, 가까우면 내일. 틀린 날은 거절�
 });
 
 test('새 주 답을 세어 합계에 더한다. 같은 주를 두 번 세지 않는다', async () => {
-  const one = { week: NEXT, talk: { answers: 7, need: 5, away: 4, how: 1, measure: 1 }, pair: { answers: 14, both: 3, warn: 1 } };
-  const f = addFacts(RING_FACTS, [one, null, { ...one, week: RING_FACTS.to }]);
-  assert.deepEqual([f.answers, f.away, f.measure, f.weeks, f.to, f.pair.answers, f.pair.warn], [RING_FACTS.answers + 7, RING_FACTS.away + 4, RING_FACTS.measure + 1, RING_FACTS.weeks + 1, NEXT, RING_FACTS.pair.answers + 14, RING_FACTS.pair.warn + 1]);
-
   const kv = memoryKV(() => NOW), week = NEXT;
   await kv.putJSON('runs:state', { week_start: week, checked_at: NOW });
   await kv.putJSON(`raw:products-fashion-jewelry:${week}`, { matrix: { surfaces: [{}], rows: [{ name: '티파니', slug: 't', rank: 1, total: { mentions: 2, trials: 8 }, cells: [{ mentions: 2 }] }] } });
@@ -337,7 +364,10 @@ test('반지 줄: AI가 말한 이름 그대로 적고, 모델과 숫자를 나�
   const s = sizesOf(idOfHo(11)), html = orderBlock(s, null), rows = orderRings(s, null);
   assert.ok(!html.includes('까르띠에 러브 스몰') && html.includes('스몰 모델 기준'));
   assert.equal(rows.find((r) => r.id === 'trinity').note, '라지 49, 클래식 스몰 50');
-  for (const li of html.match(/<li>.*?<\/li>/g)) assert.ok(li.includes('https://www.genrank.com/ko-kr/q/') && li.includes('가격 보기'));
+  const by = Object.fromEntries(PAIR_QUESTIONS.map((q) => [q.slug, { answers: 6, rings: { love: 3 } }]));
+  const week = orderBlock(s, { week_start: NEXT, facts: RING_FACTS, rings: { answers: 12, n: { love: 6 }, by } });
+  for (const li of week.match(/<li>.*?<\/li>/g)) assert.ok(PAIR_QUESTIONS.every((q) => li.includes(`https://www.genrank.com/ko-kr/q/${q.slug}"`)) && li.includes('가격 보기'));
+  assert.ok(week.includes('커플링 3편') && week.includes('웨딩 밴드 3편'));
   assert.ok(decodeURIComponent(priceUrl(rows[0])).includes('까르띠에 러브 반지 52'));
   assert.ok(decodeURIComponent(priceUrl(rows.find((r) => r.id === 'trinity'))).endsWith('까르띠에 트리니티 반지'));
 });
@@ -348,6 +378,14 @@ test('문의 글: 고른 반지와 숫자가 들어가고, 시범으로 잰 값�
   assert.ok(love.startsWith('까르띠에 러브 반지를 찾고 있어요. 사이즈: 52(스몰 모델 기준)') && love.includes('끼던 약지 반지') && love.includes('국내 11호') && love.includes('교환'));
   assert.ok(askText(s, of('trinity')).includes('사이즈: 라지 49, 클래식 스몰 50'));
   assert.ok(askText(s, of('love'), { demo: true }).startsWith('[시범 반지로'));
+});
+
+test('첫 화면의 이번 주 한 줄과 저장한 반지: 조사와 링크, 데이터가 없을 때', () => {
+  const d = { week_start: NEXT, rings: { answers: 12, n: { love: 10, milgrain: 2 } }, prev: { answers: 12, n: { love: 8 } } };
+  assert.ok(freshLine(d).includes('<b>티파니 밀그레인이에요.</b>') && PAIR_QUESTIONS.every((q) => freshLine(d).includes(`/ko-kr/q/${q.slug}`)));
+  assert.ok(freshLine({ ...d, prev: d.rings }).includes('12편 중 10편이 말했어요'));
+  assert.ok(keptLine({ ring: 'quatre' }, d).startsWith('저장한 부쉐론 콰트로는 이번 주 답 12편 중 0편이 말했어요(지난주는 12편 중 0편). <b>콰트로는 구매 후'));
+  assert.deepEqual([freshLine(null), keptLine(null, d), keptLine({ ring: 'love' }, null)], ['', '', '']);
 });
 
 test('이번 주에 달라진 것: 지난주 수와 견주고, 새로 나온 반지만 적는다', () => {

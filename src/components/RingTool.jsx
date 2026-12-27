@@ -78,12 +78,16 @@ export default function RingTool({ children, doneLabel = '결과 보기', onDone
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // 단계가 바뀌면 새 안내부터 읽히게
   useEffect(() => { if (moved.current) copy.current?.focus({ preventScroll: true }); moved.current = true; }, [mode]);
-  // 재는 동안 화면이 꺼지지 않게 (지원하는 브라우저만)
+  // 재는 동안 화면이 꺼지지 않게 (지원하는 브라우저만). 다른 앱에 다녀오면 풀리므로 돌아올 때 다시 요청한다
+  const working = mode !== 'intro';
   useEffect(() => {
+    if (!working) return undefined;
     let lock = null, gone = false;
-    navigator.wakeLock?.request('screen').then((l) => { if (gone) l.release(); else lock = l; }).catch(() => {});
-    return () => { gone = true; lock?.release().catch(() => {}); };
-  }, []);
+    const ask = () => { if (document.visibilityState === 'visible') navigator.wakeLock?.request('screen').then((l) => { if (gone) l.release(); else lock = l; }).catch(() => {}); };
+    ask();
+    document.addEventListener('visibilitychange', ask);
+    return () => { gone = true; document.removeEventListener('visibilitychange', ask); lock?.release().catch(() => {}); };
+  }, [working]);
 
   function change(v) {
     const next = clampMm(v);
@@ -111,7 +115,8 @@ export default function RingTool({ children, doneLabel = '결과 보기', onDone
   const px = draft ?? scale;
   function openFit(m) { setDraft(scale); setMode(m); }
   function saveFit() {
-    if (okPxPerMm(px)) { setScale(px); setFitted(true); saveScale(px); }
+    if (!okPxPerMm(px)) return;
+    setScale(px); setFitted(true); saveScale(px);
     setDraft(null);
     if (onFit) onFit(px); else setMode('measure');
   }
@@ -124,7 +129,7 @@ export default function RingTool({ children, doneLabel = '결과 보기', onDone
         <div className="btns">
           <button type="button" className="btn" onClick={() => (cardFirst && !fitted ? openFit('card') : setMode('measure'))}>{startLabel}</button>
         </div>
-        <button type="button" className="linkish rt-try" onClick={() => { setDemo(true); setMode('measure'); }}>반지 없이 해 보기</button>
+        <button type="button" className="linkish rt-try" onClick={() => { setDemo(true); setMode('measure'); }}>시범 반지로 해 보기</button>
         <div className="rt-photo">
           <img src="/img/phone-fit.webp" width="890" height="1030" fetchPriority="high" alt="폰 화면의 밝은 원 위에 금반지를 올린 모습. 원이 반지 안쪽을 꽉 채우자 화면에 14호라고 나온다" />
           <img className="rt-gap" src="/img/phone-gap.webp" width="890" height="1030" alt="" fetchPriority="high" />
@@ -174,7 +179,7 @@ export default function RingTool({ children, doneLabel = '결과 보기', onDone
           </div>
           <div className="rt-links">
             <button type="button" onClick={() => openFit('card')}>{fitted ? '화면 크기 다시 맞추기' : '카드로 화면 크기 맞추기'}</button>
-            <button type="button" onClick={() => { setDemo(!demo); change(MIN_MM); setHeld(false); if (demo && !fitted && cardFirst) openFit('card'); }}>{demo ? '시범 반지 치우기' : '반지 없이 해 보기'}</button>
+            <button type="button" onClick={() => { setDemo(!demo); change(MIN_MM); setHeld(false); if (demo && !fitted && cardFirst) openFit('card'); }}>{demo ? '시범 반지 치우기' : '시범 반지로 해 보기'}</button>
           </div>
         </div>
       )}

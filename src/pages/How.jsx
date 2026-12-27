@@ -10,7 +10,7 @@ import { pairQuestionUrls, questionUrl } from '../../lib/ring-html.js';
 import { useApi, weekLabel } from '../lib.js';
 
 export default function How() {
-  useEffect(() => { document.title = '계산 방법 | 선물 겹침 방지기'; }, []);
+  useEffect(() => { document.title = '계산 방법 | 빼 둔 반지'; }, []);
   const { data, status } = useApi('/api/status');
   const surfaces = data?.surfaces;
   const S = surfaces?.length;

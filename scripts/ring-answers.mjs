@@ -5,7 +5,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { answerRow, pairRow } from '../lib/ring-answers.js';
-import { countRings } from '../lib/ring-lines.js';
+import { sumFacts, sumWeek } from '../lib/ring-count.js';
 import { PAIR_QUESTIONS, RING_QUESTION } from '../lib/ring-question.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -39,16 +39,10 @@ const rows = await read(RING_QUESTION, answerRow);
 const pairs = [];
 for (const q of PAIR_QUESTIONS) pairs.push(...(await read(q.slug, pairRow)).map((r) => ({ ...r, q })));
 const both = pairs.filter((r) => r.pair);
-const n = (k) => rows.filter((r) => r[k]).length;
-const facts = {
-  from: rows[0].week, to: rows.at(-1).week, weeks: new Set(rows.map((r) => r.week)).size, answers: rows.length,
-  need: n('need'), away: n('away'), how: n('how'), measure: n('measure'),
-  pair: { answers: pairs.length, both: both.length, warn: both.filter((r) => r.warn).length, fix: pairs.filter((r) => r.fix).length },
-  rings: countRings(pairs.map((r) => r.rings)),
-};
-writeFileSync(`${ROOT}lib/ring-facts.js`, `// scripts/ring-answers.mjs가 만든다. 근거는 docs/ring-answers.md\nexport const RING_FACTS = ${JSON.stringify(facts)};\n`);
 const slim = ({ q, ...r }) => Object.fromEntries(Object.entries(r).filter(([, v]) => v && v.length !== 0));
 const bySlug = { [RING_QUESTION]: rows.map(slim), ...Object.fromEntries(PAIR_QUESTIONS.map((q) => [q.slug, pairs.filter((r) => r.q === q).map(slim)])) };
+const facts = sumFacts(weeks.map((w) => { const of = Object.fromEntries(Object.entries(bySlug).map(([slug, l]) => [slug, l.filter((r) => r.week === w)])); return Object.values(of).every((l) => l.length) ? sumWeek(w, of) : null; }));
+writeFileSync(`${ROOT}lib/ring-facts.js`, `// scripts/ring-answers.mjs가 만든다. 근거는 docs/ring-answers.md\nexport const RING_FACTS = ${JSON.stringify(facts)};\n`);
 writeFileSync(`${ROOT}lib/ring-rows.js`, `// scripts/ring-answers.mjs가 만든다. 질문마다 답 하나씩: 주, AI, 판정, 답 속 문장(90자까지)\nexport const RING_ROWS = ${JSON.stringify(bySlug, null, 0).replace(/\},\{/g, '},\n{')};\n`);
 const cut = (s) => (s && s.length > 70 ? `${s.slice(0, 70)}…` : s ?? '').replace(/\|/g, ' ');
 writeFileSync(`${ROOT}docs/ring-answers.md`, `# AI는 반지 호수를 어떻게 말하나
