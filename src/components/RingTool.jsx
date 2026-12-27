@@ -55,10 +55,10 @@ function Range({ id, label, value, min, max, step, onChange, text }) {
   );
 }
 
-export default function RingTool({ children, doneLabel = '결과 보기', onDone, onHide, busy = false, autoDemo = false, intro = false, startLabel = '반지 재기', cardFirst = false, onFit = null }) {
+export default function RingTool({ children, doneLabel = '결과 보기', onDone, onHide, busy = false, autoDemo = false, intro = false, startLabel = '반지 재기', cardFirst = false, onFit = null, fitWith = 'card' }) {
   const [scale, setScale] = useState(guessPxPerMm()); // 화면 1mm가 몇 px인지
   const [fitted, setFitted] = useState(false);
-  const [mode, setMode] = useState(onFit ? 'card' : intro ? 'intro' : 'measure'); // intro | card | coin | measure
+  const [mode, setMode] = useState(onFit ? fitWith : intro ? 'intro' : 'measure'); // intro | card | coin | measure
   const copy = useRef(null);
   const moved = useRef(false);
   const [mm, setMm] = useState(MIN_MM);

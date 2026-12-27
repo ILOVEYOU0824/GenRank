@@ -10,7 +10,11 @@ export const saveScale = (v) => write('gr-ring-scale', v);
 export const savedRings = () => (Array.isArray(read('gr-ring-saved')) ? read('gr-ring-saved') : []).filter((r) => r?.id >= 13 && r.id <= 23);
 /** 같은 때 잰 값(at)을 다시 저장하면 바꾼 반지와 손가락으로 덮는다 */
 export const addRing = (r) => write('gr-ring-saved', [r, ...savedRings().filter((x) => x.at !== r.at)].slice(0, 5));
-export const clearRings = () => write('gr-ring-day', null) && write('gr-ring-saved', []);
+/** 화면 크기를 맞추기 전에 잰 값. 카드가 없어 탭을 닫아도 일주일 안에 다시 열면 이어서 바로잡는다 */
+const ROUGH_KEEP = 7 * 86400_000;
+export const savedRough = () => (Array.isArray(read('gr-ring-rough')) ? read('gr-ring-rough') : []).filter((r) => r?.mm >= 13 && r.mm <= 23 && okPxPerMm(r.scale) && r.at > Date.now() - ROUGH_KEEP).map(({ mm, at, scale }) => ({ mm, at, scale, demo: null, fitted: false }));
+export const saveRough = (runs) => write('gr-ring-rough', runs);
+export const clearRings = () => write('gr-ring-rough', []) && write('gr-ring-day', null) && write('gr-ring-saved', []);
 /** 적어 둔 기념일. 지난 날은 없는 것으로 본다 */
 export const savedDay = (today) => { const v = read('gr-ring-day'); return /^\d{4}-\d{2}-\d{2}$/.test(v) && v >= today ? v : null; };
 export const saveDay = (v) => write('gr-ring-day', v);

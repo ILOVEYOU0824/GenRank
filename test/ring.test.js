@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { BRANDS, BULGARI, HO_PAGES, MAX_MM, MIN_MM, RULER_MM, TIFFANY, cartierSpan, growBy, idOfHo, memoText, middle, refit, rulerOf, sizesOf } from '../lib/ring.js';
-import { brandPageBlock, askedAIs, freshLine, keptLine, orderBlock, orderRings, priceUrl, ringSource, saysBlock, quatreBlock, questionBlock, pairBlock, rulerBlock, sizesBlock, tableGaps, talkBlock, talkTitle, weekLine } from '../lib/ring-html.js';
+import { brandPageBlock, askedAIs, freshLine, keptLine, orderBlock, orderNote, orderRings, priceUrl, ringSource, saysBlock, quatreBlock, questionBlock, pairBlock, rulerBlock, sizesBlock, tableGaps, talkBlock, talkTitle, weekLine } from '../lib/ring-html.js';
 import { RING_FACTS } from '../lib/ring-facts.js';
 import { readAnswer, readFix, readPair } from '../lib/ring-answers.js';
 import { getQuestion, getRing, ringBrands } from '../lib/ring-data.js';
@@ -101,6 +101,24 @@ test('이번 주 응답을 못 받으면 기록으로 보여 주고 한 시간 �
   assert.ok(got.talk.lines[0].away && got.rings.n.love > 0);
 });
 
+test('GenRank.com이 예전에 계산한 답이라고 하면 화면에 알리고 한 시간 뒤 다시 받는다', async () => {
+  let at = NOW, calls = 0, old = '1';
+  const kv = memoryKV(() => at), week = RING_FACTS.to;
+  const res = (text) => ({ week_start: week, models: [{ model_id: 'a', name: '새 AI' }], responses: [{ model_id: 'a', response_text: text }] });
+  const get = async () => {
+    await kv.putJSON('runs:state', { week_start: week, checked_at: at });
+    await kv.putJSON(`raw:products-fashion-jewelry:${week}`, { matrix: { surfaces: [{}], rows: [{ name: '티파니', slug: 't', rank: 1, total: { mentions: 2, trials: 8 }, cells: [{ mentions: 2 }] }] } });
+    return getRing({ kv, apiKey: 'k', now: at, fetch: async () => { calls += 1; return Response.json({ results: [res('목걸이가 좋아요.'), res('쇼메가 좋아요.'), res('까르띠에 러브 반지가 좋아요.')] }, { headers: old ? { 'X-GenRank-Stale': old } : {} }); } });
+  };
+  const first = await get();
+  assert.ok(first.rings.stale && orderNote(sizesOf(16.3), first).includes('예전에 계산해 둔 답'));
+  await get();
+  assert.equal(calls, 1);
+  at += 3601_000; old = null;
+  const next = await get();
+  assert.deepEqual([next.rings.stale, calls, orderNote(sizesOf(16.3), next).includes('예전에')], [false, 2, false]);
+});
+
 test('기록이 있는 주라도 이번 주 수는 응답에서 센다', async () => {
   const kv = memoryKV(() => NOW), week = RING_FACTS.to;
   await kv.putJSON('runs:state', { week_start: week, checked_at: NOW });
@@ -163,7 +181,7 @@ test('첫 HTML: 첫 화면과 호수 화면에 이번 주 숫자와 출처가 �
   assert.ok(home.slots.sizes.includes('답 192번 중 78번') && /출처: <a [^>]+>GenRank\.com/.test(home.slots.talk) && home.slots.order.includes('까르띠에 러브') && home.slots['quatre-h'].includes('못 고쳐요') && home.slots.quatre.includes('boucheron.com/ko/'));
   const p = await firstPage(kv, new URL('https://x.test/ring/14'), NOW);
   assert.equal(p.kind, 'ring');
-  assert.ok(p.html.includes('14호') && p.html.includes('답 192번 중 78번') && p.html.includes('15호예요'));
+  assert.ok(p.html.includes('14호') && p.html.includes('답 192번 중 78번') && p.html.includes('15호로 적어요'));
 });
 
 test('AI 답 읽기: 사이즈 때문에 다른 주얼리를 권한 답, 러브와 트리니티를 함께 권한 답', () => {
@@ -302,7 +320,7 @@ test('브랜드 주소: 표를 확인한 세 곳만, 제목·첫 HTML·sitemap�
 
 test('눈금자: 숫자 자리는 공식 표의 둘레 그대로이고, 줄마다 하나만 걸린다', () => {
   const rows = rulerOf(16.3);
-  assert.deepEqual(rows.map((r) => r.marks.filter((m) => m.on).map((m) => m.n)), [[11], [5.5], [51], [52], [49]]);
+  assert.deepEqual(rows.map((r) => r.marks.filter((m) => m.on).map((m) => m.n)), [[11], [5.5], [51], [52], [49], [52]]);
   const b = rows[0].marks.find((m) => m.n === 14);
   assert.ok(Math.abs(b.at - (50 + ((54.4 / Math.PI - 16.3) / RULER_MM) * 100)) < 1e-9);
   // 작은 글씨 숫자와 큰 숫자가 겹치지 않게 순서가 지켜진다
@@ -383,7 +401,7 @@ test('문의 글: 고른 반지와 숫자가 들어가고, 시범으로 잰 값�
 test('첫 화면의 이번 주 한 줄과 저장한 반지: 조사와 링크, 데이터가 없을 때', () => {
   const d = { week_start: NEXT, rings: { answers: 12, n: { love: 10, milgrain: 2 } }, prev: { answers: 12, n: { love: 8 } } };
   assert.ok(freshLine(d).includes('<b>티파니 밀그레인이에요.</b>') && PAIR_QUESTIONS.every((q) => freshLine(d).includes(`/ko-kr/q/${q.slug}`)));
-  assert.ok(freshLine({ ...d, prev: d.rings }).includes('12편 중 10편이 말했어요'));
+  assert.ok(freshLine({ ...d, prev: d.rings }).includes('답 12편에서 가장 많이 나온 반지는 <b>까르띠에 러브예요.</b> 10편이 말했어요'));
   assert.ok(keptLine({ ring: 'quatre' }, d).startsWith('저장한 부쉐론 콰트로는 이번 주 답 12편 중 0편이 말했어요(지난주는 12편 중 0편). <b>콰트로는 구매 후'));
   assert.deepEqual([freshLine(null), keptLine(null, d), keptLine({ ring: 'love' }, null)], ['', '', '']);
 });

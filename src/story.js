@@ -47,7 +47,7 @@ export async function makeStory({ label, card, group, surfaces, week, alternativ
   const cov = card.coverage;
   const S = surfaces.length;
   const lv = overlapLevel(cov) ?? 'medium';
-  const allText = `${label}${card.name}${RISK_TEXT[lv]}${alternatives.join('')}0123456789AI곳중답변에등장이번주위최근번언급출처측정덜흔한대안선물겹침방지기내품질평가아님기준횟수속요즘뜨는아는사람만브랜드고른`;
+  const allText = `${label}${card.name}${RISK_TEXT[lv]}${alternatives.join('')}0123456789AI곳중답변에등장이번주위최근번언급출처측정덜흔한대안빼둔반지선물겹침내품질평가아님기준횟수속요즘뜨는아는사람만브랜드고른`;
   if (document.fonts?.load) {
     await Promise.all([400, 600, 700, 800, 900].map((w) => document.fonts.load(`${w} 40px "Pretendard Variable"`, allText).catch(() => {})));
   }
@@ -62,9 +62,9 @@ export async function makeStory({ label, card, group, surfaces, week, alternativ
   const X = 90, MAXW = W - 180;
   let y = 190;
   font(700, 40); ctx.fillStyle = C.accentInk; ctx.textBaseline = 'alphabetic';
-  ctx.fillText(`선물 겹침 방지기`, X, y);
+  ctx.fillText('빼 둔 반지', X, y);
   font(500, 40); ctx.fillStyle = C.ink2;
-  ctx.fillText(`내 ${label} 선물`, X + ctx.measureText('선물 겹침 방지기').width + 80, y);
+  ctx.fillText(`내 ${label} 선물`, X + ctx.measureText('빼 둔 반지').width + 80, y);
 
   // 카드 (높이는 내용에 맞춤)
   const cardTop = 250;

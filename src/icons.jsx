@@ -13,7 +13,6 @@ import { CircleIcon,   GiftIcon, CopyIcon, TrendUpIcon, BinocularsIcon, CaretLef
 } from '@phosphor-icons/react';
 
 const p = { 'aria-hidden': true, focusable: false };
-export const Logo = () => <GiftIcon {...p} weight="fill" className="logo" />;
 export const LogoRing = () => <CircleIcon {...p} weight="bold" className="logo" />;
 export const IconShield = () => <CopyIcon {...p} weight="bold" />; // 겹침 = 똑같은 것이 겹친 모양
 export const IconTrend = () => <TrendUpIcon {...p} weight="bold" />;

@@ -11,7 +11,7 @@ import How from './pages/How.jsx';
 import { LocalIndex, LocalResult } from './pages/Local.jsx';
 import Seollal from './pages/Seollal.jsx';
 import Room from './pages/Room.jsx';
-import { Logo, LogoRing } from './icons.jsx';
+import { LogoRing } from './icons.jsx';
 
 function NotFound() {
   useEffect(() => { document.title = '없는 페이지 | 빼 둔 반지'; }, []);
@@ -53,10 +53,11 @@ export default function App({ initialPath }) {
       <a className="skip" href="#main">본문으로 건너뛰기</a>
       <header className="gnav">
         <div className="gnav-in">
-          {ring ? <a className="brand" href="/"><LogoRing />빼 둔 반지</a> : <a className="brand" href="/gifts"><Logo />선물 겹침 방지기</a>}
+          <a className="brand" href="/"><LogoRing />빼 둔 반지</a>
           <nav aria-label="사이트">
-            {ring ? <a href="/#ask">친구에게 부탁</a> : <a href="/">반지 재기</a>}
-            {ring ? <a href="/gifts">다른 선물</a> : <a href="/seollal" aria-current={kind === 'seollal' ? 'page' : undefined}>설 특집</a>}
+            {ring ? <a href="/#ask">친구에게 부탁</a> : null}
+            <a href="/gifts" aria-current={kind === 'home' ? 'page' : undefined}>다른 선물</a>
+            {ring ? null : <a href="/seollal" aria-current={kind === 'seollal' ? 'page' : undefined}>설 특집</a>}
             <a className="nav-how" href="/how" aria-current={kind === 'how' ? 'page' : undefined}>계산 방법</a>
           </nav>
         </div>
@@ -70,7 +71,7 @@ export default function App({ initialPath }) {
           </p>
           <div className="footer-row">
             <span>GenRank.com 개발 공모전 2027 출품작</span>
-            {ring ? <a href="/gifts">선물 겹침 방지기</a> : <a href="/">빼 둔 반지</a>}
+            {ring ? <a href="/gifts">다른 선물</a> : <a href="/">반지 재기</a>}
             <a href={ring ? '/how#ring' : '/how'}>계산 방법</a>
           </div>
         </div>

@@ -2,7 +2,7 @@
   빼 둔 반지 화면
   - 바탕: 흰색과 연한 회색(#f5f5f7). 기기가 어두운 모드면 어둡게. 반지를 재는 동안만 늘 까맣다(빛이 또렷해야 틈이 보인다).
   - 색: 무채색 + 반지 상자의 빨강 하나(버튼·고른 숫자).
-  - 글자: 제목 700, 본문 17px, 보조 14px 이상, 출처와 표 머리는 13px. 둥근 정도: 버튼은 알약, 타일은 28px, 입력칸은 12px.
+  - 글자: 제목 700, 본문 17px, 보조 14px 이상, 출처와 표 머리, 반지 줄의 모델 이름은 13px. 둥근 정도: 버튼은 알약, 타일은 28px, 입력칸은 12px.
   - 그림: public/img의 반지 그림은 모두 직접 만든 3D(Blender)다. 남의 사진을 쓰지 않는다.
 */
 /* 색 값은 styles.css의 것을 그대로 쓴다 */
@@ -291,6 +291,7 @@ html:has(.rt-dark) { scroll-padding-top: 0; }
 /* ── 저장한 호수 · 줄 날 · 호수 목록 ── */
 .r-saved, .r-days { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 10px; }
 .r-saved { justify-content: center; }
+.r-says .tk-lines { margin-top: 24px; text-align: center; }
 .r-saved li, .r-days li { display: flex; align-items: baseline; gap: 12px; }
 .r-saved a { font-size: 28px; font-weight: 700; min-width: 2.2em; min-height: 44px; color: var(--ink); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
 .r-saved span { color: var(--ink-2); font-size: 15px; }

@@ -37,7 +37,7 @@ function svg({ lines, sub, size }) {
   const giftW = Math.round(giftH * 2.27);
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="630" viewBox="0 0 1200 630">
   <rect width="1200" height="630" fill="${C.bg}"/>
-  <text x="600" y="58" text-anchor="middle" font-family="Pretendard" font-weight="700" font-size="26" fill="${C.accent}">선물 겹침 방지기</text>
+  <text x="600" y="58" text-anchor="middle" font-family="Pretendard" font-weight="700" font-size="26" fill="${C.accent}">빼 둔 반지</text>
   <text text-anchor="middle" font-family="Pretendard" font-weight="800" font-size="${size}" letter-spacing="-2" fill="${C.ink}">${head}</text>
   <text x="600" y="${subY}" text-anchor="middle" font-family="Pretendard" font-weight="500" font-size="30" fill="${C.ink2}">${esc(sub)}</text>
   <svg x="${600 - giftW / 2}" y="${giftTop}" width="${giftW}" height="${giftH}" viewBox="${CROP}" preserveAspectRatio="xMidYMid meet">

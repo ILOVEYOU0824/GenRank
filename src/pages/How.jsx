@@ -19,7 +19,7 @@ export default function How() {
     <article className="doc">
       <h1>계산 방법</h1>
       <p>
-        선물 겹침 방지기는 <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a>이 매주 AI 서비스들에게
+        빼 둔 반지는 <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a>이 매주 AI 서비스들에게
         실제로 묻는 추천 질문과 그 답변 집계를 가져와 씁니다. 숫자는 GenRank.com API 응답의 개수를 그대로 옮깁니다. 비율로 바꾸는 곳은 아래 &lsquo;몇 명이면 겹칠까&rsquo; 하나뿐이고, 계산식을 모두 적어 두었어요.
       </p>
       <p className="warn">

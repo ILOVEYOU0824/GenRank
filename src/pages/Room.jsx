@@ -54,7 +54,7 @@ export default function Room({ id }) {
   const [err, setErr] = useState(null);
 
   const name = room?.title || NAME;
-  useEffect(() => { document.title = `${name} | 선물 겹침 방지기`; }, [name]);
+  useEffect(() => { document.title = `${name} | 빼 둔 반지`; }, [name]);
 
   useEffect(() => { if (room) saveRoom({ id, title: room.title, expires_at: room.expires_at }); }, [id, room?.title, room?.expires_at]);
 

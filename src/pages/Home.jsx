@@ -21,7 +21,7 @@ function Slot({ as: Tag = 'div', name, html, wait, ...rest }) {
 }
 
 export default function Home() {
-  useEffect(() => { document.title = '선물 겹침 방지기 | 친구끼리 선물, 안 겹치게'; }, []);
+  useEffect(() => { document.title = '친구끼리 선물, 안 겹치게 | 빼 둔 반지'; }, []);
   const { data: home, status } = useApi('/api/home');
   const { data: st } = useApi('/api/status');
   const S = st?.surfaces?.length;

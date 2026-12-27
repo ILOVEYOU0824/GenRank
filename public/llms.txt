@@ -10,6 +10,6 @@
 - [11호 반지](https://gift-overlap.pages.dev/ring/11): 5호부터 25호까지 /ring/{호수}
 
 ## 다른 선물
-- [선물 겹침 방지기](https://gift-overlap.pages.dev/gifts): AI들이 같은 브랜드를 추천해 선물이 겹치기 쉬운지
+- [다른 선물](https://gift-overlap.pages.dev/gifts): AI들이 같은 브랜드를 추천해 선물이 겹치기 쉬운지
 - [계산 방법](https://gift-overlap.pages.dev/how)
 - [모든 주소](https://gift-overlap.pages.dev/sitemap.xml)

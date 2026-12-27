@@ -49,7 +49,7 @@ export function RegionPicker({ compact = false }) {
 }
 
 export function LocalIndex() {
-  useEffect(() => { document.title = '우리 동네 꽃집, 겹칠까? | 선물 겹침 방지기'; }, []);
+  useEffect(() => { document.title = '우리 동네 꽃집, 겹칠까? | 빼 둔 반지'; }, []);
   return (
     <>
       <header className="r-head">
@@ -71,7 +71,7 @@ export function LocalResult({ slug }) {
   const { status, data, error, retry, slow } = useApi(`/api/local/${slug}`);
   const [toastNode, toast] = useToast();
   const region = data?.region;
-  useEffect(() => { document.title = `${region ? `${region.label} 꽃집` : '우리 동네 꽃집'}, 겹칠까? | 선물 겹침 방지기`; }, [region]);
+  useEffect(() => { document.title = `${region ? `${region.label} 꽃집` : '우리 동네 꽃집'}, 겹칠까? | 빼 둔 반지`; }, [region]);
 
   const S = data?.surfaces?.length ?? 0;
   const top = data?.shops?.[0];

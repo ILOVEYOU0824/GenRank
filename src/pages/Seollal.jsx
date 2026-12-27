@@ -26,7 +26,7 @@ function KindRow({ k, S, n }) {
 }
 
 export default function Seollal() {
-  useEffect(() => { document.title = '설 선물, 어떤 종류가 겹칠까? | 선물 겹침 방지기'; }, []);
+  useEffect(() => { document.title = '설 선물, 어떤 종류가 겹칠까? | 빼 둔 반지'; }, []);
   const { status, data, error, retry } = useApi('/api/overview');
   const [all, setAll] = useState(false);
   const [toastNode, toast] = useToast();
