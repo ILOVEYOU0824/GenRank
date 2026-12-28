@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { BRANDS, BULGARI, HO_PAGES, MAX_MM, MIN_MM, RULER_MM, TIFFANY, cartierSpan, growBy, idOfHo, memoText, middle, refit, rulerOf, sizesOf } from '../lib/ring.js';
-import { brandPageBlock, askedAIs, freshLine, keptLine, orderBlock, orderNote, orderRings, priceUrl, ringSource, saysBlock, shareQuatre, shareTry, quatreBlock, questionBlock, pairBlock, rulerBlock, sizesBlock, tableGaps, talkBlock, talkTitle, weekLine } from '../lib/ring-html.js';
+import { brandPageBlock, askedAIs, freshLine, keptLine, orderBlock, orderNote, orderRings, priceUrl, ringSource, rowSaid, saysBlock, shareQuatre, shareTry, quatreBlock, questionBlock, pairBlock, rulerBlock, sizesBlock, tableGaps, talkBlock, talkTitle, weekLine } from '../lib/ring-html.js';
 import { RING_FACTS } from '../lib/ring-facts.js';
 import { readAnswer, readFix, readPair } from '../lib/ring-answers.js';
 import { getQuestion, getRing, ringBrands } from '../lib/ring-data.js';
@@ -296,12 +296,16 @@ test('콰트로: 고칠 수 없다고 알린 답만 세고, 공식 안내대로 
   // 지난 주 저장본을 보여 주는 동안에는 '이번 주'라고 하지 않는다
   const old = { state: 'stale', week_start: '2026-12-20', facts: RING_FACTS, rings: { answers: 12, n: { love: 6, quatre: 5 } }, prev: { answers: 12, n: { love: 4 } } };
   for (const h of [quatreBlock(old), freshLine(old), keptLine({ ring: 'love' }, old), ringSource({ id: 'love' }, { ...old, rings: { ...old.rings, by: RING_FACTS.by } })]) assert.ok(h.includes('12월 20일 주') && !h.includes('이번 주') && !h.includes('지난주'));
+  assert.ok(!orderNote(sizesOf(17), { ...old, rings: { ...old.rings, live: true } }).includes('이번 주'));
+  // 지난 버전이 저장한 facts(질문마다 받은 답 수가 없음)에서도 AI를 고르면 질문 링크가 나온다
+  const before = structuredClone(RING_FACTS); for (const a of before.ai) { delete a.by; delete a.asked; }
+  for (const a of askedAIs({ facts: before })) assert.ok(rowSaid({ id: 'love' }, { facts: before }, a).includes('/ko-kr/q/'));
   // 주마다 되풀이되는 차이인지: 답 하나씩 적은 기록에서 다시 세어 맞춰 본다
   for (const a of RING_FACTS.ai) {
     const mine = PAIR_QUESTIONS.flatMap((q) => RING_ROWS[q.slug]).filter((r) => r.ai === a.name);
     assert.deepEqual([a.weeks, a.on.quatre ?? 0], [new Set(mine.map((r) => r.week)).size, new Set(mine.filter((r) => r.rings?.includes('quatre')).map((r) => r.week)).size]);
   }
-  assert.ok(shown.includes('주마다 봐도'));
+  assert.ok(!shown.includes('주마다 봐도') && quatreBlock(null).includes('주마다 봐도'));
   // AI마다 센 수는 접지 않고, 센 그대로 적는다
   for (const a of RING_FACTS.ai.filter((x) => x.answers >= 8)) assert.ok(shown.includes(`<span>${a.name}</span><b class="num">${a.answers}편 중 ${a.rings.quatre ?? 0}편</b>`));
 });
@@ -402,7 +406,7 @@ test('반지 줄: AI가 말한 이름 그대로 적고, 모델과 숫자를 나�
   const by = Object.fromEntries(PAIR_QUESTIONS.map((q) => [q.slug, { answers: 6, rings: { love: 3 } }]));
   const week = orderBlock(s, { week_start: NEXT, facts: RING_FACTS, rings: { answers: 12, n: { love: 6 }, by } });
   for (const li of week.match(/<li>.*?<\/li>/g)) assert.ok(PAIR_QUESTIONS.every((q) => li.includes(`https://www.genrank.com/ko-kr/q/${q.slug}"`)) && li.includes('가격 보기'));
-  assert.ok(week.includes('커플링 3편') && week.includes('웨딩 밴드 3편'));
+  assert.ok(week.includes('(질문마다 6편)') && week.includes('커플링 3편') && week.includes('웨딩 밴드 3편'));
   assert.ok(decodeURIComponent(priceUrl(rows[0])).includes('까르띠에 러브 반지 52'));
   assert.ok(decodeURIComponent(priceUrl(rows.find((r) => r.id === 'trinity'))).endsWith('까르띠에 트리니티 반지'));
 });

@@ -576,11 +576,15 @@ main { display: block; }
 .doc li + li { margin-top: 6px; }
 .doc .warn { margin-top: 20px; padding: 18px 20px; border-radius: 18px; background: var(--accent-soft); font-size: 16px; }
 .doc .formula { padding: 18px 20px; border-radius: 18px; background: var(--tile); font-size: 16px; }
-.doc .formula + p { margin-top: 14px; }
+.doc .formula + p, .doc ul + p { margin-top: 14px; }
+.doc table + .formula { margin-top: 20px; }
+.doc .how-more { margin-top: 56px; }
+.doc .how-more summary { padding: 14px 0; }
+.doc .how-more > h2:first-of-type { margin-top: 28px; }
 .doc table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 15px; }
 .doc th { text-align: left; font-size: 13px; font-weight: 600; color: var(--ink-2); padding: 0 12px 10px 0; border-bottom: 1px solid var(--line); }
 .doc td { padding: 12px 12px 12px 0; border-bottom: 1px solid var(--tile-2); vertical-align: top; }
-.doc .source { margin: 56px 0 0; font-size: 14px; }
+.doc .source { display: block; margin: 56px 0 0; font-size: 14px; }
 
 /* ── 꼬리말 ── */
 .footer { background: var(--tile); color: var(--ink-2); font-size: 12px; line-height: 1.6; }

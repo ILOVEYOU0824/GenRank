@@ -13,7 +13,11 @@ export default function How() {
   useEffect(() => {
     document.title = '계산 방법 | 빼 둔 반지';
     const id = window.location.hash.slice(1); // 다른 화면의 '어떻게 셌나'에서 오면 그 자리부터
-    if (id) document.getElementById(id)?.scrollIntoView();
+    const at = id && document.getElementById(id);
+    if (!at) return;
+    const fold = at.closest('details');
+    if (fold) fold.open = true;
+    at.scrollIntoView();
   }, []);
   const { data, status } = useApi('/api/status');
   const surfaces = data?.surfaces;
@@ -94,6 +98,8 @@ export default function How() {
         </tbody>
       </table>
 
+      {/* 반지로 들어온 사람에게는 다른 화면 이야기라 접어 둔다. 주소에 #…가 있으면 위의 effect가 펼친다 */}
+      <details className="sz-more how-more"><summary>다른 선물, 선물 방, 설 특집, 꽃집은 어떻게 계산하나요</summary>
       <h2>겹침 주의 · 안전빵</h2>
       <p className="formula">
         이번 주 <b>{RULES.safe.maxRank}위 안</b> 이고, 최근 4주 동안 AI {Sx}곳 중 <b>{S ? S - RULES.safe.missAllowed : 'S − 1'}곳 이상</b>의 답변에 한 번 이상 나온 브랜드.
@@ -216,9 +222,10 @@ export default function How() {
       <ul>
         <li>상품 이름을 읽을 수 있는 쇼핑몰(카카오 톡스토어·선물하기, 11번가, SSG 등) 상품 페이지의 사진만 후보로 둬요. 블로그·뉴스 사진은 쓰지 않아요.</li>
         <li>그 상품 이름에 <b>브랜드 이름</b>(GenRank.com에 등록된 다른 이름 포함)과 <b>선물 종류 낱말</b>(예: 원두·커피)이 둘 다 있을 때만 써요. 케이스·중고 같은 말이 들어간 상품은 빼요.</li>
-        <li>검사를 통과한 사진이 없으면 선물 종류 아이콘만 보여요. 검색 사진은 3일마다 새로 찾아요.</li>
+        <li>검사를 통과한 사진이 없으면 선물 종류 아이콘만 보여요. 며칠마다 상품 페이지를 다시 확인하고, 맞지 않으면 새로 찾아요.</li>
         <li>그 브랜드의 대표 상품이 아닐 수도 있어요. 사진 아래 사이트 이름을 누르면 사진이 실린 원래 페이지가 열려요.</li>
       </ul>
+      </details>
 
       <h2>네이버 쇼핑 (가격 보기)</h2>
       <p>카드의 &lsquo;네이버 쇼핑&rsquo; 버튼은 &lsquo;브랜드 이름 + 선물 종류&rsquo;(예: 로이스 초콜릿)로 네이버 쇼핑을 검색한 화면을 새 창으로 열어요. 이 서비스는 가격을 받아 오거나 상품을 고르지 않고, 광고·제휴 링크도 아니에요.</p>
@@ -226,7 +233,7 @@ export default function How() {
       <h2>얼마나 자주 바뀌나요</h2>
       <p>GenRank.com은 한국 지수를 매주(일요일 시작) 측정해요. 새 주 측정이 끝나면 다음 방문 때 새 결과로 바뀌어요. 새 데이터를 받지 못하면 지난 결과를 측정 주와 함께 보여 드려요.</p>
 
-      <p className="source">출처: <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a> · 이 서비스는 GenRank.com의 데이터를 선물 고르기에 맞게 다시 묶어 보여 주며, GenRank.com이 특정 브랜드를 보증하지 않아요.</p>
+      <p className="source">출처: <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a>. 이 서비스는 GenRank.com의 데이터를 반지와 선물 고르기에 맞게 다시 묶어 보여 주며, GenRank.com이 특정 브랜드를 보증하지 않아요.</p>
     </article>
   );
 }
