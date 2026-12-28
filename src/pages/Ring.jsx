@@ -50,8 +50,10 @@ function RoughResult({ runs, onFit, onDrop }) {
   );
 }
 
-/** 시범 반지를 다른 호수로 쟀나. 그러면 주문할 숫자를 보여 주지 않고 한 번 더 해 보게 한다 */
-const isMissed = (runs) => { const { demo } = runs.at(-1) ?? {}; return Boolean(demo) && sizesOf(middle(runs.map((r) => r.mm))).ho !== sizesOf(demo).ho; };
+/** 시범 반지를 두 호 이상 다르게 쟀나. 그러면 주문할 숫자를 보여 주지 않고 한 번 더 해 보게 한다. 한 호 차이는 진짜로 잴 때도 나는 차이라 통과 */
+const isMissed = (runs) => { const { demo } = runs.at(-1) ?? {}; return Boolean(demo) && Math.abs(sizesOf(middle(runs.map((r) => r.mm))).ho - sizesOf(demo).ho) > 1; };
+/** 결과에 쓰는 안지름: 시범은 정답 크기, 진짜 반지는 잰 값의 가운데 */
+const sizeOf = (runs) => runs.at(-1).demo ?? middle(runs.map((r) => r.mm));
 
 function MissedResult({ runs, onDemo, onAgain }) {
   const s = sizesOf(middle(runs.map((r) => r.mm)));
@@ -66,11 +68,11 @@ function MissedResult({ runs, onDemo, onAgain }) {
   );
 }
 
-/** 시범 반지를 맞게 쟀을 때 */
-const hitLine = (ho, guess) => (!guess ? `정답 ${ho}호. 맞게 쟀어요.` : guess === ho ? `정답 ${ho}호. 눈으로도, 재서도 맞았어요.` : `정답 ${ho}호. 눈으로는 ${guess}호였어요.`);
+/** 시범 반지를 맞게 쟀거나 한 호 차이로 쟀을 때 */
+const hitLine = (ho, guess, got) => (got !== ho ? `정답 ${ho}호. ${guess ? `눈으로 ${guess}호, ` : ''}재서 ${got}호였어요.` : !guess ? `정답 ${ho}호. 맞게 쟀어요.` : guess === ho ? `정답 ${ho}호. 눈으로도, 재서도 맞았어요.` : `정답 ${ho}호. 눈으로는 ${guess}호였어요.`);
 
 function Result({ runs, api, ai, onAi, onAgain, onSaved, toast, day }) {
-  const id = middle(runs.map((r) => r.mm));
+  const id = sizeOf(runs);
   const s = sizesOf(id);
   const { demo, guess } = runs.at(-1);
   const { data } = api;
@@ -91,7 +93,7 @@ function Result({ runs, api, ai, onAi, onAgain, onSaved, toast, day }) {
     <>
       <section className="r-out screen" id="result" aria-labelledby="out-h" tabIndex={-1}>
         <div className="r-top"><h2 id="out-h"><span className="r-ho num">{s.ho}호</span></h2><div dangerouslySetInnerHTML={{ __html: ringFigure(s) }} /></div>
-        <p className={`r-mm num${demo ? ' r-demo' : ''}`}><span>{demo ? hitLine(s.ho, guess) : `안지름 ${s.id}mm, 둘레 ${s.around}mm`}{runs.length > 1 ? `. ${runs.length}번 잰 값의 가운데` : ''}</span>
+        <p className={`r-mm num${demo ? ' r-demo' : ''}`}><span>{demo ? hitLine(s.ho, guess, sizesOf(runs.at(-1).mm).ho) : `안지름 ${s.id}mm, 둘레 ${s.around}mm`}{runs.length > 1 ? `. ${runs.length}번 잰 값의 가운데` : ''}</span>
           {demo ? null : <button type="button" className="linkish" disabled={kept === now} onClick={() => { if (addRing({ id, ho: s.ho, finger, ring: ring?.id, at: runs.at(-1).at })) { setKept(now); onSaved(); } else toast('이 브라우저에는 저장할 수 없어요'); }}>{kept === now ? '저장했어요' : kept ? '바꾼 대로 저장' : '이 폰에 저장'}</button>}
         </p>
         {!demo && runs.length > 1 && spread > 0.4 ? <p className="r-warn">잴 때마다 {spread.toFixed(1)}mm 차이가 났어요. 반지 바로 위에서 내려다보고 한 번 더 재세요.</p> : null}
@@ -197,7 +199,7 @@ export default function Ring() {
   const measured = runs.length > 0 && !rough;
   useEffect(() => { if (last && !last.demo) saveRough(rough ? runs : []); }, [runs]); // eslint-disable-line react-hooks/exhaustive-deps
   const drop = () => { saveRough([]); setTry(false); setRuns([]); setRound(0); setWiped((n) => n + 1); window.scrollTo(0, 0); };
-  const s = sizesOf(measured ? middle(runs.map((r) => r.mm)) : pick === START_HO ? START_MM : idOfHo(pick));
+  const s = sizesOf(measured ? sizeOf(runs) : pick === START_HO ? START_MM : idOfHo(pick));
 
   function done(mm, info) {
     // 시범으로 잰 값, 화면 크기를 다시 맞추기 전에 잰 값은 섞지 않는다
@@ -280,7 +282,7 @@ export default function Ring() {
         <RingTool key={`${wiped}-${round}`} quiz intro={round === 0} autoDemo={round === 0} startDemo={tryDemo && !fix} onFit={fix ? fixed : null} fitWith={fix || 'card'} onDone={done} onHide={() => setCover(true)}>
           <div className="rt-copy">
             <h1>상대 몰래, 반지 호수 재기.</h1>
-            {rough ? <p>{sizesOf(middle(runs.map((r) => r.mm))).ho}호쯤으로 잰 값이 남아 있어요. <a href="#result">바로잡기</a></p> : mine.rings.length ? <p>지난번에 잰 {sizesOf(mine.rings[0].id).ho}호가 있어요.{mine.day ? ` 우리 기념일까지 ${daysLeft(mine.day)}일 남았어요.` : ''} <a href="#keep">다시 보기</a></p> : mine.day ? <p>우리 기념일까지 {daysLeft(mine.day)}일 남았어요. 반지가 보이면 지금 재세요.</p> : <p>빼 둔 반지를 폰에 올리고, 안쪽 틈이 사라질 때까지 빛을 키우세요.</p>}
+            {rough ? <p>{sizesOf(middle(runs.map((r) => r.mm))).ho}호쯤으로 잰 값이 남아 있어요. <a href="#result">바로잡기</a></p> : mine.rings.length ? <p>지난번에 잰 {sizesOf(mine.rings[0].id).ho}호가 있어요.{mine.day ? ` 우리 기념일까지 ${daysLeft(mine.day)}일 남았어요.` : ''} <a href="#keep">다시 보기</a></p> : mine.day ? <p>우리 기념일까지 {daysLeft(mine.day)}일 남았어요. 반지가 보이면 지금 재세요.</p> : <p>빼 둔 반지를 폰에 올려 재면, AI가 말한 반지를 몇으로 주문할지 나와요.</p>}
           </div>
         </RingTool>
         <figure className="r-qr"><img src="/img/qr.svg" width="132" height="132" alt="이 주소를 폰으로 여는 QR 코드" loading="lazy" /><figcaption>반지는 폰 화면에 올려 재세요.</figcaption></figure>

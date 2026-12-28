@@ -217,10 +217,10 @@ test('재자마자 보는 답: 답에서 많이 나온 반지부터, 표가 없�
   assert.ok(at('/ring/cartier') < at('/ring/bulgari') && at('/ring/bulgari') < at('/ring/boucheron'));
   assert.ok(html.includes('>51<') && html.includes('>52<') && html.includes('>49~50<') && html.includes('>5.5<'));
   assert.ok(html.includes('이번 주 3편') && html.includes('쇼메 비 마이 러브(10주 합계 3편)') && html.includes('2026년 12월 27일 주 답 12편에서는 까르띠에 러브가 8편') && html.includes('GenRank.com'));
-  assert.ok(ringSource({ id: 'love' }, { facts }).includes('GenRank.com') && orderRings(s, { facts })[0].num === '52' && orderRings(s, { facts })[1].num === '51');
+  assert.ok(ringSource({ id: 'love', name: '까르띠에 러브' }, { facts }).includes('GenRank.com') && orderRings(s, { facts })[0].num === '52' && orderRings(s, { facts })[1].num === '51');
   assert.ok(!orderBlock(sizesOf(13), { facts }).includes('>티파니 T<'));
   // 결과에서 AI를 고르면 출처도 그 AI가 센 수로 바뀐다
-  const one = RING_FACTS.ai[0], src = ringSource({ id: 'love' }, null, one.name);
+  const one = RING_FACTS.ai[0], src = ringSource({ id: 'love', name: '까르띠에 러브' }, null, one.name);
   assert.ok(src.includes(`이 AI의 ${RING_FACTS.weeks}주치 답 ${one.answers}편 중 ${one.rings.love ?? 0}편`) && src.includes('GenRank.com'));
   assert.ok(ringsFor(s, facts.rings).every((r) => (r.table ? r.num : r.num === null)));
   assert.ok(orderBlock(s, null).includes(`${RING_FACTS.pair.answers}편`)); // 데이터를 못 받아도 저장해 둔 합계
@@ -295,7 +295,7 @@ test('콰트로: 고칠 수 없다고 알린 답만 세고, 공식 안내대로 
   assert.ok(shown.includes('출처: ') && shown.includes('질문이 수선을 묻지는 않았어요') && !shown.includes('qt-ai'));
   // 지난 주 저장본을 보여 주는 동안에는 '이번 주'라고 하지 않는다
   const old = { state: 'stale', week_start: '2026-12-20', facts: RING_FACTS, rings: { answers: 12, n: { love: 6, quatre: 5 } }, prev: { answers: 12, n: { love: 4 } } };
-  for (const h of [quatreBlock(old), freshLine(old), keptLine({ ring: 'love' }, old), ringSource({ id: 'love' }, { ...old, rings: { ...old.rings, by: RING_FACTS.by } })]) assert.ok(h.includes('12월 20일 주') && !h.includes('이번 주') && !h.includes('지난주'));
+  for (const h of [quatreBlock(old), freshLine(old), keptLine({ ring: 'love' }, old), ringSource({ id: 'love', name: '까르띠에 러브' }, { ...old, rings: { ...old.rings, by: RING_FACTS.by } })]) assert.ok(h.includes('12월 20일 주') && !h.includes('이번 주') && !h.includes('지난주'));
   assert.ok(!orderNote(sizesOf(17), { ...old, rings: { ...old.rings, live: true } }).includes('이번 주'));
   // 지난 버전이 저장한 facts(질문마다 받은 답 수가 없음)에서도 AI를 고르면 질문 링크가 나온다
   const before = structuredClone(RING_FACTS); for (const a of before.ai) { delete a.by; delete a.asked; }
