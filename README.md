@@ -6,9 +6,9 @@
 시연 영상(62초): https://youtu.be/5QgRy7AI2V8  
 데이터 출처: [GenRank.com](https://www.genrank.com) (GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작)
 
-| 첫 화면 | 시범 반지로 해 보기 | 잰 결과 | 브랜드별 눈금자 |
+| 첫 화면 | 눈으로 맞혀 보기 | 잰 결과 | 브랜드별 눈금자 |
 |---|---|---|---|
-| ![첫 화면](docs/screenshots/ring-home.png) | ![시범 반지](docs/screenshots/ring-demo.png) | ![잰 결과](docs/screenshots/ring-result.png) | ![브랜드별 눈금자](docs/screenshots/ring-ruler.png) |
+| ![첫 화면](docs/screenshots/ring-home.png) | ![시범 반지가 몇 호인지 눈으로 먼저 맞혀 보는 화면](docs/screenshots/ring-demo.png) | ![잰 결과](docs/screenshots/ring-result.png) | ![브랜드별 눈금자](docs/screenshots/ring-ruler.png) |
 
 360 × 740 휴대폰 크기에서 찍은 화면이에요. 320px 폭까지 가로로 넘치지 않고, 반지 올릴 자리와 재는 단추가 한 화면 안에 있어요. 결과도 호수, 반지 다섯 줄, 단추까지 한 화면이에요. 잰 값은 [docs/phone-check.md](docs/phone-check.md)에 있어요.
 
@@ -118,7 +118,7 @@ http://localhost:8788 에서 열려요. 테스트는 `npm test`예요. 카드 �
 
 ## 쓰는 법
 
-반지나 카드가 없어도 첫 화면 아래에서 호수를 밀면 반지마다 숫자가 바뀌어요.
+반지가 없으면 "시범 반지로 해 보기"를 누르세요. 몇 호인지 눈으로 먼저 맞혀 보고, 재서 확인해요. 시범 반지는 할 때마다 크기가 달라요. 첫 화면 아래에서 호수를 밀면 반지마다 숫자가 바뀌어요.
 
 1. **반지 재기**를 누르고 반지를 올린 뒤 단추를 누르고 있어요. 빛이 커지다가 틈이 막 사라지면 손을 떼요. 그 자리에서 +와 -로 고칠 수 있어요. 여러 번 재면 가운데 값을 써요. 누가 오면 **가리기**를 눌러 장보기 메모로 덮어요.
 2. 처음 재면 ["11호쯤"](docs/screenshots/ring-rough.png)이라고만 나와요. 폰마다 화면 크기가 달라서예요. 신용카드나 500원 동전을 한 번 대면([그 화면](docs/screenshots/ring-fit.png)) **반지를 다시 올리지 않아도 방금 잰 값이 바로잡혀요**(`lib/ring.js`의 `refit()`). 그 전에는 주문할 숫자를 보여 주지 않고 저장도 하지 않아요. 맞춘 크기는 이 폰에 남아 다음부터는 바로 나와요.

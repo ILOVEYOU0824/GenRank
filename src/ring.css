@@ -49,6 +49,10 @@
 .rt-ref { background: #f5f5f7; }
 .rt-coin { border-radius: 50%; }
 .rt-ctl { display: grid; gap: 10px; }
+/* 눈으로 맞혀 보는 동안에도 자리는 그대로 두어, 재기 시작할 때 반지가 움직이지 않게 */
+.rt-asking > :nth-child(-n + 2) { visibility: hidden; }
+.rt-asking .rt-btns { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.rt-asking .rt-btns .btn { padding: 0; }
 .rt-now { display: flex; align-items: baseline; gap: 12px; }
 .rt-now b { font-size: clamp(44px, 13vw, 64px); line-height: 1; font-weight: 800; letter-spacing: -0.04em; min-width: 2.1em; }
 .rt-now span { font-size: 16px; color: var(--ink-2); }
@@ -133,7 +137,6 @@ html:has(.rt-dark) { scroll-padding-top: 0; }
 .r-ready li > div { flex: 1 1 170px; }
 .r-ready b { display: block; font-size: 17px; font-weight: 600; }
 .r-ready li span { font-size: 15px; line-height: 1.45; color: var(--ink-2); }
-.r-ready input { min-height: 48px; padding: 0 14px; border: 1px solid var(--ink-2); border-radius: 12px; background: var(--bg); color: var(--ink); font: inherit; font-size: 16px; }
 .r-fresh { max-width: 560px; margin: 28px auto 0; font-size: 17px; line-height: 1.5; text-wrap: pretty; }
 .r-fresh b { font-weight: 600; }
 .r-fresh a, .od-week a { color: var(--ink-2); font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }

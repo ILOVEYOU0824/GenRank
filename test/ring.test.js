@@ -2,7 +2,7 @@ import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
-import { BRANDS, BULGARI, HO_PAGES, MAX_MM, MIN_MM, RULER_MM, TIFFANY, cartierSpan, growBy, idOfHo, memoText, middle, refit, rulerOf, sizesOf } from '../lib/ring.js';
+import { BRANDS, BULGARI, HO_PAGES, MAX_MM, MIN_MM, RULER_MM, TIFFANY, cartierSpan, growBy, idOfHo, memoText, middle, refit, rulerOf, sampleRing, sizesOf } from '../lib/ring.js';
 import { brandNums, brandPageBlock, askedAIs, freshLine, keptLine, orderBlock, orderNote, orderRings, priceUrl, ringSource, rowSaid, saysBlock, shareQuatre, shareTry, quatreBlock, questionBlock, pairBlock, rulerBlock, sizesBlock, tableGaps, talkBlock, talkTitle, weekLine } from '../lib/ring-html.js';
 import { RING_FACTS } from '../lib/ring-facts.js';
 import { readAnswer, readFix, readPair } from '../lib/ring-answers.js';
@@ -316,6 +316,19 @@ test('누르고 있으면: 가장 작은 반지까지 빨리, 그다음은 1초�
   assert.ok(Math.abs(growBy(MIN_MM, 1.3) - 14.4) < 1e-9);
   assert.ok(Math.abs(growBy(16, 1) - 16.5) < 1e-9);
   assert.equal(growBy(22, 60), MAX_MM);
+});
+
+test('시범 반지: 보기 넷에 정답이 하나 있고, 모두 화면에서 잴 수 있는 호수다', () => {
+  const seen = new Set();
+  for (let a = 0; a < 1; a += 0.05) for (let b = 0; b < 1; b += 0.1) {
+    let i = 0;
+    const r = sampleRing(() => [a, b][i++]);
+    seen.add(`${r.ho}:${r.options.indexOf(r.ho)}`);
+    assert.equal(sizesOf(r.mm).ho, r.ho);
+    assert.ok(r.options.length === 4 && r.options.filter((n) => n === r.ho).length === 1 && r.options.every((n) => HO_PAGES.includes(n)));
+    assert.ok(r.mm > MIN_MM + 1 && r.mm < MAX_MM);
+  }
+  assert.ok(new Set([...seen].map((x) => x.split(':')[1])).size === 4); // 정답 자리가 늘 같지 않다
 });
 
 test('러브와 트리니티: 화면 숫자는 까르띠에 표와 센 결과 그대로', () => {
