@@ -79,7 +79,7 @@ GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작. 마감 2027-0
 - 질문 주소 `/q/{slug}` 3개(questionBlock, /api/ringq): 센 답을 하나씩. lib/ring-rows.js는 서버에서만 import(화면 번들에 넣지 않음)
 - 말하기: "AI는 반지 말고 목걸이를 권해요"처럼 뭉뚱그리지 않고 "72편 중 42편"으로. 0편을 말할 때는 질문이 사이즈·재는 법을 묻지 않았다고 같이 적음
 - 재는 순서: 첫 장면(intro, 폰 위의 반지 phone-gap.webp가 걷히며 phone-fit.webp) → 바로 재기 → 처음이면 결과에서 카드로 바로잡기(친구 부탁 화면만 카드 먼저, cardFirst). 그림(public/img의 phone-*, bands, dish, box, ring)은 scripts/pictures/render.py(Blender) → export.mjs로 만든다. ring.webp는 한 변 30mm, 안지름 17.3mm 비율을 지킨다(시범 재기에 그대로 씀). og도 이 그림을 쓴다
-- 결과: 폰 한 화면(360×740)에 호수·반지 다섯 줄·단추 둘, 손가락·매장·자세한 출처는 그 아래 '주문하기 전에'. 화면 크기를 안 맞춘 값은 'N호쯤'만 보여 주고 주문 숫자·복사·저장은 없음. 카드로 맞추면 refit()이 잰 값을 바로잡음(다시 안 재도 됨). 반지 줄은 고르는 단추(라디오)이고 문의 글·가격 보기가 고른 반지로 움직임. 이름은 AI가 말한 그대로('까르띠에 러브'), 모델은 따로 작게. 재기 전에도 첫 화면 #ho-pick을 밀면 숫자가 바뀜. 브랜드별 숫자는 눈금자(rulerOf/rulerBlock, 자리는 공식 표 둘레 그대로)와 한 줄씩, 카드 격자로 되돌리지 않는다. 호수·브랜드마다 og 그림(`npm run og`)
+- 결과: 폰 한 화면(360×740)에 호수·반지 다섯 줄·단추 둘, 손가락·매장·자세한 출처는 그 아래 '주문하기 전에'. 화면 크기를 안 맞춘 값은 'N호쯤'만 보여 주고 주문 숫자·복사·저장은 없음. 카드로 맞추면 refit()이 잰 값을 바로잡음(다시 안 재도 됨, 재던 중에 맞춰도 같음). 반지 줄은 고르는 단추(라디오)이고 문의 글·가격 보기가 고른 반지로 움직임. 이름은 AI가 말한 그대로('까르띠에 러브'), 모델은 따로 작게. 재기 전에도 첫 화면 #ho-pick을 밀면 숫자가 바뀜. 브랜드별 숫자는 눈금자(rulerOf/rulerBlock, 자리는 공식 표 둘레 그대로)와 한 줄씩, 카드 격자로 되돌리지 않는다. 호수·브랜드마다 og 그림(`npm run og`)
 - 캘린더 알림: lib/remind.js, `/api/remind?d=`. 저장 안 함, 네 주 전, 제목·본문에 반지라는 말을 넣지 않는다
 - 주소: `/ring/{5~25}` 호수별, `/ring/{cartier|tiffany|bulgari|boucheron}` 브랜드별(brandPageBlock). 새 주소는 lib/meta.js·first-html.js·sitemap·App.jsx를 같이 고친다
 - 질문 셋의 합계(lib/ring-facts.js)와 docs/ring-answers.md는 `node scripts/ring-answers.mjs`가 만든다(질문 셋: 주얼리 선물, 커플링, 웨딩 밴드). 세는 규칙은 그 답들을 보며 맞춘 것이라 '검증된 정확도'라고 쓰지 않는다

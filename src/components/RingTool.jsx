@@ -5,7 +5,7 @@
 //   cardFirst  친구가 재서 보내는 화면: 보낸 뒤에는 바로잡을 수 없으니 카드부터 맞춘다
 //   onFit      잰 뒤에 카드만 맞추러 온 것. 맞춘 배율(그만두면 null)을 돌려준다
 import { useEffect, useRef, useState } from 'react';
-import { CARD_MM, COIN_MM, FAST_MM, MAX_MM, MIN_MM, clampMm, growBy, guessPxPerMm, okPxPerMm, sizesOf } from '../../lib/ring.js';
+import { CARD_MM, COIN_MM, FAST_MM, MAX_MM, MIN_MM, clampMm, growBy, guessPxPerMm, okPxPerMm, refit, sizesOf } from '../../lib/ring.js';
 import { saveScale, savedScale } from '../ring-store.js';
 import { IconMinus, IconPlus } from '../icons.jsx';
 
@@ -116,6 +116,11 @@ export default function RingTool({ children, doneLabel = '결과 보기', onDone
   function openFit(m) { setDraft(scale); setMode(m); }
   function saveFit() {
     if (!okPxPerMm(px)) return;
+    // 재던 중에 맞추면, 화면에 보이던 원의 실제 크기는 그대로이므로 잰 값을 새 배율로 바로잡는다 (시범 반지는 그림도 같이 커져서 그대로)
+    if (!demo && mm > MIN_MM && px !== scale) {
+      const next = refit({ mm, scale }, px);
+      if (next) change(next.mm); else { change(MIN_MM); setHeld(false); }
+    }
     setScale(px); setFitted(true); saveScale(px);
     setDraft(null);
     if (onFit) onFit(px); else setMode('measure');
@@ -165,6 +170,7 @@ export default function RingTool({ children, doneLabel = '결과 보기', onDone
             <button type="button" className="btn" onClick={saveFit}>크기가 같아요</button>
             <button type="button" className="btn ghost" onClick={() => setMode(mode === 'card' ? 'coin' : 'card')}>{mode === 'card' ? '500원으로' : '카드로'}</button>
           </div>
+          {cardFirst && !fitted ? <p className="rt-later">카드도 500원도 없으면 나중에 이 링크를 다시 여세요. 맞추지 않고 재면 몇 호씩 틀려요.</p> : null}
           {fitted || cardFirst ? null : <div className="rt-links"><button type="button" onClick={() => { setDraft(null); if (onFit) onFit(null); else setMode('measure'); }}>나중에 맞추기</button></div>}
         </div>
       ) : (

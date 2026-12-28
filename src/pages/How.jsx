@@ -10,7 +10,11 @@ import { pairQuestionUrls, questionUrl } from '../../lib/ring-html.js';
 import { useApi, weekLabel } from '../lib.js';
 
 export default function How() {
-  useEffect(() => { document.title = '계산 방법 | 빼 둔 반지'; }, []);
+  useEffect(() => {
+    document.title = '계산 방법 | 빼 둔 반지';
+    const id = window.location.hash.slice(1); // 다른 화면의 '어떻게 셌나'에서 오면 그 자리부터
+    if (id) document.getElementById(id)?.scrollIntoView();
+  }, []);
   const { data, status } = useApi('/api/status');
   const surfaces = data?.surfaces;
   const S = surfaces?.length;
@@ -20,7 +24,7 @@ export default function How() {
       <h1>계산 방법</h1>
       <p>
         빼 둔 반지는 <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a>이 매주 AI 서비스들에게
-        실제로 묻는 추천 질문과 그 답변 집계를 가져와 씁니다. 숫자는 GenRank.com API 응답의 개수를 그대로 옮깁니다. 비율로 바꾸는 곳은 아래 &lsquo;몇 명이면 겹칠까&rsquo; 하나뿐이고, 계산식을 모두 적어 두었어요.
+        실제로 묻는 추천 질문과 그 답변 집계를 가져와 씁니다. 숫자는 GenRank.com API 응답의 개수를 그대로 옮깁니다. 비율로 바꾸는 곳은 AI마다 센 줄의 길이와 &lsquo;몇 명이면 겹칠까&rsquo; 둘이고, 계산식을 아래에 적어 두었어요.
       </p>
       <p className="warn">
         <b>품질 평가가 아닙니다.</b> 여기서 말하는 &lsquo;흔하다&rsquo;는 AI 답변에 자주 나왔다는 뜻일 뿐이에요.
@@ -39,14 +43,30 @@ export default function How() {
         <li>까르띠에는 라인마다 권하는 사이즈가 달라요. 공식 표에 적힌 만큼 더하거나 뺐어요.</li>
         <li>사이즈표 확인일 {CHECKED}: <a href={SOURCES.bulgari} target="_blank" rel="noopener">불가리</a>, <a href={SOURCES.tiffany} target="_blank" rel="noopener">티파니</a>, <a href={SOURCES.cartier} target="_blank" rel="noopener">까르띠에</a>. 부쉐론은 {checkedOn('boucheron')}에 확인했어요: <a href={SOURCES.boucheron} target="_blank" rel="noopener">부쉐론</a>. 동전 크기: <a href={SOURCES.coin} target="_blank" rel="noopener">한국은행</a>. 카드 크기: <a href={SOURCES.card} target="_blank" rel="noopener">ISO/IEC 7810</a>.</li>
       </ul>
-      <p>
-        AI 답은 GenRank.com 질문 <a href={questionUrl} target="_blank" rel="noopener">선물하기 좋은 주얼리는?</a>의 {F.weeks}주치 {F.answers}편을 셌어요({weekLabel(F.from)}부터 {weekLabel(F.to)}까지).
-        반지와 사이즈를 한 문장에서 같이 말한 답이 {F.need}편, 사이즈 때문에 목걸이 같은 다른 주얼리를 권한 답이 {F.away}편, 알아낼 길(끼던 반지 참고, 지인에게 묻기)을 말한 답이 {F.how}편, 안지름을 재는 방법을 말한 답이 {F.measure}편이에요.
-        {' '}까르띠에 러브와 트리니티를 함께 말한 답은 {pairQuestionUrls.map((q, i) => <span key={q.slug}>{i ? ', ' : ''}<a href={q.url} target="_blank" rel="noopener">{q.text}</a></span>)}의 같은 기간 답 {F.pair.answers}편에서 셌어요. {F.pair.both}편이 두 이름을 함께 적었고, 라인마다 사이즈가 다르다고 말한 답은 {F.pair.warn}편이에요.
-        
-        {' '}반지 이름(까르띠에 러브, 티파니 T 같은 11개)은 이 {F.pair.answers}편에서 브랜드까지 맞을 때만 셌고, 잰 결과의 순서로 써요. 표를 확인한 네 브랜드만 숫자를 적어요. 부쉐론 콰트로를 말한 답은 {F.rings.quatre}편이고, 콰트로의 사이즈를 고칠 수 없거나 어렵다고 말한 답은 {F.pair.fix}편이에요. 산 뒤에 고칠 수 있는지는 <a href={RESIZE.quatre.url} target="_blank" rel="noopener">부쉐론</a>, <a href={RESIZE.cartier.url} target="_blank" rel="noopener">까르띠에</a>, <a href={RESIZE.bulgari.url} target="_blank" rel="noopener">불가리</a>, <a href={RESIZE.tiffany.url} target="_blank" rel="noopener">티파니(미국)</a> 공식 안내에서 확인했어요. 질문들은 사이즈나 재는 방법을 묻지는 않았어요.
-        {' '}그 뒤로 새 주가 측정되면 서버가 같은 규칙으로 그 주 답을 세어 첫 화면의 합계에 더해요. 낱말로 세는 규칙이고, 이 답들을 보면서 맞춘 규칙이라 다른 답에서는 한두 편 다를 수 있어요. 답 하나씩 보기: {Object.entries(QUESTIONS).map(([slug, t], i) => <span key={slug}>{i ? ', ' : ''}<a href={`/q/${slug}`}>{t}</a></span>)}.
-      </p>
+      <h2 id="count">AI 답을 어떻게 셌나요</h2>
+      <p>GenRank.com에 있는 질문 셋의 AI 답을 {weekLabel(F.from)}부터 {weekLabel(F.to)}까지 {F.weeks}주치 읽고, 낱말 규칙으로 한 편씩 셌어요. 새 주가 측정되면 서버가 같은 규칙으로 세어 첫 화면의 합계에 더해요.</p>
+      <table>
+        <thead><tr><th>센 것</th><th>편수</th></tr></thead>
+        <tbody>
+          <tr><td colSpan={2}><b><a href={questionUrl} target="_blank" rel="noopener">선물하기 좋은 주얼리는?</a> 답 {F.answers}편</b></td></tr>
+          <tr><td>반지와 사이즈를 한 문장에서 같이 말함</td><td>{F.need}편</td></tr>
+          <tr><td>사이즈 때문에 목걸이 같은 다른 주얼리를 권함</td><td>{F.away}편</td></tr>
+          <tr><td>알아낼 길을 말함(끼던 반지 참고, 지인에게 묻기)</td><td>{F.how}편</td></tr>
+          <tr><td>안지름을 재는 방법을 말함</td><td>{F.measure}편</td></tr>
+          <tr><td colSpan={2}><b>{pairQuestionUrls.map((q, i) => <span key={q.slug}>{i ? ', ' : ''}<a href={q.url} target="_blank" rel="noopener">{q.text}</a></span>)} 답 {F.pair.answers}편</b></td></tr>
+          <tr><td>부쉐론 콰트로를 말함</td><td>{F.rings.quatre}편</td></tr>
+          <tr><td>콰트로의 사이즈를 고칠 수 없거나 어렵다고 말함</td><td>{F.pair.fix}편</td></tr>
+          <tr><td>까르띠에 러브와 트리니티를 함께 말함</td><td>{F.pair.both}편</td></tr>
+          <tr><td>까르띠에는 라인마다 사이즈가 다르다고 말함</td><td>{F.pair.warn}편</td></tr>
+        </tbody>
+      </table>
+      <p className="formula">AI마다 센 줄의 길이 = 그 반지를 말한 답 수 ÷ 그 AI에게 받은 답 수</p>
+      <ul>
+        <li>질문들은 사이즈나 재는 방법, 수선을 묻지 않았어요. 적게 말했다고 AI가 모른다는 뜻은 아니에요.</li>
+        <li>이 답들을 보면서 맞춘 규칙이라 한두 편은 다르게 셀 수 있어요. 하나씩 보기: {Object.entries(QUESTIONS).map(([slug, t], i) => <span key={slug}>{i ? ', ' : ''}<a href={`/q/${slug}`}>{t}</a></span>)}.</li>
+        <li>반지 이름 11개(까르띠에 러브, 티파니 T 등)는 브랜드까지 맞을 때만 셌고, 잰 결과의 순서로 써요. 표를 확인한 네 브랜드만 숫자를 적어요.</li>
+        <li>산 뒤에 고칠 수 있는지는 <a href={RESIZE.quatre.url} target="_blank" rel="noopener">부쉐론</a>, <a href={RESIZE.cartier.url} target="_blank" rel="noopener">까르띠에</a>, <a href={RESIZE.bulgari.url} target="_blank" rel="noopener">불가리</a>, <a href={RESIZE.tiffany.url} target="_blank" rel="noopener">티파니(미국)</a> 공식 안내에서 확인했어요.</li>
+      </ul>
       <p>친구 부탁 링크에는 잰 숫자 하나만 저장하고 30일 뒤 지워요. 숫자는 부탁한 사람과 잰 사람에게만 보여요.</p>
 
       <h2>어떤 AI에게 물었나요</h2>

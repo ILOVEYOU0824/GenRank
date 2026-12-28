@@ -293,6 +293,9 @@ test('콰트로: 고칠 수 없다고 알린 답만 세고, 공식 안내대로 
   assert.ok(html.includes(`${RING_FACTS.rings.quatre}편`) && html.includes(`${RING_FACTS.pair.fix}편`) && html.includes('GenRank.com'));
   const shown = html.split('<details')[0]; // 접힌 곳을 열지 않아도 출처와 '묻지는 않았다'가 보인다
   assert.ok(shown.includes('출처: ') && shown.includes('질문이 수선을 묻지는 않았어요') && !shown.includes('qt-ai'));
+  // 지난 주 저장본을 보여 주는 동안에는 '이번 주'라고 하지 않는다
+  const old = { state: 'stale', week_start: '2026-12-20', facts: RING_FACTS, rings: { answers: 12, n: { love: 6, quatre: 5 } }, prev: { answers: 12, n: { love: 4 } } };
+  for (const h of [quatreBlock(old), freshLine(old), keptLine({ ring: 'love' }, old), ringSource({ id: 'love' }, { ...old, rings: { ...old.rings, by: RING_FACTS.by } })]) assert.ok(h.includes('12월 20일 주') && !h.includes('이번 주') && !h.includes('지난주'));
   // 주마다 되풀이되는 차이인지: 답 하나씩 적은 기록에서 다시 세어 맞춰 본다
   for (const a of RING_FACTS.ai) {
     const mine = PAIR_QUESTIONS.flatMap((q) => RING_ROWS[q.slug]).filter((r) => r.ai === a.name);

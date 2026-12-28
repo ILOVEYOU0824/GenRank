@@ -70,6 +70,7 @@
 .rt-btns { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .rt-btns .btn { min-height: 50px; padding: 0 20px; }
 .rt-btns .btn:only-child { grid-column: 1 / -1; }
+.rt-later { font-size: 14px; line-height: 1.45; color: var(--ink-2); }
 .rt-links { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 16px; }
 .rt-links button, .linkish { padding: 0; min-height: 44px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--ink-2); cursor: pointer; }
 .linkish { color: var(--accent-ink); font-size: inherit; }
@@ -107,7 +108,7 @@ html:has(.rt-dark) { scroll-padding-top: 0; }
 .od-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .od-top h3 { font-size: 16px; font-weight: 600; white-space: nowrap; }
 .r-out .od-src { margin-top: 0; }
-.od-pick > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.od-pick > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: center; }
 .od-pick label { display: grid; grid-template-columns: 22px clamp(70px, 21vw, 104px) minmax(0, 1fr); gap: 10px; align-items: center; min-height: 48px; cursor: pointer; }
 .od-pick input { width: 22px; height: 22px; margin: 0; accent-color: var(--accent); }
 .od-pick b { font-size: clamp(25px, 7vw, 36px); line-height: 1.1; font-weight: 700; letter-spacing: -0.04em; white-space: nowrap; }
@@ -116,7 +117,8 @@ html:has(.rt-dark) { scroll-padding-top: 0; }
 .od-top .od-ai { margin: 0; min-width: 0; }
 .od-top .od-ai select { min-height: 44px; max-width: 150px; text-overflow: ellipsis; }
 .od-note { font-size: 14px; line-height: 1.45; color: var(--ink-2); }
-.od-said { font-size: 14px; color: var(--ink-2); white-space: nowrap; }
+.od-said { font-size: 13px; color: var(--ink-2); white-space: nowrap; text-align: right; }
+.od-said a { display: block; padding: 2px 0; line-height: 20px; color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line); }
 @media (max-width: 350px) { .od-pick b { font-size: 21px; } .od-pick label { column-gap: 8px; } }
 @media (max-height: 700px) { .r-out { gap: 6px; padding-block: 12px; } .r-out:not(.r-size) .fig { width: 104px; } .r-out:not(.r-size) .r-ho { font-size: 72px; } .od-pick label { min-height: 44px; } }
 .od-fix { font-size: 15px; line-height: 1.45; min-height: 2.9em; text-wrap: pretty; }
@@ -237,6 +239,7 @@ html:has(.rt-dark) { scroll-padding-top: 0; }
 .r-pair .sec-title, .r-pair .tk-main { text-align: left; margin-left: 0; }
 .tk-main { margin: 16px auto 0; max-width: 24em; font-size: clamp(19px, 5.1vw, 24px); line-height: 1.45; letter-spacing: -0.02em; text-wrap: pretty; }
 .pr { display: grid; grid-template-columns: repeat(2, auto); justify-content: start; gap: 8px clamp(28px, 9vw, 64px); margin: 22px 0 0; }
+.r-sec .pr { justify-content: center; text-align: left; }
 .pr dt { font-size: clamp(14px, 4.2vw, 16px); color: var(--ink-2); }
 .pr dd { margin: 0; font-size: clamp(56px, 19.5vw, 128px); line-height: 1; font-weight: 700; letter-spacing: -0.06em; white-space: nowrap; }
 @media (min-width: 900px) {
@@ -270,6 +273,7 @@ html:has(.rt-dark) { scroll-padding-top: 0; }
 .r-q .r-h { font-size: clamp(30px, 8vw, 48px); text-wrap: balance; }
 .r-qs { max-width: 720px; padding-top: 0; padding-bottom: clamp(56px, 9vw, 88px); }
 .r-qs .sec-title { text-align: left; }
+.r-qs .br-t td:last-child { font-weight: 400; }
 .r-q + .r-qs { padding-top: clamp(56px, 9vw, 88px); }
 .r-qs details[open] { padding-bottom: 20px; }
 .r-qs .br-t { max-width: none; margin-top: 20px; }
