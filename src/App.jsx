@@ -56,7 +56,7 @@ export default function App({ initialPath }) {
           <a className="brand" href="/"><LogoRing />빼 둔 반지</a>
           <nav aria-label="사이트">
             {ring ? <a href="/#ask">친구에게 부탁</a> : null}
-            <a href="/gifts" aria-current={kind === 'home' ? 'page' : undefined}>다른 선물</a>
+            {ring ? null : <a href="/gifts" aria-current={kind === 'home' ? 'page' : undefined}>다른 선물</a>}
             {ring ? null : <a href="/seollal" aria-current={kind === 'seollal' ? 'page' : undefined}>설 특집</a>}
             <a className="nav-how" href="/how" aria-current={kind === 'how' ? 'page' : undefined}>계산 방법</a>
           </nav>

@@ -28,10 +28,10 @@ export default function How() {
       <h1>계산 방법</h1>
       <p>
         빼 둔 반지는 <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a>이 매주 AI 서비스들에게
-        실제로 묻는 추천 질문과 그 답변 집계를 가져와 씁니다. 숫자는 GenRank.com API 응답의 개수를 그대로 옮깁니다. 비율로 바꾸는 곳은 AI마다 센 줄의 길이와 &lsquo;몇 명이면 겹칠까&rsquo; 둘이고, 계산식을 아래에 적어 두었어요.
+        실제로 묻는 추천 질문과 그 답변 집계를 가져와 씁니다. 숫자는 GenRank.com API 응답의 개수를 그대로 옮깁니다. 비율로 바꾸는 곳은 계산식을 아래에 적어 두었어요.
       </p>
       <p className="warn">
-        <b>품질 평가가 아닙니다.</b> 여기서 말하는 &lsquo;흔하다&rsquo;는 AI 답변에 자주 나왔다는 뜻일 뿐이에요.
+        <b>품질 평가가 아닙니다.</b> 편수가 많다는 것은 AI 답변에 자주 나왔다는 뜻일 뿐이에요.
         제품이 좋거나 나쁘다는 뜻도, 많이 팔렸다는 뜻도 아닙니다.
       </p>
 

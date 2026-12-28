@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { BRANDS, BULGARI, HO_PAGES, MAX_MM, MIN_MM, RULER_MM, TIFFANY, cartierSpan, growBy, idOfHo, memoText, middle, refit, rulerOf, sizesOf } from '../lib/ring.js';
-import { brandPageBlock, askedAIs, freshLine, keptLine, orderBlock, orderNote, orderRings, priceUrl, ringSource, rowSaid, saysBlock, shareQuatre, shareTry, quatreBlock, questionBlock, pairBlock, rulerBlock, sizesBlock, tableGaps, talkBlock, talkTitle, weekLine } from '../lib/ring-html.js';
+import { brandNums, brandPageBlock, askedAIs, freshLine, keptLine, orderBlock, orderNote, orderRings, priceUrl, ringSource, rowSaid, saysBlock, shareQuatre, shareTry, quatreBlock, questionBlock, pairBlock, rulerBlock, sizesBlock, tableGaps, talkBlock, talkTitle, weekLine } from '../lib/ring-html.js';
 import { RING_FACTS } from '../lib/ring-facts.js';
 import { readAnswer, readFix, readPair } from '../lib/ring-answers.js';
 import { getQuestion, getRing, ringBrands } from '../lib/ring-data.js';
@@ -306,8 +306,9 @@ test('콰트로: 고칠 수 없다고 알린 답만 세고, 공식 안내대로 
     assert.deepEqual([a.weeks, a.on.quatre ?? 0], [new Set(mine.map((r) => r.week)).size, new Set(mine.filter((r) => r.rings?.includes('quatre')).map((r) => r.week)).size]);
   }
   assert.ok(!shown.includes('주마다 봐도') && quatreBlock(null).includes('주마다 봐도'));
-  // AI마다 센 수는 접지 않고, 센 그대로 적는다
-  for (const a of RING_FACTS.ai.filter((x) => x.answers >= 8)) assert.ok(shown.includes(`<span>${a.name}</span><b class="num">${a.answers}편 중 ${a.rings.quatre ?? 0}편</b>`));
+  // AI마다 센 수는 센 그대로 적는다. 가장 많이 말한 곳과 가장 적게 말한 곳은 접지 않는다
+  const gap = RING_FACTS.ai.filter((x) => x.answers >= 8).sort((a, b) => (b.rings.quatre ?? 0) / b.answers - (a.rings.quatre ?? 0) / a.answers);
+  for (const a of gap) assert.ok((a === gap[0] || a === gap.at(-1) ? shown : quatreBlock(null)).includes(`<span>${a.name}</span><b class="num">${a.answers}편 중 ${a.rings.quatre ?? 0}편</b>`));
 });
 
 test('누르고 있으면: 가장 작은 반지까지 빨리, 그다음은 1초에 0.5mm', () => {
@@ -402,6 +403,9 @@ test('화면 크기를 나중에 맞춰도 잰 값이 바로잡힌다: 화면에
 test('반지 줄: AI가 말한 이름 그대로 적고, 모델과 숫자를 나누고, 줄마다 GenRank.com 링크와 잰 숫자로 찾는 링크가 있다', () => {
   const s = sizesOf(idOfHo(11)), html = orderBlock(s, null), rows = orderRings(s, null);
   assert.ok(!html.includes('까르띠에 러브 스몰') && html.includes('스몰 모델 기준'));
+  // 브랜드 화면에서 호수를 고르면 나오는 숫자는 공식 표에서 읽은 그대로다
+  for (const c of s.cartier) assert.ok(brandNums('cartier', s).includes(`<dt>${c.line}</dt><dd class="num">${c.size}</dd>`));
+  assert.ok(brandNums('boucheron', s).includes(`<dd class="num">${s.boucheron.quatre}</dd>`) && brandNums('tiffany', s).includes(`${s.tiffany.size}</dd>`));
   assert.equal(rows.find((r) => r.id === 'trinity').note, '라지 49, 클래식 스몰 50');
   const by = Object.fromEntries(PAIR_QUESTIONS.map((q) => [q.slug, { answers: 6, rings: { love: 3 } }]));
   const week = orderBlock(s, { week_start: NEXT, facts: RING_FACTS, rings: { answers: 12, n: { love: 6 }, by } });
