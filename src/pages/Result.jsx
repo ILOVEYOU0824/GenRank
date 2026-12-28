@@ -105,7 +105,7 @@ export default function Result({ entry }) {
       {status === 'done' && data ? (
         <>
           {data.cache.state === 'stale' ? (
-            <p className="notice" role="status">GenRank.com에서 새 데이터를 받지 못해 <b>{weekLabel(data.week_start)}</b> 결과를 보여 드려요.</p>
+            <p className="notice" role="status">{data.cache.reason === 'SUNDAY' ? '새 주 결과는 월요일에 받아요. 지금은' : 'GenRank.com에서 새 데이터를 받지 못해'} <b>{weekLabel(data.week_start)}</b> 결과를 보여 드려요.</p>
           ) : null}
           {data.cache.genrank_stale ? <p className="notice" role="status">GenRank.com이 미리 계산해 둔 답을 보여 드려요. 숫자는 {weekLabel(data.week_start)} 측정이에요.</p> : null}
           {data.cache.state === 'partial' && missing.size ? <p className="notice" role="status">일부 데이터를 받지 못해 비어 있는 묶음이 있어요. 잠시 뒤 다시 확인해 주세요.</p> : null}

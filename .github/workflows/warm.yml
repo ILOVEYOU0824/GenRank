@@ -6,6 +6,7 @@ name: 캐시 미리 채우기
 on:
   schedule:
     - cron: '20 15 * * 0-5'
+    - cron: '20 21 * * 0' # 월 06:20 KST. 00:20에 새 주 측정이 아직 안 끝났을 때를 위해 한 번 더
   workflow_dispatch:
 permissions:
   contents: read

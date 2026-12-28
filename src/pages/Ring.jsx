@@ -203,7 +203,8 @@ export default function Ring() {
 
   function done(mm, info) {
     // 시범으로 잰 값, 화면 크기를 다시 맞추기 전에 잰 값은 섞지 않는다
-    setRuns((r) => [...r.filter((x) => x.demo === info.demo && x.fitted === info.fitted && x.scale === info.scale), { mm, at: Date.now(), ...info }]);
+    // 시범은 마지막에 잰 값만 정답과 견준다. 가운데 값을 내는 것은 진짜 반지를 여러 번 쟀을 때뿐
+    setRuns((r) => [...r.filter((x) => !info.demo && !x.demo && x.fitted === info.fitted && x.scale === info.scale), { mm, at: Date.now(), ...info }]);
     if (!info.demo && !info.fitted) setPick(Math.min(HO_PAGES.at(-1), Math.max(HO_PAGES[0], sizesOf(mm).ho)));
     showResult();
   }

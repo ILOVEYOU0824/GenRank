@@ -233,7 +233,7 @@ export default function How() {
       <p>&lsquo;가격 보기&rsquo;는 반지 이름과 숫자(예: 티파니 밀그레인 반지 5.5)로 네이버 쇼핑을 검색한 화면을 새 창으로 열어요. 이 서비스는 가격을 받아 오거나 상품을 고르지 않고, 광고·제휴 링크도 아니에요.</p>
 
       <h2>얼마나 자주 바뀌나요</h2>
-      <p>GenRank.com은 한국 지수를 매주(일요일 시작) 측정해요. 새 주 측정이 끝나면 다음 방문 때 새 결과로 바뀌어요. 새 데이터를 받지 못하면 지난 결과를 측정 주와 함께 보여 드려요.</p>
+      <p>GenRank.com은 한국 지수를 매주(일요일 시작) 측정해요. 새 주 측정이 끝나면 대개 월요일에 새 결과로 바뀌어요. 새 데이터를 받지 못하면 지난 결과를 측정 주와 함께 보여 드려요.</p>
 
       <p className="source">출처: <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a>. 이 서비스는 GenRank.com의 데이터를 반지와 선물 고르기에 맞게 다시 묶어 보여 주며, GenRank.com이 특정 브랜드를 보증하지 않아요.</p>
     </article>

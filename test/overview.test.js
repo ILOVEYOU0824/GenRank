@@ -32,6 +32,7 @@ test('새 주가 덜 모였으면 다 모인 지난 결과를 보여 준다', as
   await kv.putJSON(`ov3:${past}`, { available: true, week_start: past, kinds: [{ slug: 'x' }], waiting: [] });
   assert.deepEqual(await getOverview(deps).then((o) => [o.week_start, o.state]), [past, 'stale']);
   await getGroups(deps, CATALOG[0].key);
+  assert.equal(await kv.getJSON(`ov3:${WEEK}`), null, '덜 모인 결과를 저장해 새 결과를 막지 않는다');
   for (const o of [await getOverview(deps), await getOverview(deps), await peekOverview(kv)]) assert.deepEqual([o.week_start, o.state], [past, 'stale']);
 });
 

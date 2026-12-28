@@ -204,6 +204,7 @@ html:has(.rt-dark) { scroll-padding-top: 0; }
 .ru-r h3 a { display: inline-flex; align-items: center; min-height: 40px; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line); }
 .ru-r h3 a + a { margin-left: auto; font-size: 14px; font-weight: 400; color: var(--ink-2); }
 .ru-r p { position: relative; height: 58px; margin: 0; background: linear-gradient(var(--line), var(--line)) 0 0 / 100% 1px no-repeat; }
+.ru-r p { -webkit-mask-image: linear-gradient(90deg, transparent, #000 44px, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, transparent, #000 44px, #000 calc(100% - 44px), transparent); } /* 자가 화면 밖으로 이어지는 것처럼 */
 .ru-r p::after { content: ''; position: absolute; top: 0; height: 16px; left: 50%; width: 3px; margin-left: -1.5px; background: var(--accent); }
 .ru-r i { position: absolute; top: 0; transform: translateX(-50%); padding-top: 18px; font-style: normal; font-size: 16px; line-height: 1; color: var(--ink-2); white-space: nowrap; }
 .ru-r i::before { content: ''; position: absolute; top: 0; left: 50%; width: 1px; height: 9px; background: var(--ink-2); }
