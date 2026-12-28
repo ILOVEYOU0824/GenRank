@@ -219,6 +219,9 @@ test('재자마자 보는 답: 답에서 많이 나온 반지부터, 표가 없�
   assert.ok(html.includes('이번 주 3편') && html.includes('쇼메 비 마이 러브(10주 합계 3편)') && html.includes('2026년 12월 27일 주 답 12편에서는 까르띠에 러브가 8편') && html.includes('GenRank.com'));
   assert.ok(ringSource({ id: 'love' }, { facts }).includes('GenRank.com') && orderRings(s, { facts })[0].num === '52' && orderRings(s, { facts })[1].num === '51');
   assert.ok(!orderBlock(sizesOf(13), { facts }).includes('>티파니 T<'));
+  // 결과에서 AI를 고르면 출처도 그 AI가 센 수로 바뀐다
+  const one = RING_FACTS.ai[0], src = ringSource({ id: 'love' }, null, one.name);
+  assert.ok(src.includes(`이 AI의 ${RING_FACTS.weeks}주치 답 ${one.answers}편 중 ${one.rings.love ?? 0}편`) && src.includes('GenRank.com'));
   assert.ok(ringsFor(s, facts.rings).every((r) => (r.table ? r.num : r.num === null)));
   assert.ok(orderBlock(s, null).includes(`${RING_FACTS.pair.answers}편`)); // 데이터를 못 받아도 저장해 둔 합계
 });
@@ -288,6 +291,10 @@ test('콰트로: 고칠 수 없다고 알린 답만 세고, 공식 안내대로 
   assert.equal(sizesOf(MAX_MM).boucheron?.quatre ?? 71, 71);
   const html = quatreBlock({ facts: { ...RING_FACTS, by: undefined, pair: { answers: 9, both: 1, warn: 0 } } }); // 질문마다 센 수가 없는 예전 저장본
   assert.ok(html.includes(`${RING_FACTS.rings.quatre}편`) && html.includes(`${RING_FACTS.pair.fix}편`) && html.includes('GenRank.com'));
+  const shown = html.split('<details')[0]; // 접힌 곳을 열지 않아도 출처와 '묻지는 않았다'가 보인다
+  assert.ok(shown.includes('출처: ') && shown.includes('질문이 수선을 묻지는 않았어요') && !shown.includes('qt-ai'));
+  // AI마다 센 수는 접지 않고, 센 그대로 적는다
+  for (const a of RING_FACTS.ai.filter((x) => x.answers >= 8)) assert.ok(shown.includes(`<span>${a.name}</span><b class="num">${a.answers}편 중 ${a.rings.quatre ?? 0}편</b>`));
 });
 
 test('누르고 있으면: 가장 작은 반지까지 빨리, 그다음은 1초에 0.5mm', () => {

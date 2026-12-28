@@ -104,15 +104,18 @@ html:has(.rt-dark) { scroll-padding-top: 0; }
 .od li > div span { font-size: 14px; line-height: 1.3; color: var(--ink-2); }
 .od li > a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; white-space: nowrap; }
 /* 잰 결과: 살 반지를 하나 고르면 아래 단추가 그 반지로 움직인다 */
-.od-pick { border: 0; margin: 0; padding: 0; min-width: 0; }
-.od-pick legend { padding: 0; font-size: 15px; font-weight: 600; }
+.od-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.od-top h3 { font-size: 16px; font-weight: 600; white-space: nowrap; }
+.r-out .od-src { margin-top: 0; }
 .od-pick > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; }
 .od-pick label { display: grid; grid-template-columns: 22px clamp(70px, 21vw, 104px) minmax(0, 1fr); gap: 10px; align-items: center; min-height: 48px; cursor: pointer; }
 .od-pick input { width: 22px; height: 22px; margin: 0; accent-color: var(--accent); }
 .od-pick b { font-size: clamp(25px, 7vw, 36px); line-height: 1.1; font-weight: 700; letter-spacing: -0.04em; white-space: nowrap; }
 .od-pick label > span { font-size: 16px; font-weight: 600; line-height: 1.25; }
 .od-pick small { display: block; font-size: 13px; font-weight: 400; color: var(--ink-2); }
-.od-pick legend small { font-size: 14px; }
+.od-top .od-ai { margin: 0; min-width: 0; }
+.od-top .od-ai select { min-height: 44px; max-width: 150px; text-overflow: ellipsis; }
+.od-note { font-size: 14px; line-height: 1.45; color: var(--ink-2); }
 .od-said { font-size: 14px; color: var(--ink-2); white-space: nowrap; }
 @media (max-width: 350px) { .od-pick b { font-size: 21px; } .od-pick label { column-gap: 8px; } }
 @media (max-height: 700px) { .r-out { gap: 6px; padding-block: 12px; } .r-out:not(.r-size) .fig { width: 104px; } .r-out:not(.r-size) .r-ho { font-size: 72px; } .od-pick label { min-height: 44px; } }
@@ -134,11 +137,19 @@ html:has(.rt-dark) { scroll-padding-top: 0; }
 .od-ai { display: flex; align-items: center; justify-content: space-between; gap: 14px; max-width: 560px; margin: 18px auto 0; font-size: 15px; }
 .od-ai label { flex: none; }
 .od-ai select { min-height: 48px; min-width: 0; flex: 0 1 auto; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); font: inherit; font-size: 16px; }
+.od-how { max-width: 560px; margin: 6px auto 0; }
 .r-sec .od-none { max-width: 560px; margin-inline: auto; text-align: left; }
 .r-before .od-says { margin: 24px 0 0; }
+/* AI마다 센 수: 가는 줄의 길이가 말한 답 ÷ 받은 답 */
+.ag-h { margin-top: 30px; font-size: 19px; font-weight: 600; }
+.ag { list-style: none; max-width: 560px; margin: 10px auto 0; padding: 0; text-align: left; }
+.ag li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 6px; padding: 9px 0; font-size: 15px; }
+.ag b { font-weight: 600; }
+.ag i { grid-column: 1 / -1; height: 3px; background: var(--line); }
+.ag i::after { content: ''; display: block; width: var(--w); height: 100%; background: var(--ink); }
 .qt-ai { margin-top: 14px; font-size: 17px; line-height: 1.5; text-wrap: pretty; }
 .od-src { margin-top: 10px; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
-.od-src a, .r-sec .od-none a, .od-pick legend a { margin-right: 0; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.od-src a, .r-sec .od-none a { margin-right: 0; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .od-shop { display: flex; flex-wrap: wrap; align-items: center; column-gap: 18px; font-size: 15px; color: var(--ink-2); }
 .od-shop a { display: inline-flex; align-items: center; min-height: 44px; }
 .r-sec .od, .r-sec .od-src, .r-sec .od-shop { max-width: 560px; margin-inline: auto; }

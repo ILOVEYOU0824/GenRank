@@ -3,7 +3,7 @@ import { useApi, shortDate } from '../lib.js';
 import { BRANDS, FINGERS, HO_PAGES, START_MM, fingerNote, idOfHo, memoText, middle, refit, sizesOf } from '../../lib/ring.js';
 import { askText, ringsFor } from '../../lib/ring-lines.js';
 import { LEAD_DAYS } from '../../lib/remind.js';
-import { brandPageBlock, countSource, daysBlock, freshLine, keptLine, orderBlock, askedAIs, orderNote, orderRings, pairSource, priceUrl, quatreBlock, quatreTitle, questionBlock, questionTitle, resizeLine, ringFigure, ringSource, saysBlock, sizesBlock, storesBlock, tableGaps, talkBlock, talkTitle, weekLine } from '../../lib/ring-html.js';
+import { brandPageBlock, daysBlock, freshLine, keptLine, orderBlock, askedAIs, orderNote, orderRings, pairSource, priceUrl, quatreBlock, quatreTitle, questionBlock, questionTitle, resizeLine, ringFigure, ringSource, saysBlock, sizesBlock, storesBlock, tableGaps, talkBlock, talkTitle, weekLine } from '../../lib/ring-html.js';
 import { ringDays } from '../../lib/dates.js';
 import { QUESTIONS } from '../../lib/ring-question.js';
 import RingTool from '../components/RingTool.jsx';
@@ -47,11 +47,14 @@ function RoughResult({ runs, onFit, onDrop }) {
   );
 }
 
-function Result({ runs, data, onAgain, onSaved, toast, day }) {
+function Result({ runs, data, ai, onAi, onAgain, onSaved, toast, day }) {
   const id = middle(runs.map((r) => r.mm));
   const s = sizesOf(id);
   const { demo } = runs.at(-1);
-  const rings = orderRings(s, data);
+  // 물어본 AI를 고르면 그 AI가 답에서 말한 반지만, 많이 말한 순서로. 표가 있는 반지를 하나도 말하지 않았으면 모든 AI로 보여 준다
+  const own = ai ? orderRings(s, data, ai) : [];
+  const by = own.length ? ai : '';
+  const rings = by ? own : orderRings(s, data);
   const [pick, setPick] = useState(null);
   const ring = rings.find((r) => r.id === pick) ?? rings[0]; // 살 반지. 아래 단추 둘이 이 반지로 움직인다
   const [finger, setFinger] = useState(null); // 고르기 전에는 넘겨짚지 않는다
@@ -70,17 +73,18 @@ function Result({ runs, data, onAgain, onSaved, toast, day }) {
         </p>
         {demo ? <p className="r-note">시범 반지의 안지름은 {demo}mm예요. {Math.abs(demo - id) < 0.05 ? '똑같이 쟀어요.' : `${Math.abs(demo - id).toFixed(1)}mm 다르게 쟀어요.`}</p> : null}
         {!demo && runs.length > 1 && spread > 0.4 ? <p className="r-warn">잴 때마다 {spread.toFixed(1)}mm 차이가 났어요. 반지 바로 위에서 내려다보고 한 번 더 재세요.</p> : null}
-        <fieldset className="od-pick">
-          <legend>살 반지를 고르세요. <small>한 호쯤 다를 수 있어요. <span dangerouslySetInnerHTML={{ __html: countSource(data) }} /></small></legend>
+        <div className="od-top"><h3 id="od-h">살 반지를 고르세요.</h3><AskedAI id="od-ai" data={data} ai={ai} onAi={onAi} /></div>
+        <p className="od-note">{ai && !by ? `${ai} 답에는 사이즈표를 확인한 반지가 없어서 모든 AI로 보여 드려요. ` : ''}숫자는 그 브랜드 사이즈예요. 한 호쯤 다를 수 있어요.</p>
+        <div className="od-pick" role="radiogroup" aria-labelledby="od-h">
           {rings.map((r) => (
             <div key={r.id}>
               <label><input type="radio" name="ring" checked={r === ring} onChange={() => setPick(r.id)} /><b className="num">{r.num}</b><span>{r.name}{r.note ? <small className="num">{r.note}</small> : null}</span></label>
               <span className="od-said num">{r.said}</span>
             </div>
           ))}
-        </fieldset>
+        </div>
         <p className="od-fix" aria-live="polite" dangerouslySetInnerHTML={{ __html: resizeLine(ring) }} />
-        <p className="od-src" dangerouslySetInnerHTML={{ __html: ringSource(ring, data) }} />
+        <p className="od-src" dangerouslySetInnerHTML={{ __html: ringSource(ring, data, by) }} />
         <div className="btns">
           {demo ? <button type="button" className="btn" onClick={onAgain}>진짜 반지 재기</button> : null}
           <button type="button" className={demo ? 'btn ghost' : 'btn'} onClick={() => copy(askText(s, ring, { finger: !finger || finger === 'unknown' ? '' : FINGERS[finger], demo: !!demo }))}>문의 글 복사</button>
@@ -101,6 +105,9 @@ function Result({ runs, data, onAgain, onSaved, toast, day }) {
     </>
   );
 }
+
+/** 커플링을 물어본 AI 고르기. AI마다 말하는 반지가 달라서, 고르면 그 AI가 센 순서로 바뀐다 */
+const AskedAI = ({ id, label, data, ai, onAi }) => <p className="od-ai">{label ? <label htmlFor={id}>{label}</label> : null}<select id={id} aria-label={label ? undefined : '커플링을 물어본 AI'} value={ai} onChange={(e) => onAi(e.target.value)}><option value="">모든 AI</option>{askedAIs(data).map((n) => <option key={n}>{n}</option>)}</select></p>;
 
 /** 줄 날 네 주 전에 뜨는 캘린더 알림. 파일은 /api/remind가 만들고 아무것도 저장하지 않는다 */
 function Remind({ days, day, onDay }) {
@@ -154,7 +161,7 @@ export default function Ring() {
     if (kept) setPick(Math.min(HO_PAGES.at(-1), Math.max(HO_PAGES[0], sizesOf(kept.id).ho))); // 저장한 호수에서 이어서
   }, [runs, round]);
   const [pick, setPick] = useState(START_HO); // 재기 전에 밀어 보는 호수
-  const [ai, setAi] = useState(''); // 이미 물어본 AI
+  const [ai, setAi] = useState(''); // 이미 물어본 AI. 재기 전에 고르면 결과까지 이어진다
   const last = runs.at(-1);
   useEffect(() => { const old = savedRough(); if (old.length && new URLSearchParams(window.location.search).get('demo') !== 'ring') setRuns(old); }, []);
   const rough = !!last && !last.demo && !last.fitted; // 화면 크기를 안 맞춘 값은 주문에 쓰지 않게
@@ -221,7 +228,7 @@ export default function Ring() {
       {cover ? <Cover onBack={() => setCover(false)} /> : null}
 
       {rough ? <RoughResult runs={runs} onFit={openFix} onDrop={drop} /> : null}
-      {measured ? <Result key={last.at} runs={runs} data={api.data} onAgain={again} onSaved={() => setMine((m) => ({ ...m, rings: savedRings() }))} toast={toast} day={dayTile} /> : null}
+      {measured ? <Result key={last.at} runs={runs} data={api.data} ai={ai} onAi={setAi} onAgain={again} onSaved={() => setMine((m) => ({ ...m, rings: savedRings() }))} toast={toast} day={dayTile} /> : null}
 
       {saved}
 
@@ -251,7 +258,7 @@ export default function Ring() {
           <>
             <p className="r-sub">호수를 밀어 보세요. AI가 말한 커플링마다 숫자가 바뀌어요. 표마다 재는 기준이 달라 한 호쯤 다를 수 있어요.</p>
             <div className="r-pick"><label htmlFor="ho-pick" className="sr-only">호수</label><input id="ho-pick" type="range" min={HO_PAGES[0]} max={HO_PAGES.at(-1)} step="1" value={pick} aria-valuetext={`${pick}호`} onChange={(e) => setPick(Number(e.target.value))} /></div>
-            <p className="od-ai"><label htmlFor="od-ai">어느 AI에게 물어봤나요?</label><select id="od-ai" value={ai} onChange={(e) => setAi(e.target.value)}><option value="">모든 AI</option>{askedAIs(api.data).map((n) => <option key={n}>{n}</option>)}</select></p>
+            <AskedAI id="ho-ai" label="어느 AI에게 물어봤나요?" data={api.data} ai={ai} onAi={setAi} />
             <div data-slot="order" dangerouslySetInnerHTML={{ __html: orderBlock(s, api.data, ai, true) }} />
           </>
         )}

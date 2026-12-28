@@ -23,7 +23,7 @@
 
 아래 수는 **2026년 10월 25일 주부터 12월 27일 주까지 10주치**예요. 사이트는 새 주가 측정될 때마다 더하므로 그 뒤에는 화면의 수가 더 커요. 화면에도 어느 주까지인지 적혀 있어요.
 
-- **AI가 두 번째로 많이 말한 부쉐론 콰트로는 사고 나면 사이즈를 못 고쳐요.** 부쉐론은 콰트로가 [구매 후 사이즈 조절이 불가하다](https://www.boucheron.com/ko/choose-my-quatre-ring)고 안내해요(2026-12-28 확인). 커플링과 웨딩 밴드를 물은 답 144편 중 81편이 콰트로를 말했고, 고칠 수 없거나 어렵다고 알려 준 답은 3편이에요(질문이 수선을 묻지는 않았어요). 어느 AI에게 묻느냐에 따라서도 달라요. 콰트로를 말한 답이 Gemini 3.5 Flash-Lite에서는 14편 중 14편, Naver AI Tab에서는 20편 중 1편이에요(답 수가 적어 몇 편 차이는 우연일 수 있고, 측정한 주도 AI마다 달라요). 그래서 화면에서 물어본 AI를 고르면 그 AI가 말한 반지 순서로 바뀌어요. [커플링 답](https://gift-overlap.pages.dev/q/fashion-jewelry-best-couple-ring), [웨딩 밴드 답](https://gift-overlap.pages.dev/q/fashion-jewelry-best-couple-ring-2)
+- **AI가 두 번째로 많이 말한 부쉐론 콰트로는 사고 나면 사이즈를 못 고쳐요.** 부쉐론은 콰트로가 [구매 후 사이즈 조절이 불가하다](https://www.boucheron.com/ko/choose-my-quatre-ring)고 안내해요(2026-12-28 확인). 커플링과 웨딩 밴드를 물은 답 144편 중 81편이 콰트로를 말했고, 고칠 수 없거나 어렵다고 알려 준 답은 3편이에요(질문이 수선을 묻지는 않았어요). 어느 AI에게 묻느냐에 따라서도 달라요. 콰트로를 말한 답이 **Gemini 3.5 Flash-Lite에서는 14편 중 14편, Naver AI Tab에서는 20편 중 1편**이에요. 첫 화면에서 AI 여섯 곳을 나란히 볼 수 있어요(답 수가 적어 몇 편 차이는 우연일 수 있고, 측정한 주도 AI마다 달라요). 그래서 잰 결과에서 물어본 AI를 고르면, 주문할 반지 다섯 줄이 그 AI가 많이 말한 순서로 바뀌어요. [커플링 답](https://gift-overlap.pages.dev/q/fashion-jewelry-best-couple-ring), [웨딩 밴드 답](https://gift-overlap.pages.dev/q/fashion-jewelry-best-couple-ring-2)
 - **AI 답 72편 중 42편은 사이즈 때문에 반지 말고 다른 주얼리를 권했어요.** "선물하기 좋은 주얼리는?"의 답이에요. 반지 재는 방법을 말한 답은 0편이에요(질문이 묻지는 않았어요). [답 72편 하나씩](https://gift-overlap.pages.dev/q/jewelry-pieces-make-gifts-ko)
 - **함께 말하는 까르띠에 두 반지는 같은 손가락인데 숫자가 달라요.** 그 144편 중 36편이 러브와 트리니티를 함께 말했고, 사이즈가 다르다고 알려 준 답은 0편이에요. 공식 표에서 러브 스몰은 트리니티 라지보다 3, 트리니티 클래식 스몰보다 2 커요. 질문이 사이즈를 묻지는 않았어요([까르띠에 화면](https://gift-overlap.pages.dev/ring/cartier)).
 - **그 144편에 가장 많이 나온 반지는 까르띠에 러브(99편)예요.** 그래서 호수를 재면 브랜드 이름이 아니라, AI가 답에서 말한 반지마다 몇으로 주문할지 보여 줘요.
@@ -60,13 +60,24 @@ http://localhost:8788 에서 열려요. 테스트는 `npm test`예요. 카드 �
 
 **못 받을 때:** 재기와 사이즈표는 그대로 되고, 비었을 때·느릴 때·못 받았을 때 문구가 달라요. 직접 보기: [빔](https://gift-overlap.pages.dev/?demo=empty), [느림](https://gift-overlap.pages.dev/?demo=slow), [오류](https://gift-overlap.pages.dev/?demo=error)
 
+## 주소와 링크 미리보기
+
+주소마다 제목·설명·공유 그림이 달라요. `lib/meta.js`가 정하고, `functions/_middleware.js`가 첫 HTML에 본문과 함께 넣어요.
+
+| 주소 | 제목 | 공유 그림 |
+|---|---|---|
+| [`/`](https://gift-overlap.pages.dev/) | 빼 둔 반지 \| 상대 몰래 반지 호수 재기 | `/og/ring.png` |
+| [`/ring/11`](https://gift-overlap.pages.dev/ring/11) (5~25호) | 11호 반지 안지름과 브랜드별 사이즈 | `/og/ring-11.png` |
+| [`/ring/cartier`](https://gift-overlap.pages.dev/ring/cartier) (브랜드 4곳) | 까르띠에 반지 사이즈표와 한국 호수 | `/og/ring-cartier.png` |
+| [`/q/fashion-jewelry-best-couple-ring`](https://gift-overlap.pages.dev/q/fashion-jewelry-best-couple-ring) (질문 3개) | “커플링 인기 있는 브랜드 추천해 줘” AI 답 72편 | `/og/ring-{질문}.png` |
+
 ## 화면 디자인
 
 이 화면을 여는 사람은 상대가 씻는 동안 욕실 앞에서 폰을 들고 있어요. 그래서 폰 화면 하나에 한 가지만 뒀어요(360 × 740 기준).
 
 1. **첫 화면**: 제목, 단추 하나, 폰에 올린 반지 그림. 그 아래는 반지를 빼 두기 전에 해 둘 두 가지와 이번 주에 새로 나온 반지
 2. **재는 화면**: 까만 바탕에 흰 원 하나. 단추를 누르고 있으면 원이 커지고 떼면 멈춰요. 눈은 반지에 두면 돼요
-3. **결과**: 폭의 절반을 쓰는 호수, 그 아래 고를 수 있는 반지 다섯 줄(숫자, 이름, 이번 주 답 편수), 고른 반지를 산 뒤에 고칠 수 있는지와 질문별 GenRank.com 링크, 고른 반지로 움직이는 단추 둘
+3. **결과**: 폭의 절반을 쓰는 호수, 그 아래 고를 수 있는 반지 다섯 줄(숫자, 이름, 이번 주 답 편수), 물어본 AI 고르기, 고른 반지를 산 뒤에 고칠 수 있는지와 질문별 GenRank.com 링크, 고른 반지로 움직이는 단추 둘
 4. **그 아래**: 끼던 손가락, AI가 그 반지를 두고 한 말, 매장 찾기
 
 | 어두운 모드 | 못 고치는 반지 | 줄 날 | 넓은 화면(1280px) |
