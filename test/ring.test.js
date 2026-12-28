@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { BRANDS, BULGARI, HO_PAGES, MAX_MM, MIN_MM, RULER_MM, TIFFANY, cartierSpan, growBy, idOfHo, memoText, middle, refit, rulerOf, sizesOf } from '../lib/ring.js';
-import { brandPageBlock, askedAIs, freshLine, keptLine, orderBlock, orderNote, orderRings, priceUrl, ringSource, saysBlock, quatreBlock, questionBlock, pairBlock, rulerBlock, sizesBlock, tableGaps, talkBlock, talkTitle, weekLine } from '../lib/ring-html.js';
+import { brandPageBlock, askedAIs, freshLine, keptLine, orderBlock, orderNote, orderRings, priceUrl, ringSource, saysBlock, shareQuatre, shareTry, quatreBlock, questionBlock, pairBlock, rulerBlock, sizesBlock, tableGaps, talkBlock, talkTitle, weekLine } from '../lib/ring-html.js';
 import { RING_FACTS } from '../lib/ring-facts.js';
 import { readAnswer, readFix, readPair } from '../lib/ring-answers.js';
 import { getQuestion, getRing, ringBrands } from '../lib/ring-data.js';
@@ -357,8 +357,8 @@ test('캘린더 알림: 네 주 전, 가까우면 내일. 틀린 날은 거절�
   assert.equal(remindDate('2027-01-02', now), '2026-12-28');
   assert.equal(remindDate('2026-12-28', now), '2026-12-28');
   for (const d of ['2026-12-27', '2026-02-30', '2030-01-01', 'x', null, '2027-02-14\r\nX:1']) assert.equal(remindDate(d, now), null);
-  const ics = remindICS('2027-02-14', now, 'https://x.test');
-  assert.ok(ics.includes('DTSTART;VALUE=DATE:20270117\r\n') && ics.includes('DTEND;VALUE=DATE:20270118\r\n') && ics.includes('SUMMARY:메모 확인') && !/반지|선물|ring/.test(ics));
+  const ics = remindICS('2027-02-14', now);
+  assert.ok(ics.includes('DTSTART;VALUE=DATE:20270117\r\n') && ics.includes('DTEND;VALUE=DATE:20270118\r\n') && ics.includes('SUMMARY:메모 확인') && !/반지|선물|ring|gift|https?:|URL/.test(ics));
 });
 
 test('새 주 답을 세어 합계에 더한다. 같은 주를 두 번 세지 않는다', async () => {
@@ -412,7 +412,10 @@ test('문의 글: 고른 반지와 숫자가 들어가고, 시범으로 잰 값�
   const love = askText(s, of('love'), { finger: '약지' });
   assert.ok(love.startsWith('까르띠에 러브 반지를 찾고 있어요. 사이즈: 52(스몰 모델 기준)') && love.includes('끼던 약지 반지') && love.includes('국내 11호') && love.includes('교환'));
   assert.ok(askText(s, of('trinity')).includes('사이즈: 라지 49, 클래식 스몰 50'));
-  assert.ok(askText(s, of('love'), { demo: true }).startsWith('[시범 반지로'));
+  // 친구에게 보내는 글: 잰 호수는 없고, 센 수에는 출처와 측정한 주가 붙는다
+  const sent = shareQuatre(null);
+  assert.ok(sent.shareText.includes(`${RING_FACTS.pair.answers}편 중 ${RING_FACTS.rings.quatre}편`) && sent.shareText.includes('출처: GenRank.com, 2026년 12월'));
+  for (const x of [sent, shareTry]) assert.ok(!/\d+호|mm/.test(x.shareText));
 });
 
 test('첫 화면의 이번 주 한 줄과 저장한 반지: 조사와 링크, 데이터가 없을 때', () => {

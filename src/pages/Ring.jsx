@@ -3,7 +3,7 @@ import { useApi, shortDate } from '../lib.js';
 import { BRANDS, FINGERS, HO_PAGES, START_MM, fingerNote, idOfHo, memoText, middle, refit, sizesOf } from '../../lib/ring.js';
 import { askText, ringsFor } from '../../lib/ring-lines.js';
 import { LEAD_DAYS } from '../../lib/remind.js';
-import { brandPageBlock, daysBlock, freshLine, keptLine, orderBlock, askedAIs, orderNote, orderRings, pairSource, priceUrl, quatreBlock, quatreTitle, questionBlock, questionTitle, resizeLine, ringFigure, ringSource, rowSaid, saysBlock, sizesBlock, storesBlock, tableGaps, talkBlock, talkTitle, weekLine } from '../../lib/ring-html.js';
+import { brandPageBlock, daysBlock, freshLine, keptLine, orderBlock, askedAIs, orderNote, orderRings, pairSource, priceUrl, quatreBlock, quatreTitle, questionBlock, questionTitle, resizeLine, ringFigure, ringSource, rowSaid, saysBlock, shareQuatre, shareTry, sizesBlock, storesBlock, tableGaps, talkBlock, talkTitle, weekLine } from '../../lib/ring-html.js';
 import { ringDays } from '../../lib/dates.js';
 import { weekLabel } from '../../lib/ko.js';
 import { RING_FACTS } from '../../lib/ring-facts.js';
@@ -11,7 +11,7 @@ import { QUESTIONS } from '../../lib/ring-question.js';
 import RingTool from '../components/RingTool.jsx';
 import Cover from '../components/Cover.jsx';
 import AskStart from '../components/AskStart.jsx';
-import { useToast } from '../components/Share.jsx';
+import { shareLink, useToast } from '../components/Share.jsx';
 import { addRing, clearRings, myAsks, saveDay, savedDay, savedRings, savedRough, savedScale, saveRough } from '../ring-store.js';
 
 export const RING_TITLE = '빼 둔 반지 | 상대 몰래 반지 호수 재기';
@@ -91,7 +91,9 @@ function Result({ runs, api, ai, onAi, onAgain, onSaved, toast, day }) {
         <p className="od-src" dangerouslySetInnerHTML={{ __html: ringSource(ring, data, by) }} />
         <div className="btns">
           {demo ? <button type="button" className="btn" onClick={onAgain}>진짜 반지 재기</button> : null}
-          <button type="button" className={demo ? 'btn ghost' : 'btn'} onClick={() => copy(askText(s, ring, { finger: !finger || finger === 'unknown' ? '' : FINGERS[finger], demo: !!demo }))}>문의 글 복사</button>
+          {demo
+            ? <button type="button" className="btn ghost" onClick={() => shareLink(shareTry, toast)}>친구에게 보내기</button>
+            : <button type="button" className="btn" onClick={() => copy(askText(s, ring, { finger: !finger || finger === 'unknown' ? '' : FINGERS[finger] }))}>문의 글 복사</button>}
           {demo ? null : <a className="btn ghost" href={priceUrl(ring)} target="_blank" rel="noopener" aria-label={`${ring.name} ${ring.num} 가격 보기`}>가격 보기</a>}
         </div>
       </section>
@@ -254,6 +256,7 @@ export default function Ring() {
           <h2 id="qt-h" className="sec-title" data-slot="quatre-h">{quatreTitle(api.data)}</h2>
           <DataNote api={api} />
           <div data-slot="quatre" dangerouslySetInnerHTML={{ __html: quatreBlock(api.data) }} />
+          <button type="button" className="btn ghost r-send" onClick={() => shareLink(shareQuatre(api.data), toast)}>커플링 고르는 친구에게 보내기</button>
         </div>
         <img src="/img/bands.webp" width="1200" height="1000" alt="폭이 넓은 금반지와 폭이 좁은 은색 반지" loading="lazy" decoding="async" />
       </section>

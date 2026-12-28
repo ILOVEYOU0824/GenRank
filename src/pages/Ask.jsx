@@ -54,7 +54,7 @@ export default function Ask({ id }) {
     );
   }
   if (ask.answered && !again) {
-    return <section className="r-out screen"><h1 className="r-h">{ask.helper ? '보냈어요. 고마워요.' : '다른 친구가 먼저 재 줬어요.'}</h1><p className="r-sub">{ask.helper ? '호수는 부탁한 사람에게만 보여요. 반지는 있던 자리에 두세요.' : '이제 안 재도 돼요.'}</p>{ask.helper ? <div className="btns"><button type="button" className="btn ghost" onClick={() => setAgain(true)}>다시 재서 고치기</button></div> : null}</section>;
+    return <section className="r-out screen"><h1 className="r-h">{ask.helper ? '보냈어요. 고마워요.' : '다른 친구가 먼저 재 줬어요.'}</h1><p className="r-sub">{ask.helper ? '호수는 부탁한 사람에게만 보여요. 반지는 있던 자리에 두세요.' : '이제 안 재도 돼요. 링크를 만든 분은 만들 때 쓴 브라우저에서 열어야 호수가 보여요.'}</p>{ask.helper ? <div className="btns"><button type="button" className="btn ghost" onClick={() => setAgain(true)}>다시 재서 고치기</button></div> : null}</section>;
   }
   return (
     <>

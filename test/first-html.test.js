@@ -4,6 +4,7 @@ import { bootJSON, firstPage, sitemap } from '../lib/first-html.js';
 import { getGroups, weekStartMs } from '../lib/service.js';
 import { getPicks } from '../lib/picks.js';
 import { getOverview } from '../lib/overview.js';
+import { homeKind } from '../lib/home.js';
 import { memoryKV } from '../lib/store.js';
 import { CATALOG } from '../lib/catalog.js';
 import { makeResponses, fakeFetch, WEEK } from './fixtures.js';
@@ -71,7 +72,10 @@ test('카드에서 뺀 브랜드도 "가장 많이 나온", "가장 흔한" 문�
     const max = Math.max(...raw.matrix.rows.map((r) => r.cells.find((c) => c.model_id === a.model_id)?.mentions ?? 0));
     assert.equal(a.mentions, max);
   }
-  assert.equal((await getOverview({ kv, now })).kinds[0].top.name, top.name);
+  // 설 특집과 첫 화면(/gifts)은 '가장 많이 나온 브랜드'를 같은 기준(센 수)으로 말한다
+  const most = (await getOverview({ kv, now })).kinds[0].top;
+  assert.equal(most.mentions, Math.max(...raw.matrix.rows.map((r) => r.total.mentions)));
+  assert.equal(most.name, homeKind(CATALOG.find((c) => c.key === KEY), raw).top.name);
 });
 
 test('첫 HTML: 1위 브랜드 사진이 있을 때만 사진 자리를 만들고 화면에도 알린다', async () => {

@@ -56,7 +56,7 @@ GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작. 마감 2027-0
   - 방 이름·별명·브랜드만 30일. 하루 방 만들기 IP 해시(날짜 섞음)당 10개·전체 2000개, 고르기 IP당 시간 60번, 방당 30명
 - 설 특집 (lib/overview.js, /api/overview, 화면 /seollal): API를 새로 부르지 않음. 결과 화면이 저장한 `groups:{key}:{week}`·`raw:{key}:{week}`의 matrix만 읽음
   - 종류별 "AI 모두의 답에 나온 브랜드 수" → 같으면 "S-1곳 이상" 순. 종류끼리 score 비교 금지. 이번 주 데이터 없는 종류는 빼고 화면에 적음
-  - `ov2:{week}`: 43개 다 모이면 8일, 모자라면 10분
+  - `ov3:{week}`: 43개 다 모이면 8일, 모자라면 10분
 - 비교 규칙
   - score는 같은 카테고리·같은 주 안에서만 비교
   - methodology 메이저 버전이 바뀐 주끼리는 순위 비교 금지(그래프·변화 계산을 거기서 끊음).
@@ -80,7 +80,8 @@ GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작. 마감 2027-0
 - 말하기: "AI는 반지 말고 목걸이를 권해요"처럼 뭉뚱그리지 않고 "72편 중 42편"으로. 0편을 말할 때는 질문이 사이즈·재는 법을 묻지 않았다고 같이 적음
 - 재는 순서: 첫 장면(intro, 폰 위의 반지 phone-gap.webp가 걷히며 phone-fit.webp) → 바로 재기 → 처음이면 결과에서 카드로 바로잡기(친구 부탁 화면만 카드 먼저, cardFirst). 그림(public/img의 phone-*, bands, dish, box, ring)은 scripts/pictures/render.py(Blender) → export.mjs로 만든다. ring.webp는 한 변 30mm, 안지름 17.3mm 비율을 지킨다(시범 재기에 그대로 씀). og도 이 그림을 쓴다
 - 결과: 폰 한 화면(360×740)에 호수·반지 다섯 줄·단추 둘, 손가락·매장·자세한 출처는 그 아래 '주문하기 전에'. 화면 크기를 안 맞춘 값은 'N호쯤'만 보여 주고 주문 숫자·복사·저장은 없음. 카드로 맞추면 refit()이 잰 값을 바로잡음(다시 안 재도 됨, 재던 중에 맞춰도 같음). 반지 줄은 고르는 단추(라디오)이고 문의 글·가격 보기가 고른 반지로 움직임. 이름은 AI가 말한 그대로('까르띠에 러브'), 모델은 따로 작게. 재기 전에도 첫 화면 #ho-pick을 밀면 숫자가 바뀜. 브랜드별 숫자는 눈금자(rulerOf/rulerBlock, 자리는 공식 표 둘레 그대로)와 한 줄씩, 카드 격자로 되돌리지 않는다. 호수·브랜드마다 og 그림(`npm run og`)
-- 캘린더 알림: lib/remind.js, `/api/remind?d=`. 저장 안 함, 네 주 전, 제목·본문에 반지라는 말을 넣지 않는다
+- 캘린더 알림: lib/remind.js, `/api/remind?d=`. 저장 안 함, 네 주 전, 제목·본문에 반지라는 말도 사이트 링크도 넣지 않는다(누르면 반지 재는 화면이 열린다)
+- 친구에게 보내기: 시범 결과(shareTry)와 콰트로 사실(shareQuatre, `/ring/boucheron`). 보내는 글에 잰 호수를 넣지 않는다
 - 주소: `/ring/{5~25}` 호수별, `/ring/{cartier|tiffany|bulgari|boucheron}` 브랜드별(brandPageBlock). 새 주소는 lib/meta.js·first-html.js·sitemap·App.jsx를 같이 고친다
 - 질문 셋의 합계(lib/ring-facts.js)와 docs/ring-answers.md는 `node scripts/ring-answers.mjs`가 만든다(질문 셋: 주얼리 선물, 커플링, 웨딩 밴드). 세는 규칙은 그 답들을 보며 맞춘 것이라 '검증된 정확도'라고 쓰지 않는다
 - 부탁 링크: lib/ask.js(D1 ring_asks, 30일). 미리보기·제목에 반지라는 말을 넣지 않는다. 숫자는 부탁한 사람과 잰 사람에게만

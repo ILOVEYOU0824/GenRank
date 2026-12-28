@@ -169,7 +169,7 @@ export default function How() {
 
       <h2>화면에 보여 줄 때 정리하는 것</h2>
       <ul>
-        <li>&lsquo;지난주보다&rsquo;, &lsquo;AI마다 1순위&rsquo;, 설 특집의 &lsquo;가장 흔한 브랜드&rsquo;는 아무 브랜드도 빼지 않고 GenRank.com 순위와 개수 그대로 말해요.</li>
+        <li>&lsquo;지난주보다&rsquo;, &lsquo;AI마다 1순위&rsquo;, 설 특집의 &lsquo;가장 많이 나온 브랜드&rsquo;는 브랜드가 아닌 이름(식품안전나라, USP Verified Mark)만 빼고 GenRank.com 순위와 개수 그대로 말해요.</li>
         <li>한 브랜드는 한 묶음에만 보여요 (겹침 주의 → 뜨는 중 → 아는 사람만 순서).</li>
         <li>같은 브랜드로 보이는 이름(예: &lsquo;린트&rsquo;와 &lsquo;린트 엑설런스&rsquo;)은 한 번만 보여요. 숫자는 바꾸지 않아요.</li>
         <li>선물로 살 수 없는 이름은 빼요: {[...NOT_A_GIFT].join(', ')}</li>

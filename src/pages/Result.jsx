@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { CATALOG } from '../../lib/catalog.js';
+import { verdictBody } from '../../lib/ko.js';
 import { bootData, useApi, useImages, useInsights, usePicks, weekLabel, shortDate, eun } from '../lib.js';
 import { SafeCard, RisingCard, HiddenCard, CardRail, Photo } from '../components/Cards.jsx';
 import AiTops from '../components/AiTops.jsx';
@@ -124,7 +125,7 @@ export default function Result({ entry }) {
                       <span className="v-num num">{top.coverage.surfaces_on}곳</span>{' '}
                       <span className="v-tail">답변에 나왔어요.</span>
                     </p>
-                    <p className="v-body">{notes.has('BRANDS_HIDDEN') && top.rank !== 1 ? `이번 주 ${entry.label} 순위 ${top.rank}위로, 이 화면에서 가장 겹치기 쉬운 브랜드예요.` : `이번 주 ${entry.label} 선물로 가장 겹치기 쉬운 브랜드예요.`} 덜 흔한 걸 찾는다면 아래 &lsquo;아는 사람만 아는&rsquo; 브랜드를 보세요.</p>
+                    <p className="v-body">{verdictBody(entry.label, top)}</p>
                   </>
                 ) : (
                   <p className="v-line"><span className="v-name">이번 주 {entry.label}{eun(entry.label)}</span> <span className="v-tail">AI들이 한 브랜드로 몰리지 않았어요.</span></p>

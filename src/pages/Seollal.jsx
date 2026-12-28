@@ -16,7 +16,7 @@ function KindRow({ k, S, n }) {
         <span className="ov-ico"><CatIcon k={k.slug} /></span>
         <span className="ov-main">
           <strong>{k.label}</strong>
-          <span className="ov-sub">{k.top ? `가장 흔한 브랜드 ${k.top.name}` : `AI ${S - 1}곳 이상이 꼽은 브랜드 ${k.most_on}개`}</span>
+          <span className="ov-sub">{k.top ? `가장 많이 나온 브랜드 ${k.top.name}` : `AI ${S - 1}곳 이상이 꼽은 브랜드 ${k.most_on}개`}</span>
         </span>
         <span className="ov-num"><b className="num">{k.all_on}</b>개</span>
         <IconNext />

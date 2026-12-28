@@ -70,6 +70,7 @@
 .rt-btns { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .rt-btns .btn { min-height: 50px; padding: 0 20px; }
 .rt-btns .btn:only-child { grid-column: 1 / -1; }
+.r-send { margin-top: 20px; }
 .rt-later { font-size: 14px; line-height: 1.45; color: var(--ink-2); }
 .rt-links { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 16px; }
 .rt-links button, .linkish { padding: 0; min-height: 44px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--ink-2); cursor: pointer; }

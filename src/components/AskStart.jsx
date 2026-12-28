@@ -35,7 +35,7 @@ export default function AskStart({ toast }) {
       setSt({ id, busy: false, error: null });
     } catch (e) { setSt({ id: null, busy: false, error: e.message }); }
   }
-  if (st.id) return <><p className="ask-made">링크를 만들었어요. 친구가 재면 <a href={`/ask/${st.id}`}>이 화면</a>에 호수가 떠요.</p><SendAsk id={st.id} toast={toast} /></>;
+  if (st.id) return <><p className="ask-made">링크를 만들었어요. 친구가 재면 <a href={`/ask/${st.id}`}>이 화면</a>에 호수가 떠요. 지금 이 브라우저에서 열어야 보여요.</p><SendAsk id={st.id} toast={toast} /></>;
   return (
     <>
       <div className="btns"><button type="button" className="btn" onClick={make} disabled={st.busy}>{st.busy ? '만드는 중' : '부탁 링크 만들기'}</button></div>

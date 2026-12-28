@@ -4,7 +4,7 @@ import { json } from '../../lib/http.js';
 
 export function onRequestGet({ request }) {
   const url = new URL(request.url);
-  const ics = remindICS(url.searchParams.get('d'), Date.now(), url.origin);
+  const ics = remindICS(url.searchParams.get('d'), Date.now());
   if (!ics) return json({ error: '오늘보다 뒤의 날짜를 골라 주세요', code: 'BAD_DATE' }, 400, { 'Cache-Control': 'no-store' });
   return new Response(ics, { headers: { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': 'inline; filename="memo.ics"', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
 }

@@ -12,22 +12,22 @@ export function usePath(initial) {
   return path;
 }
 export function go(to, { hash } = {}) {
-  if (to === window.location.pathname && !hash) return;
+  if (to === window.location.pathname + window.location.search && !hash) return;
   window.history.pushState({}, '', to + (hash ? `#${hash}` : ''));
   window.dispatchEvent(new PopStateEvent('popstate'));
   if (!hash) { window.scrollTo(0, 0); return; }
   // 다른 화면에서 온 '#…' 링크: 새 화면이 그려진 다음 그 위치로
   requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById(hash)?.scrollIntoView()));
 }
-// 같은 사이트 안 링크는 새로고침 없이 이동
+// 같은 사이트 안 링크는 새로고침 없이 이동. 파일 저장(blob, download)은 브라우저에 맡긴다
 export function onLinkClick(e) {
   const a = e.target.closest('a');
-  if (!a || a.target === '_blank' || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+  if (!a || a.target === '_blank' || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0 || a.hasAttribute('download')) return;
   const url = new URL(a.href);
   if (url.origin !== window.location.origin || url.pathname.startsWith('/api/')) return;
-  if (url.pathname === window.location.pathname && url.hash) return; // 같은 페이지 안 이동
+  if (url.pathname === window.location.pathname && (url.hash || url.search !== window.location.search)) return; // 같은 페이지 안 이동, 같은 화면을 다른 값(?b=)으로 새로 열기
   e.preventDefault();
-  go(url.pathname, { hash: url.hash.slice(1) || undefined });
+  go(url.pathname + url.search, { hash: url.hash.slice(1) || undefined });
 }
 
 // ── API ──

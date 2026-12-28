@@ -151,9 +151,10 @@ export default function Room({ id }) {
           <div className="rp-mine">
             <p><IconDone /><span>나는 <b>{mine.name}</b>{eul(mine.name)} 골랐어요.</span></p>
             <div className="btns">
-              <button type="button" className="btn ghost" onClick={() => setChanging(true)}>다른 걸로 바꾸기</button>
+              <button type="button" className="btn ghost" onClick={() => { setErr(null); setChanging(true); }}>다른 걸로 바꾸기</button>
               <button type="button" className="btn ghost" onClick={cancel} disabled={busy}><IconClose />지우기</button>
             </div>
+            {err ? <p className="form-err" role="alert">{err}</p> : null}
           </div>
         ) : null}
       </section>
