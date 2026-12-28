@@ -14,7 +14,7 @@ import Room from './pages/Room.jsx';
 import { LogoRing } from './icons.jsx';
 
 function NotFound() {
-  useEffect(() => { document.title = '없는 페이지 | 빼 둔 반지'; }, []);
+  useEffect(() => { document.title = window.location.pathname.startsWith('/ask') ? '잠깐 도와줘' : '없는 페이지 | 빼 둔 반지'; }, []);
   return (
     <section className="oops page-oops" role="alert">
       <h1>찾는 페이지가 없어요.</h1>

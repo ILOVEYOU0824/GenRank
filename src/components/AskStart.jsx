@@ -28,6 +28,8 @@ export function SendAsk({ id, toast }) {
 export default function AskStart({ toast }) {
   const [st, setSt] = useState({ id: null, busy: false, error: null });
   async function make() {
+    // 만든 사람을 알아보는 표를 저장하지 못하면, 친구가 재 줘도 결과를 볼 수 없다
+    if (!roomToken()) { setSt({ id: null, busy: false, error: '이 브라우저는 저장이 막혀 있어서 친구가 재 줘도 호수를 볼 수 없어요. 다른 브라우저에서 만들어 주세요.' }); return; }
     setSt({ id: null, busy: true, error: null });
     try {
       const { id } = await postJSON('/api/ask', { token: roomToken() });

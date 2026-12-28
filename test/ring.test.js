@@ -169,6 +169,11 @@ test('부탁 링크 미리보기에는 반지라는 말이 없고 검색에도 �
   const m = metaFor('/ask/abcdefghjk', 'https://x.test');
   assert.ok(!/반지|선물/.test(m.title + m.description + m.site));
   assert.equal(m.noindex, true);
+  for (const cut of ['/ask/abcdefghj', '/ask/abcdefghjk.', '/ask/']) {
+    const c = metaFor(cut, 'https://x.test');
+    assert.ok(!/반지|선물/.test(c.title + c.description + c.site) && c.image.endsWith('/og/ask.png'));
+    assert.deepEqual([c.status, c.noindex], [404, true]);
+  }
   assert.equal(metaFor('/ring/11', 'https://x.test').status, 200);
   assert.equal(metaFor('/ring/99', 'https://x.test').status, 404);
 });

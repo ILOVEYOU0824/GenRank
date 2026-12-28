@@ -193,6 +193,8 @@ html:has(.rt-dark) { scroll-padding-top: 0; }
 .r-sub { margin: 12px auto 0; max-width: 33em; font-size: 17px; line-height: 1.5; color: var(--ink-2); text-align: center; text-wrap: pretty; }
 .r-out .r-sub { margin-left: 0; text-align: left; }
 .r-sec .r-note { margin-top: 12px; }
+.r-owner { padding: 20px var(--gutter); text-align: center; }
+.r-hero:has(.rt-dark) ~ .r-owner { display: none; }
 .r-sec > .r-note { text-align: center; }
 .linkish, .rt-links button { cursor: pointer; }
 

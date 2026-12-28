@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useApi, shortDate } from '../lib.js';
 import { BRANDS, FINGERS, HO_PAGES, START_MM, fingerNote, idOfHo, memoText, middle, refit, sizesOf } from '../../lib/ring.js';
 import { askText, ringsFor } from '../../lib/ring-lines.js';
-import { LEAD_DAYS } from '../../lib/remind.js';
+import { LEAD_DAYS, remindDate } from '../../lib/remind.js';
 import { brandNums, brandPageBlock, daysBlock, freshLine, keptLine, orderBlock, askedAIs, orderNote, orderRings, pairSource, priceUrl, quatreBlock, quatreTitle, questionBlock, questionTitle, resizeLine, ringFigure, ringSource, saidCells, saidHead, saysBlock, shareQuatre, shareTry, sizesBlock, storesBlock, tableGaps, talkBlock, talkTitle, weekLine } from '../../lib/ring-html.js';
 import { ringDays } from '../../lib/dates.js';
 import { weekLabel } from '../../lib/ko.js';
@@ -12,7 +12,7 @@ import RingTool from '../components/RingTool.jsx';
 import Cover from '../components/Cover.jsx';
 import AskStart from '../components/AskStart.jsx';
 import { shareLink, useToast } from '../components/Share.jsx';
-import { addRing, clearRings, myAsks, saveDay, savedDay, savedRings, savedRough, savedScale, saveRough } from '../ring-store.js';
+import { addRing, clearAsks, clearRings, myAsks, saveDay, savedDay, savedRings, savedRough, savedScale, saveRough } from '../ring-store.js';
 
 export const RING_TITLE = '빼 둔 반지 | 상대 몰래 반지 호수 재기';
 const START_HO = sizesOf(START_MM).ho;
@@ -71,7 +71,7 @@ function MissedResult({ runs, onDemo, onAgain }) {
 /** 시범 반지를 맞게 쟀거나 한 호 차이로 쟀을 때 */
 const hitLine = (ho, guess, got) => (got !== ho ? `정답 ${ho}호. ${guess ? `눈으로 ${guess}호, ` : ''}재서 ${got}호였어요.` : !guess ? `정답 ${ho}호. 맞게 쟀어요.` : guess === ho ? `정답 ${ho}호. 눈으로도, 재서도 맞았어요.` : `정답 ${ho}호. 눈으로는 ${guess}호였어요.`);
 
-function Result({ runs, api, ai, onAi, onAgain, onSaved, toast, day }) {
+function Result({ runs, api, ai, onAi, onAgain, isSaved, onSaved, toast, day }) {
   const id = sizeOf(runs);
   const s = sizesOf(id);
   const { demo, guess } = runs.at(-1);
@@ -83,7 +83,8 @@ function Result({ runs, api, ai, onAi, onAgain, onSaved, toast, day }) {
   const [pick, setPick] = useState(null);
   const ring = rings.find((r) => r.id === pick) ?? rings[0]; // 살 반지. 아래 단추 둘이 이 반지로 움직인다
   const [finger, setFinger] = useState(null); // 고르기 전에는 넘겨짚지 않는다
-  const [kept, setKept] = useState(null); // 저장한 반지와 손가락. 저장한 뒤에 바꾸면 다시 저장할 수 있다
+  const [last, setKept] = useState(null); // 저장한 반지와 손가락. 저장한 뒤에 바꾸면 다시 저장할 수 있다
+  const kept = isSaved ? last : null; // '모두 지우기'를 누르면 다시 저장할 수 있다
   const now = `${ring?.id} ${finger}`;
   const spread = Math.max(...runs.map((r) => r.mm)) - Math.min(...runs.map((r) => r.mm));
   async function copy(text) {
@@ -143,22 +144,23 @@ function Remind({ days, day, onDay }) {
   const [date, setDate] = useState('');
   useEffect(() => { if (day) setDate(day); }, [day]);
   const tomorrow = nextDay();
-  const ok = date >= tomorrow;
+  const on = remindDate(date, Date.now()); // 알림이 뜨는 날. 지난 날이거나 두 해가 넘으면 null
   return (
     <div className="r-remind">
       <ul className="r-days" dangerouslySetInnerHTML={{ __html: daysBlock(days) }} />
       <div className="r-date">
         <label htmlFor="give">우리 기념일</label>
-        <input id="give" type="date" min={tomorrow} value={date} onChange={(e) => { setDate(e.target.value); if (e.target.value >= tomorrow) onDay(e.target.value); }} />
-        {ok ? <a className="btn ghost" href={`/api/remind?d=${date}`}>캘린더에 넣기</a> : <button type="button" className="btn ghost" onClick={() => document.getElementById('give').focus()}>캘린더에 넣기</button>}
+        <input id="give" type="date" min={tomorrow} max={kstDay(Date.now() + 731 * 86400_000)} value={date} aria-describedby="give-on" onChange={(e) => { setDate(e.target.value); if (remindDate(e.target.value, Date.now())) onDay(e.target.value); }} />
+        {on ? <a className="btn ghost" href={`/api/remind?d=${date}`}>캘린더에 넣기</a> : <button type="button" className="btn ghost" onClick={() => document.getElementById('give').focus()}>캘린더에 넣기</button>}
       </div>
+      <p className="r-note" id="give-on" role="status">{on ? `${koDay(on)} 아침 9시에 알려 줘요.` : date ? '내일부터 2년 안의 날짜를 골라 주세요.' : ''}</p>
       <p className="r-note">캘린더에는 ‘메모 확인’이라고만 보여요. 우리 기념일은 이 폰에만 적어 두고, 다음에 열면 며칠 남았는지 먼저 보여 줘요.</p>
     </div>
   );
 }
 
-const kstDay = (t) => new Date(t + 9 * 3600_000).toISOString().slice(0, 10);
-const koDay = (d) => `${Number(d.slice(5, 7))}월 ${Number(d.slice(8))}일`;
+export const kstDay = (t) => new Date(t + 9 * 3600_000).toISOString().slice(0, 10);
+export const koDay = (d) => `${Number(d.slice(5, 7))}월 ${Number(d.slice(8))}일`;
 const nextDay = () => kstDay(Date.now() + 24 * 3600_000);
 /** 기념일까지 며칠, 언제까지 주문하면 사이즈를 바꿀 수 있나 */
 const daysLeft = (day) => Math.round((Date.parse(day) - Date.parse(kstDay(Date.now()))) / 86400_000);
@@ -234,7 +236,7 @@ export default function Ring() {
       <ul className="r-saved">{mine.rings.map((r) => <li key={r.at}><a className="num" href={`/ring/${Math.min(25, Math.max(5, sizesOf(r.id).ho))}`}>{sizesOf(r.id).ho}호</a><span>{FINGERS[r.finger] && r.finger !== 'unknown' ? `${FINGERS[r.finger]} ` : ''}반지{ringName(r) ? `, ${ringName(r)}` : ''}, {shortDate(kstDay(r.at))}에 잼</span></li>)}</ul>
       {mine.rings.length && api.data?.rings ? <p className="r-note" dangerouslySetInnerHTML={{ __html: `${keptLine(mine.rings[0], api.data) || weekLine(s, api.data)} ${pairSource(api.data)}` }} /> : null}
       {mine.rings.length ? <div className="r-says" dangerouslySetInnerHTML={{ __html: saysBlock({ id: mine.rings[0].ring }, api.data) }} /> : null}
-      <p className="r-note">{mine.rings.length ? '호수를 누르면 반지마다 몇인지 보여요. ' : ''}이 폰에만 있어요. <button type="button" className="linkish" onClick={() => { clearRings(); setMine((m) => ({ ...m, rings: [], day: null })); }}>모두 지우기</button></p>
+      <p className="r-note">{mine.rings.length ? '호수를 누르면 반지마다 몇인지 보여요. ' : ''}이 폰에만 있어요. 오래 안 열면 브라우저가 지울 수 있으니 숫자를 따로 적어 두세요. <button type="button" className="linkish" onClick={() => { clearRings(); setMine((m) => ({ ...m, rings: [], asks: [], day: null })); }}>{mine.asks.length ? '부탁한 링크까지 모두 지우기' : '모두 지우기'}</button></p>
     </section>
   ) : null;
 
@@ -271,8 +273,8 @@ export default function Ring() {
   const dayTile = (
     <section className="r-tile r-solo" aria-labelledby="day-h">
       <h2 id="day-h" className="sec-title">줄 날을 정해 두세요.</h2>
-      <p className="r-sub">네 주 전 아침에 캘린더가 알려 줘요. 주문하고 교환할 시간이에요.</p>
-      <Remind days={mine.days} day={mine.day} onDay={(d) => { if (saveDay(d)) setMine((m) => ({ ...m, day: d })); }} />
+      <p className="r-sub">네 주 전 아침에 캘린더가 알려 줘요. 네 주가 안 남았으면 내일 알려 줘요.</p>
+      <Remind days={mine.days} day={mine.day} onDay={(d) => { if (saveDay(d)) setMine((m) => ({ ...m, day: d })); else toast('이 브라우저에는 적어 둘 수 없어요. 캘린더에는 넣을 수 있어요'); }} />
       <img src="/img/box.webp" width="1200" height="1000" alt="빨간 상자에 담긴 반지" loading="lazy" decoding="async" />
     </section>
   );
@@ -291,7 +293,7 @@ export default function Ring() {
       {cover ? <Cover onBack={() => setCover(false)} /> : null}
 
       {rough ? <RoughResult runs={runs} onFit={openFix} onDrop={drop} /> : null}
-      {missed ? <MissedResult runs={runs} onDemo={() => again(true)} onAgain={() => again()} /> : measured ? <Result key={last.at} runs={runs} api={api} ai={ai} onAi={setAi} onAgain={() => again()} onSaved={() => setMine((m) => ({ ...m, rings: savedRings() }))} toast={toast} day={dayTile} /> : null}
+      {missed ? <MissedResult runs={runs} onDemo={() => again(true)} onAgain={() => again()} /> : measured ? <Result key={last.at} runs={runs} api={api} ai={ai} onAi={setAi} onAgain={() => again()} isSaved={mine.rings.some((r) => r.at === last.at)} onSaved={() => setMine((m) => ({ ...m, rings: savedRings() }))} toast={toast} day={dayTile} /> : null}
 
       {saved}
 
@@ -325,7 +327,7 @@ export default function Ring() {
         <h2 id="ask-h" className="sec-title">직접 못 재면, 친구에게.</h2>
         <p className="r-sub">같이 사는 가족이나 친한 친구에게 링크를 보내세요. 잰 호수는 나와 그 친구만 볼 수 있어요.</p>
         <AskStart toast={toast} />
-        {mine.asks.length ? <p className="r-note">{mine.asks.map((a, i) => <a key={a.id} href={`/ask/${a.id}`}>{mine.asks.length > 1 ? `부탁 ${i + 1} ` : '지난 부탁 '}확인하기</a>)}</p> : null}
+        {mine.asks.length ? <p className="r-note">{mine.asks.map((a, i) => <a key={a.id} href={`/ask/${a.id}`}>{mine.asks.length > 1 ? `부탁 ${i + 1} ` : '지난 부탁 '}확인하기</a>)}<button type="button" className="linkish" onClick={() => { clearAsks(); setMine((m) => ({ ...m, asks: [] })); }}>이 폰에서 지우기</button></p> : null}
         <img src="/img/dish.webp" width="1200" height="960" alt="하얀 접시에 빼 둔 금반지" loading="lazy" decoding="async" />
       </section>
       {runs.length ? talk : null}

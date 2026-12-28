@@ -1,13 +1,14 @@
 // /ask/{id}: 친구가 여는 화면(재서 보내기)과 부탁한 사람이 여는 화면(결과 보기)
 import { useCallback, useEffect, useState } from 'react';
-import { getJSON, postJSON, roomToken } from '../lib.js';
+import { getJSON, postJSON, visitToken } from '../lib.js';
 import { sizesOf } from '../../lib/ring.js';
 import { orderBlock, ringFigure, sizesBlock, storesBlock } from '../../lib/ring-html.js';
 import RingTool from '../components/RingTool.jsx';
 import Cover from '../components/Cover.jsx';
 import { SendAsk } from '../components/AskStart.jsx';
 import { useToast } from '../components/Share.jsx';
-import { DataNote, useRing } from './Ring.jsx';
+import { addRing, savedRings } from '../ring-store.js';
+import { DataNote, koDay, kstDay, useRing } from './Ring.jsx';
 
 export default function Ask({ id }) {
   const [st, setSt] = useState({ status: 'loading' });
@@ -15,10 +16,19 @@ export default function Ask({ id }) {
   const [busy, setBusy] = useState(false);
   const [cover, setCover] = useState(false);
   const [toastNode, toast] = useToast();
+  const [sent, setSent] = useState(false); // 방금 보냈다. 화면 읽어 주기가 결과를 읽게 제목으로 초점을 옮긴다
+  const [kept, setKept] = useState(false);
   const ring = useRing();
-  const load = useCallback(() => getJSON(`/api/ask/${id}`, { cache: 'no-store', headers: { 'X-Room-Token': roomToken() ?? '' } })
-    .then((ask) => setSt({ status: 'done', ask }))
-    .catch((e) => setSt((s) => (s.ask ? s : { status: 'error', error: e }))), [id]);
+  const load = useCallback(() => getJSON(`/api/ask/${id}`, { cache: 'no-store', headers: { 'X-Room-Token': visitToken() } })
+    .then((ask) => { setSt({ status: 'done', ask }); return ask; })
+    .catch((e) => { setSt((s) => (s.ask ? s : { status: 'error', error: e })); return null; }), [id]);
+  async function check() {
+    const ask = await load();
+    if (!ask) toast('확인하지 못했어요. 인터넷 연결을 보고 다시 눌러 주세요'); else if (!ask.answered) toast('아직 안 왔어요');
+  }
+  useEffect(() => { if (sent) document.getElementById('sent-h')?.focus(); }, [sent]);
+  const at = st.ask?.mine && st.ask.answered ? Date.parse(st.ask.answered_at) : null;
+  useEffect(() => { if (at) setKept(savedRings().some((r) => r.at === at)); }, [at]);
   useEffect(() => {
     document.title = '잠깐 도와줘';
     load();
@@ -31,7 +41,7 @@ export default function Ask({ id }) {
   async function send(mm, info) {
     if (info.demo) { toast('시범 반지예요. 치우고 진짜 반지를 재 주세요'); return; }
     setBusy(true);
-    try { setSt({ status: 'done', ask: await postJSON(`/api/ask/${id}/answer`, { token: roomToken(), mm }) }); setAgain(false); } catch (e) { toast(e.message); if (e.code === 'ASK_DONE') load(); }
+    try { setSt({ status: 'done', ask: await postJSON(`/api/ask/${id}/answer`, { token: visitToken(), mm }) }); setAgain(false); setSent(true); } catch (e) { toast(e.message); if (e.code === 'ASK_DONE') load(); }
     setBusy(false);
   }
 
@@ -43,18 +53,19 @@ export default function Ask({ id }) {
   const { ask } = st;
   if (ask.mine) {
     if (!ask.answered) {
-      return <section className="r-out screen"><h1 className="r-h">아직 재기 전이에요.</h1><p className="r-sub">친구가 재서 보내면 여기에 호수가 떠요.</p><SendAsk id={id} toast={toast} /><p className="r-note"><button type="button" className="linkish" onClick={load}>지금 확인하기</button></p>{toastNode}</section>;
+      return <section className="r-out screen"><h1 className="r-h">아직 재기 전이에요.</h1><p className="r-sub">친구가 재서 보내면 여기에 호수가 떠요.</p><SendAsk id={id} toast={toast} /><p className="r-note"><button type="button" className="linkish" onClick={check}>지금 확인하기</button></p>{toastNode}</section>;
     }
     const s = sizesOf(ask.mm);
     return (
       <>
-        <section className="r-out"><div className="r-top"><h1><span className="r-ho num">{s.ho}호</span></h1><div dangerouslySetInnerHTML={{ __html: ringFigure(s) }} /></div><p className="r-mm num">친구가 잰 안지름 {s.id}mm, 둘레 {s.around}mm</p><p className="r-note">화면으로 잰 값이라 한 호쯤 다를 수 있어요. 교환되는지 먼저 확인하고 사세요.</p></section>
+        <section className="r-out"><div className="r-top"><h1><span className="r-ho num">{s.ho}호</span></h1><div dangerouslySetInnerHTML={{ __html: ringFigure(s) }} /></div><p className="r-mm num">친구가 잰 안지름 {s.id}mm, 둘레 {s.around}mm <button type="button" className="linkish" disabled={kept} onClick={() => { if (addRing({ id: s.id, ho: s.ho, at })) setKept(true); else toast('이 브라우저에는 저장할 수 없어요'); }}>{kept ? '저장했어요' : '이 폰에 저장'}</button></p><p className="r-note">이 링크에서는 {koDay(kstDay(Date.parse(ask.expires_at)))}까지만 보여요.</p><p className="r-note">화면으로 잰 값이라 한 호쯤 다를 수 있어요. 교환되는지 먼저 확인하고 사세요.</p></section>
         <section className="r-sec"><h2 className="sec-title">반지마다 이 숫자로 주문하세요.</h2><DataNote api={ring} /><div dangerouslySetInnerHTML={{ __html: orderBlock(s, ring.data) + storesBlock() + sizesBlock(s, ring.data) }} /></section>
+        {toastNode}
       </>
     );
   }
   if (ask.answered && !again) {
-    return <section className="r-out screen"><h1 className="r-h">{ask.helper ? '보냈어요. 고마워요.' : '다른 친구가 먼저 재 줬어요.'}</h1><p className="r-sub">{ask.helper ? '호수는 부탁한 사람에게만 보여요. 반지는 있던 자리에 두세요.' : '이제 안 재도 돼요. 링크를 만든 분은 만들 때 쓴 브라우저에서 열어야 호수가 보여요.'}</p>{ask.helper ? <div className="btns"><button type="button" className="btn ghost" onClick={() => setAgain(true)}>다시 재서 고치기</button></div> : null}</section>;
+    return <section className="r-out screen"><h1 className="r-h" id="sent-h" tabIndex={-1}>{ask.helper ? '보냈어요. 고마워요.' : '다른 친구가 먼저 재 줬어요.'}</h1><p className="r-sub">{ask.helper ? '호수는 부탁한 사람에게만 보여요. 반지는 있던 자리에 두세요.' : '이제 안 재도 돼요. 링크를 만든 분은 만들 때 쓴 브라우저에서 열어야 호수가 보여요.'}</p>{ask.helper ? <div className="btns"><button type="button" className="btn ghost" onClick={() => { setSent(false); setAgain(true); }}>다시 재서 고치기</button></div> : null}</section>;
   }
   return (
     <>
@@ -63,6 +74,7 @@ export default function Ask({ id }) {
           <div className="rt-copy"><h1>반지 하나만 몰래 재 줘.</h1><p>빼 둔 반지를 이 화면에 올리면 돼요. 1분이면 끝나요.</p></div>
         </RingTool>
       </section>
+      <p className="r-note r-owner">링크를 만든 분은 만들 때 쓴 브라우저에서 여세요.</p>
       {cover ? <Cover onBack={() => setCover(false)} /> : null}
       {toastNode}
     </>

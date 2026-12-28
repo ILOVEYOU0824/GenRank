@@ -79,6 +79,9 @@ export function roomToken() {
     return null;
   }
 }
+// 저장이 막힌 브라우저에서도 부탁받은 친구가 보낼 수 있게, 이 화면을 여는 동안만 쓰는 표
+let visit = null;
+export const visitToken = () => roomToken() ?? (visit ??= crypto.randomUUID());
 // 마지막으로 연 선물 방 (이 기기에만). 첫 화면에서 이어서 볼 수 있게
 export const saveRoom = (r) => { try { localStorage.setItem('gr-last-room', JSON.stringify({ id: r.id, title: r.title ?? '', until: r.expires_at })); } catch { /* 저장 못 해도 괜찮음 */ } };
 export function lastRoom() {

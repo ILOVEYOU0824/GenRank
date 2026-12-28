@@ -14,7 +14,8 @@ export const addRing = (r) => write('gr-ring-saved', [r, ...savedRings().filter(
 const ROUGH_KEEP = 7 * 86400_000;
 export const savedRough = () => (Array.isArray(read('gr-ring-rough')) ? read('gr-ring-rough') : []).filter((r) => r?.mm >= 13 && r.mm <= 23 && okPxPerMm(r.scale) && r.at > Date.now() - ROUGH_KEEP).map(({ mm, at, scale }) => ({ mm, at, scale, demo: null, fitted: false }));
 export const saveRough = (runs) => write('gr-ring-rough', runs);
-export const clearRings = () => write('gr-ring-rough', []) && write('gr-ring-day', null) && write('gr-ring-saved', []);
+export const clearAsks = () => write('gr-ring-asks', []);
+export const clearRings = () => write('gr-ring-rough', []) && write('gr-ring-day', null) && write('gr-ring-saved', []) && clearAsks();
 /** 적어 둔 기념일. 지난 날은 없는 것으로 본다 */
 export const savedDay = (today) => { const v = read('gr-ring-day'); return /^\d{4}-\d{2}-\d{2}$/.test(v) && v >= today ? v : null; };
 export const saveDay = (v) => write('gr-ring-day', v);
