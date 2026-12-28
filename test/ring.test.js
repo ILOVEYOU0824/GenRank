@@ -110,6 +110,7 @@ test('GenRank.com이 예전에 계산한 답이라고 하면 화면에 알리고
     await kv.putJSON(`raw:products-fashion-jewelry:${week}`, { matrix: { surfaces: [{}], rows: [{ name: '티파니', slug: 't', rank: 1, total: { mentions: 2, trials: 8 }, cells: [{ mentions: 2 }] }] } });
     return getRing({ kv, apiKey: 'k', now: at, fetch: async () => { calls += 1; return Response.json({ results: [res('목걸이가 좋아요.'), res('쇼메가 좋아요.'), res('까르띠에 러브 반지가 좋아요.')] }, { headers: old ? { 'X-GenRank-Stale': old } : {} }); } });
   };
+  await kv.putJSON(`ringw1:${week}`, { talk: {}, pair: { answers: 12 }, rings: { love: 10 } }); // 예전 버전이 센 결과(says 없음)는 한 번 새로 받는다
   const first = await get();
   assert.ok(first.rings.stale && orderNote(sizesOf(16.3), first).includes('예전에 계산해 둔 답'));
   await get();
@@ -176,7 +177,7 @@ test('첫 HTML: 첫 화면과 호수 화면에 이번 주 숫자와 출처가 �
   const kv = memoryKV(() => NOW);
   assert.deepEqual((await firstPage(kv, new URL('https://x.test/'), NOW)).boot, {});
   await kv.putJSON('runs:state', { week_start: '2026-12-20', checked_at: NOW });
-  await kv.putJSON('ring5:2026-12-20', { week_start: '2026-12-20', whole: true, window: null, talk: null, brands: [{ name: 'Cartier', slug: 'cartier', mentions: 78, trials: 192, on: 6, surfaces: 6, table: 'cartier' }] });
+  await kv.putJSON('ring6:2026-12-20', { week_start: '2026-12-20', whole: true, window: null, talk: null, brands: [{ name: 'Cartier', slug: 'cartier', mentions: 78, trials: 192, on: 6, surfaces: 6, table: 'cartier' }] });
   const home = await firstPage(kv, new URL('https://x.test/'), NOW);
   assert.ok(home.slots.sizes.includes('답 192번 중 78번') && /출처: <a [^>]+>GenRank\.com/.test(home.slots.talk) && home.slots.order.includes('까르띠에 러브') && home.slots['quatre-h'].includes('못 고쳐요') && home.slots.quatre.includes('boucheron.com/ko/'));
   const p = await firstPage(kv, new URL('https://x.test/ring/14'), NOW);
@@ -251,8 +252,8 @@ test('이번 주 답이 덜 왔으면 저장하지 않고 한 시간 쉬고, 받
   const kv = memoryKV(() => NOW), week = NEXT;
   let calls = 0, fresh = false;
   await kv.putJSON('runs:state', { week_start: week, checked_at: NOW });
-  await kv.putJSON('ring3:latest', { week: '2026-12-20' });
-  await kv.putJSON('ring3:2026-12-20', { week_start: '2026-12-20', brands: [], talk: null, whole: true });
+  await kv.putJSON('ring5:latest', { week: '2026-12-20' });
+  await kv.putJSON('ring5:2026-12-20', { week_start: '2026-12-20', brands: [], talk: null, whole: true });
   const res = () => ({ week_start: fresh ? week : '2026-12-20', models: [], responses: [{ model_id: 'a', response_text: '까르띠에 러브' }] });
   const fetch = async () => { calls += 1; return Response.json({ results: [res(), res(), res()] }); };
   const deps = { kv, apiKey: 'k', fetch, now: NOW };
@@ -305,7 +306,7 @@ test('러브와 트리니티: 화면 숫자는 까르띠에 표와 센 결과 �
 test('브랜드 주소: 표를 확인한 세 곳만, 제목·첫 HTML·sitemap에 있다', async () => {
   const kv = memoryKV(() => NOW);
   await kv.putJSON('runs:state', { week_start: '2026-12-20', checked_at: NOW });
-  await kv.putJSON('ring5:2026-12-20', { week_start: '2026-12-20', whole: true, window: null, talk: null, brands: [{ name: 'Cartier', slug: 'cartier', mentions: 78, trials: 192, on: 6, surfaces: 6, table: 'cartier' }] });
+  await kv.putJSON('ring6:2026-12-20', { week_start: '2026-12-20', whole: true, window: null, talk: null, brands: [{ name: 'Cartier', slug: 'cartier', mentions: 78, trials: 192, on: 6, surfaces: 6, table: 'cartier' }] });
   const map = await sitemap(kv, 'https://x.test');
   for (const [t, name] of Object.entries(BRANDS)) {
     assert.ok(metaFor(`/ring/${t}`, 'https://x.test').title.startsWith(name));
@@ -313,7 +314,7 @@ test('브랜드 주소: 표를 확인한 세 곳만, 제목·첫 HTML·sitemap�
     assert.ok(p.kind === 'ring' && p.html.includes(`${name} 공식 사이즈표`));
     assert.ok(map.includes(`/ring/${t}<`));
   }
-  assert.ok(brandPageBlock('cartier', await kv.getJSON('ring5:2026-12-20')).includes('답 192번 중 <b class="num">78번</b>'));
+  assert.ok(brandPageBlock('cartier', await kv.getJSON('ring6:2026-12-20')).includes('답 192번 중 <b class="num">78번</b>'));
   assert.equal(metaFor('/ring/chanel', 'https://x.test').status, 404);
   assert.equal(metaFor('/ring/constructor', 'https://x.test').status, 404);
 });
