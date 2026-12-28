@@ -177,7 +177,7 @@ test('첫 HTML: 첫 화면과 호수 화면에 이번 주 숫자와 출처가 �
   const kv = memoryKV(() => NOW);
   assert.deepEqual((await firstPage(kv, new URL('https://x.test/'), NOW)).boot, {});
   await kv.putJSON('runs:state', { week_start: '2026-12-20', checked_at: NOW });
-  await kv.putJSON('ring6:2026-12-20', { week_start: '2026-12-20', whole: true, window: null, talk: null, brands: [{ name: 'Cartier', slug: 'cartier', mentions: 78, trials: 192, on: 6, surfaces: 6, table: 'cartier' }] });
+  await kv.putJSON('ring7:2026-12-20', { week_start: '2026-12-20', whole: true, window: null, talk: null, brands: [{ name: 'Cartier', slug: 'cartier', mentions: 78, trials: 192, on: 6, surfaces: 6, table: 'cartier' }] });
   const home = await firstPage(kv, new URL('https://x.test/'), NOW);
   assert.ok(home.slots.sizes.includes('답 192번 중 78번') && /출처: <a [^>]+>GenRank\.com/.test(home.slots.talk) && home.slots.order.includes('까르띠에 러브') && home.slots['quatre-h'].includes('못 고쳐요') && home.slots.quatre.includes('boucheron.com/ko/'));
   const p = await firstPage(kv, new URL('https://x.test/ring/14'), NOW);
@@ -255,8 +255,8 @@ test('이번 주 답이 덜 왔으면 저장하지 않고 한 시간 쉬고, 받
   const kv = memoryKV(() => NOW), week = NEXT;
   let calls = 0, fresh = false;
   await kv.putJSON('runs:state', { week_start: week, checked_at: NOW });
-  await kv.putJSON('ring5:latest', { week: '2026-12-20' });
-  await kv.putJSON('ring5:2026-12-20', { week_start: '2026-12-20', brands: [], talk: null, whole: true });
+  await kv.putJSON('ring6:latest', { week: '2026-12-20' });
+  await kv.putJSON('ring6:2026-12-20', { week_start: '2026-12-20', brands: [], talk: null, whole: true });
   const res = () => ({ week_start: fresh ? week : '2026-12-20', models: [], responses: [{ model_id: 'a', response_text: '까르띠에 러브' }] });
   const fetch = async () => { calls += 1; return Response.json({ results: [res(), res(), res()] }); };
   const deps = { kv, apiKey: 'k', fetch, now: NOW };
@@ -293,6 +293,12 @@ test('콰트로: 고칠 수 없다고 알린 답만 세고, 공식 안내대로 
   assert.ok(html.includes(`${RING_FACTS.rings.quatre}편`) && html.includes(`${RING_FACTS.pair.fix}편`) && html.includes('GenRank.com'));
   const shown = html.split('<details')[0]; // 접힌 곳을 열지 않아도 출처와 '묻지는 않았다'가 보인다
   assert.ok(shown.includes('출처: ') && shown.includes('질문이 수선을 묻지는 않았어요') && !shown.includes('qt-ai'));
+  // 주마다 되풀이되는 차이인지: 답 하나씩 적은 기록에서 다시 세어 맞춰 본다
+  for (const a of RING_FACTS.ai) {
+    const mine = PAIR_QUESTIONS.flatMap((q) => RING_ROWS[q.slug]).filter((r) => r.ai === a.name);
+    assert.deepEqual([a.weeks, a.on.quatre ?? 0], [new Set(mine.map((r) => r.week)).size, new Set(mine.filter((r) => r.rings?.includes('quatre')).map((r) => r.week)).size]);
+  }
+  assert.ok(shown.includes('주마다 봐도'));
   // AI마다 센 수는 접지 않고, 센 그대로 적는다
   for (const a of RING_FACTS.ai.filter((x) => x.answers >= 8)) assert.ok(shown.includes(`<span>${a.name}</span><b class="num">${a.answers}편 중 ${a.rings.quatre ?? 0}편</b>`));
 });
@@ -313,7 +319,7 @@ test('러브와 트리니티: 화면 숫자는 까르띠에 표와 센 결과 �
 test('브랜드 주소: 표를 확인한 세 곳만, 제목·첫 HTML·sitemap에 있다', async () => {
   const kv = memoryKV(() => NOW);
   await kv.putJSON('runs:state', { week_start: '2026-12-20', checked_at: NOW });
-  await kv.putJSON('ring6:2026-12-20', { week_start: '2026-12-20', whole: true, window: null, talk: null, brands: [{ name: 'Cartier', slug: 'cartier', mentions: 78, trials: 192, on: 6, surfaces: 6, table: 'cartier' }] });
+  await kv.putJSON('ring7:2026-12-20', { week_start: '2026-12-20', whole: true, window: null, talk: null, brands: [{ name: 'Cartier', slug: 'cartier', mentions: 78, trials: 192, on: 6, surfaces: 6, table: 'cartier' }] });
   const map = await sitemap(kv, 'https://x.test');
   for (const [t, name] of Object.entries(BRANDS)) {
     assert.ok(metaFor(`/ring/${t}`, 'https://x.test').title.startsWith(name));
@@ -321,7 +327,7 @@ test('브랜드 주소: 표를 확인한 세 곳만, 제목·첫 HTML·sitemap�
     assert.ok(p.kind === 'ring' && p.html.includes(`${name} 공식 사이즈표`));
     assert.ok(map.includes(`/ring/${t}<`));
   }
-  assert.ok(brandPageBlock('cartier', await kv.getJSON('ring6:2026-12-20')).includes('답 192번 중 <b class="num">78번</b>'));
+  assert.ok(brandPageBlock('cartier', await kv.getJSON('ring7:2026-12-20')).includes('답 192번 중 <b class="num">78번</b>'));
   assert.equal(metaFor('/ring/chanel', 'https://x.test').status, 404);
   assert.equal(metaFor('/ring/constructor', 'https://x.test').status, 404);
 });

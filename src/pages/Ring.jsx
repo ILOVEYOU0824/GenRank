@@ -5,6 +5,8 @@ import { askText, ringsFor } from '../../lib/ring-lines.js';
 import { LEAD_DAYS } from '../../lib/remind.js';
 import { brandPageBlock, daysBlock, freshLine, keptLine, orderBlock, askedAIs, orderNote, orderRings, pairSource, priceUrl, quatreBlock, quatreTitle, questionBlock, questionTitle, resizeLine, ringFigure, ringSource, saysBlock, sizesBlock, storesBlock, tableGaps, talkBlock, talkTitle, weekLine } from '../../lib/ring-html.js';
 import { ringDays } from '../../lib/dates.js';
+import { weekLabel } from '../../lib/ko.js';
+import { RING_FACTS } from '../../lib/ring-facts.js';
 import { QUESTIONS } from '../../lib/ring-question.js';
 import RingTool from '../components/RingTool.jsx';
 import Cover from '../components/Cover.jsx';
@@ -26,10 +28,11 @@ export function useRing() {
   if (demo === 'empty') return { ...api, status: 'done', data: { week_start: api.data?.week_start, brands: [], talk: null } };
   return api;
 }
+const RECORD = `${weekLabel(RING_FACTS.to)}까지 적어 둔 기록`;
 export function DataNote({ api }) {
-  if (api.status === 'loading' && api.slow) return <p className="r-note" role="status">AI가 꺼낸 브랜드를 받는 중이에요. 사이즈표는 먼저 볼 수 있어요.</p>;
-  if (api.status === 'error') return <p className="r-note" role="status">AI가 꺼낸 브랜드를 지금 받지 못했어요. 사이즈표는 그대로 쓸 수 있어요. <button type="button" className="linkish" onClick={api.retry}>다시 받기</button></p>;
-  if (api.status === 'done' && !api.data?.brands?.length) return <p className="r-note" role="status">이번 주에는 AI가 꺼낸 브랜드가 아직 없어요. 사이즈표만 보여 드려요.</p>;
+  if (api.status === 'loading' && api.slow) return <p className="r-note" role="status">이번 주 AI 답을 받는 중이에요. 먼저 {RECORD}과 사이즈표로 보여 드려요.</p>;
+  if (api.status === 'error') return <p className="r-note" role="status">이번 주 AI 답을 지금 받지 못했어요. {RECORD}과 사이즈표로 보여 드려요. <button type="button" className="linkish" onClick={api.retry}>다시 받기</button></p>;
+  if (api.status === 'done' && !api.data?.brands?.length) return <p className="r-note" role="status">이번 주 AI 답이 아직 없어요. {RECORD}과 사이즈표로 보여 드려요.</p>;
   return null;
 }
 
@@ -47,10 +50,11 @@ function RoughResult({ runs, onFit, onDrop }) {
   );
 }
 
-function Result({ runs, data, ai, onAi, onAgain, onSaved, toast, day }) {
+function Result({ runs, api, ai, onAi, onAgain, onSaved, toast, day }) {
   const id = middle(runs.map((r) => r.mm));
   const s = sizesOf(id);
   const { demo } = runs.at(-1);
+  const { data } = api;
   // 물어본 AI를 고르면 그 AI가 답에서 말한 반지만, 많이 말한 순서로. 표가 있는 반지를 하나도 말하지 않았으면 모든 AI로 보여 준다
   const own = ai ? orderRings(s, data, ai) : [];
   const by = own.length ? ai : '';
@@ -74,6 +78,7 @@ function Result({ runs, data, ai, onAi, onAgain, onSaved, toast, day }) {
         {demo ? <p className="r-note">시범 반지의 안지름은 {demo}mm예요. {Math.abs(demo - id) < 0.05 ? '똑같이 쟀어요.' : `${Math.abs(demo - id).toFixed(1)}mm 다르게 쟀어요.`}</p> : null}
         {!demo && runs.length > 1 && spread > 0.4 ? <p className="r-warn">잴 때마다 {spread.toFixed(1)}mm 차이가 났어요. 반지 바로 위에서 내려다보고 한 번 더 재세요.</p> : null}
         <div className="od-top"><h3 id="od-h">살 반지를 고르세요.</h3><AskedAI id="od-ai" data={data} ai={ai} onAi={onAi} /></div>
+        <DataNote api={api} />
         <p className="od-note">{ai && !by ? `${ai} 답에는 사이즈표를 확인한 반지가 없어서 모든 AI로 보여 드려요. ` : ''}숫자는 그 브랜드 사이즈예요. 한 호쯤 다를 수 있어요.</p>
         <div className="od-pick" role="radiogroup" aria-labelledby="od-h">
           {rings.map((r) => (
@@ -228,7 +233,7 @@ export default function Ring() {
       {cover ? <Cover onBack={() => setCover(false)} /> : null}
 
       {rough ? <RoughResult runs={runs} onFit={openFix} onDrop={drop} /> : null}
-      {measured ? <Result key={last.at} runs={runs} data={api.data} ai={ai} onAi={setAi} onAgain={again} onSaved={() => setMine((m) => ({ ...m, rings: savedRings() }))} toast={toast} day={dayTile} /> : null}
+      {measured ? <Result key={last.at} runs={runs} api={api} ai={ai} onAi={setAi} onAgain={again} onSaved={() => setMine((m) => ({ ...m, rings: savedRings() }))} toast={toast} day={dayTile} /> : null}
 
       {saved}
 
@@ -247,6 +252,7 @@ export default function Ring() {
       <section className="r-tile r-pair" aria-labelledby="qt-h">
         <div className="r-pair-t">
           <h2 id="qt-h" className="sec-title" data-slot="quatre-h">{quatreTitle(api.data)}</h2>
+          <DataNote api={api} />
           <div data-slot="quatre" dangerouslySetInnerHTML={{ __html: quatreBlock(api.data) }} />
         </div>
         <img src="/img/bands.webp" width="1200" height="1000" alt="폭이 넓은 금반지와 폭이 좁은 은색 반지" loading="lazy" decoding="async" />
