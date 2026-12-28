@@ -46,7 +46,7 @@ export default function App({ initialPath }) {
   else if (/^\/room\/[a-z2-9]{10}\/?$/.test(path)) { const r = path.split('/')[2]; page = <Room key={r} id={r} />; kind = 'room'; }
   else page = <NotFound />;
 
-  const ring = kind === 'ring';
+  const ring = kind === 'ring' || kind === 'how'; // 계산 방법도 반지 이야기가 먼저다
   return (
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events
     <div className={`app is-${kind}`} onClick={onLinkClick}>

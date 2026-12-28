@@ -136,7 +136,7 @@ test('기록이 있는 주라도 이번 주 수는 응답에서 센다', async (
   assert.deepEqual([first.id, first.said], ['bzero', '이번 주 1편']);
   const src = ringSource(first, got);
   for (const q of PAIR_QUESTIONS) assert.ok(src.includes(`/ko-kr/q/${q.slug}"`)); // 편수마다 그 질문으로
-  assert.ok(src.includes('커플링 답 1편 중 0편') && src.includes('웨딩 밴드 답 1편 중 1편') && saysBlock(first, got).includes(`/ko-kr/q/${PAIR_QUESTIONS[1].slug}`));
+  assert.ok(rowSaid(first, got).includes('커플링 0편') && rowSaid(first, got).includes('웨딩 밴드 1편') && saysBlock(first, got).includes(`/ko-kr/q/${PAIR_QUESTIONS[1].slug}`));
   assert.deepEqual(askedAIs(got), ['새 AI']);
   await getRing(deps);
   assert.equal(calls, 1);
@@ -441,7 +441,7 @@ test('문의 글: 고른 반지와 숫자가 들어가고, 시범으로 잰 값�
 
 test('첫 화면의 이번 주 한 줄과 저장한 반지: 조사와 링크, 데이터가 없을 때', () => {
   const d = { week_start: NEXT, rings: { answers: 12, n: { love: 10, milgrain: 2 } }, prev: { answers: 12, n: { love: 8 } } };
-  assert.ok(freshLine(d).includes('<b>티파니 밀그레인이에요.</b>') && PAIR_QUESTIONS.every((q) => freshLine(d).includes(`/ko-kr/q/${q.slug}`)));
+  assert.ok(freshLine(d).includes('<b>티파니 밀그레인이에요.</b>') && PAIR_QUESTIONS.every((q) => orderBlock(sizesOf(idOfHo(11)), d, null, true).includes(`/ko-kr/q/${q.slug}`))); // 출처는 바로 위 목록에
   assert.ok(freshLine({ ...d, prev: d.rings }).includes('답 12편에서 가장 많이 나온 반지는 <b>까르띠에 러브예요.</b> 10편이 말했어요'));
   assert.ok(keptLine({ ring: 'quatre' }, d).startsWith('저장한 부쉐론 콰트로는 이번 주 답 12편 중 0편이 말했어요(지난주는 12편 중 0편). <b>콰트로는 구매 후'));
   assert.deepEqual([freshLine(null), keptLine(null, d), keptLine({ ring: 'love' }, null)], ['', '', '']);

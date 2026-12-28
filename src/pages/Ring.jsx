@@ -50,18 +50,29 @@ function RoughResult({ runs, onFit, onDrop }) {
   );
 }
 
-/** 시범 반지의 진짜 호수와 견준 말. 다르게 나왔으면 첫 단추가 '한 번 더 해 보기'가 된다 */
-function demoLine(s, demo, guess) {
-  const { ho } = sizesOf(demo), gap = s.ho - ho;
-  if (guess) return gap ? `눈으로 ${guess}호, 재서 ${s.ho}호. 시범 반지는 ${ho}호예요.` : guess === ho ? `눈으로도 재서도 ${ho}호. 둘 다 맞았어요.` : `눈으로 ${guess}호, 재서 ${ho}호. 재기가 맞았어요.`;
-  return gap ? `시범 반지는 ${ho}호인데 ${Math.abs(gap)}호 ${gap < 0 ? '작게' : '크게'} 쟀어요.` : `맞게 쟀어요. 시범 반지도 ${ho}호예요.`;
+/** 시범 반지를 다른 호수로 쟀나. 그러면 주문할 숫자를 보여 주지 않고 한 번 더 해 보게 한다 */
+const isMissed = (runs) => { const { demo } = runs.at(-1) ?? {}; return Boolean(demo) && sizesOf(middle(runs.map((r) => r.mm))).ho !== sizesOf(demo).ho; };
+
+function MissedResult({ runs, onDemo, onAgain }) {
+  const s = sizesOf(middle(runs.map((r) => r.mm)));
+  const { demo, guess } = runs.at(-1), { ho } = sizesOf(demo);
+  return (
+    <section className="r-out screen" id="result" aria-labelledby="out-h" tabIndex={-1}>
+      <h2 id="out-h"><span className="r-ho num">{ho}호</span></h2>
+      <p className="r-mm r-demo num">정답은 {ho}호예요. {guess ? `눈으로는 ${guess}호, ` : ''}재서는 {s.ho}호가 나왔어요.</p>
+      <p className="r-sub">{s.ho < ho ? '조금 일찍 뗐어요. 안쪽의 어두운 틈이 다 사라진 순간에 떼세요.' : '조금 늦게 뗐어요. 안쪽의 어두운 틈이 막 사라진 순간에 떼세요.'}</p>
+      <div className="btns"><button type="button" className="btn" onClick={onDemo}>한 번 더 해 보기</button><button type="button" className="btn ghost" onClick={onAgain}>진짜 반지 재기</button></div>
+    </section>
+  );
 }
 
-function Result({ runs, api, ai, onAi, onAgain, onDemo, onSaved, toast, day }) {
+/** 시범 반지를 맞게 쟀을 때 */
+const hitLine = (ho, guess) => (!guess ? `정답 ${ho}호. 맞게 쟀어요.` : guess === ho ? `정답 ${ho}호. 눈으로도, 재서도 맞았어요.` : `정답 ${ho}호. 눈으로는 ${guess}호였어요.`);
+
+function Result({ runs, api, ai, onAi, onAgain, onSaved, toast, day }) {
   const id = middle(runs.map((r) => r.mm));
   const s = sizesOf(id);
   const { demo, guess } = runs.at(-1);
-  const missed = demo && s.ho !== sizesOf(demo).ho;
   const { data } = api;
   // 물어본 AI를 고르면 그 AI가 답에서 말한 반지만, 많이 말한 순서로. 표가 있는 반지를 하나도 말하지 않았으면 모든 AI로 보여 준다
   const own = ai ? orderRings(s, data, ai) : [];
@@ -80,13 +91,13 @@ function Result({ runs, api, ai, onAi, onAgain, onDemo, onSaved, toast, day }) {
     <>
       <section className="r-out screen" id="result" aria-labelledby="out-h" tabIndex={-1}>
         <div className="r-top"><h2 id="out-h"><span className="r-ho num">{s.ho}호</span></h2><div dangerouslySetInnerHTML={{ __html: ringFigure(s) }} /></div>
-        <p className="r-mm num"><span>{demo ? demoLine(s, demo, guess) : `안지름 ${s.id}mm, 둘레 ${s.around}mm`}{runs.length > 1 ? `. ${runs.length}번 잰 값의 가운데` : ''}</span>
+        <p className={`r-mm num${demo ? ' r-demo' : ''}`}><span>{demo ? hitLine(s.ho, guess) : `안지름 ${s.id}mm, 둘레 ${s.around}mm`}{runs.length > 1 ? `. ${runs.length}번 잰 값의 가운데` : ''}</span>
           {demo ? null : <button type="button" className="linkish" disabled={kept === now} onClick={() => { if (addRing({ id, ho: s.ho, finger, ring: ring?.id, at: runs.at(-1).at })) { setKept(now); onSaved(); } else toast('이 브라우저에는 저장할 수 없어요'); }}>{kept === now ? '저장했어요' : kept ? '바꾼 대로 저장' : '이 폰에 저장'}</button>}
         </p>
         {!demo && runs.length > 1 && spread > 0.4 ? <p className="r-warn">잴 때마다 {spread.toFixed(1)}mm 차이가 났어요. 반지 바로 위에서 내려다보고 한 번 더 재세요.</p> : null}
         <h3 id="od-h" className="od-h">살 반지를 고르세요.</h3>
         <DataNote api={api} />
-        <p className="od-note">{ai && !by ? `${ai} 답에는 사이즈표를 확인한 반지가 없어서 모든 AI로 보여 드려요. ` : ''}주문할 때 말할 숫자예요. 한 호쯤 다를 수 있어요.</p>
+        <p className="od-note">{ai && !by ? `${ai} 답에는 사이즈표를 확인한 반지가 없어서 모든 AI로 보여 드려요. ` : ''}{demo ? '진짜 반지라면 이 숫자로 주문해요.' : '주문할 때 말할 숫자예요.'} 한 호쯤 다를 수 있어요.</p>
         <div className="od-pick" role="radiogroup" aria-labelledby="od-h">
           <p className="od-cols num" dangerouslySetInnerHTML={{ __html: saidHead(data, by) }} />
           {rings.map((r) => (
@@ -99,9 +110,8 @@ function Result({ runs, api, ai, onAi, onAgain, onDemo, onSaved, toast, day }) {
         <p className="od-fix" aria-live="polite" dangerouslySetInnerHTML={{ __html: resizeLine(ring) }} />
         <p className="od-src" dangerouslySetInnerHTML={{ __html: ringSource(ring, data, by) }} />
         <div className="btns">
-          {missed ? <button type="button" className="btn" onClick={onDemo}>한 번 더 해 보기</button> : null}
-          {demo ? <button type="button" className={missed ? 'btn ghost' : 'btn'} onClick={onAgain}>진짜 반지 재기</button> : null}
-          {missed ? null : demo
+          {demo ? <button type="button" className="btn" onClick={onAgain}>진짜 반지 재기</button> : null}
+          {demo
             ? <button type="button" className="btn ghost" onClick={() => shareLink(shareTry, toast)}>친구도 맞혀 보기</button>
             : <button type="button" className="btn" onClick={() => copy(askText(s, ring, { finger: !finger || finger === 'unknown' ? '' : FINGERS[finger] }))}>매장 문의 글 복사</button>}
           {demo ? null : <a className="btn ghost" href={priceUrl(ring)} target="_blank" rel="noopener" aria-label={`${ring.name} ${ring.num} 가격 보기`}>가격 보기</a>}
@@ -183,6 +193,7 @@ export default function Ring() {
   const last = runs.at(-1);
   useEffect(() => { const old = savedRough(); if (old.length && new URLSearchParams(window.location.search).get('demo') !== 'ring') setRuns(old); }, []);
   const rough = !!last && !last.demo && !last.fitted; // 화면 크기를 안 맞춘 값은 주문에 쓰지 않게
+  const missed = isMissed(runs);
   const measured = runs.length > 0 && !rough;
   useEffect(() => { if (last && !last.demo) saveRough(rough ? runs : []); }, [runs]); // eslint-disable-line react-hooks/exhaustive-deps
   const drop = () => { saveRough([]); setTry(false); setRuns([]); setRound(0); setWiped((n) => n + 1); window.scrollTo(0, 0); };
@@ -224,7 +235,28 @@ export default function Ring() {
     </section>
   ) : null;
 
-  // 왜 직접 재야 하나. 재기 전에는 첫 장면 바로 아래, 잰 뒤에는 맨 끝
+  // 이 호수면 반지마다 몇인지. 재기 전에는 첫 장면 바로 아래에서 밀어 보고, 잰 뒤에는 결과 아래에서 눈금자로 본다
+  const sizes = (
+    <section className="r-sec" aria-labelledby="sz-h">
+      <h2 id="sz-h" className="sec-title">{measured ? `${s.ho}호 반지, 브랜드마다 숫자가 달라요.` : `${s.ho}호라면, AI가 말한 반지는 이 숫자예요.`}</h2>
+      {measured ? <p className="r-sub">빨간 줄에 걸린 숫자가 그 브랜드에서 부르는 사이즈예요.</p> : (
+        <>
+          <p className="r-sub">호수를 밀어 보세요. 같은 호수도 브랜드마다 부르는 숫자가 달라요. 표마다 재는 기준이 달라 한 호쯤 다를 수 있어요.</p>
+          <div className="r-pick"><label htmlFor="ho-pick" className="sr-only">호수</label><input id="ho-pick" type="range" min={HO_PAGES[0]} max={HO_PAGES.at(-1)} step="1" value={pick} aria-valuetext={`${pick}호`} onChange={(e) => setPick(Number(e.target.value))} /></div>
+          <AskedAI id="ho-ai" label="어느 AI에게 물어봤나요?" data={api.data} ai={ai} onAi={setAi} />
+          <div data-slot="order" dangerouslySetInnerHTML={{ __html: orderBlock(s, api.data, ai, true) }} />
+          <p className="r-fresh" data-slot="fresh" dangerouslySetInnerHTML={{ __html: freshLine(api.data) }} />
+        </>
+      )}
+      <DataNote api={api} />
+      {/* 재기 전에는 접어 둔다: 첫 화면은 재기와 사실 하나, 바꿔 보는 호수만 */}
+      <details className="sz-more sz-all" key={measured ? 'open' : 'shut'} open={measured}><summary>눈금자와 다른 브랜드 보기</summary><div data-slot="sizes" dangerouslySetInnerHTML={{ __html: sizesBlock(s, api.data) }} />
+      <details className="sz-more r-nums"><summary>5호부터 25호까지 따로 보기</summary><ul>{HO_PAGES.map((n) => <li key={n}><a href={`/ring/${n}`}>{n}호</a></li>)}</ul></details>
+      <p className="sz-foot">공식 표끼리도 호수가 달라요. 둘레 {GAP.mm}mm를 불가리 표는 {GAP.bulgari}호, 티파니 표는 {GAP.tiffany}호로 적어요. 불가리는 손가락, 티파니는 반지 안쪽을 잰 둘레예요. 여기서는 반지 안쪽을 재니, 불가리와 까르띠에는 한 호쯤 다를 수 있어요.</p></details>
+    </section>
+  );
+
+  // 왜 직접 재야 하나. 잰 뒤에는 맨 끝
   const talk = (
     <section className="r-sec r-talk" aria-labelledby="tk-h">
       <h2 id="tk-h" className="sec-title" data-slot="talk-h">{talkTitle(api.data)}</h2>
@@ -256,11 +288,11 @@ export default function Ring() {
       {cover ? <Cover onBack={() => setCover(false)} /> : null}
 
       {rough ? <RoughResult runs={runs} onFit={openFix} onDrop={drop} /> : null}
-      {measured ? <Result key={last.at} runs={runs} api={api} ai={ai} onAi={setAi} onAgain={() => again()} onDemo={() => again(true)} onSaved={() => setMine((m) => ({ ...m, rings: savedRings() }))} toast={toast} day={dayTile} /> : null}
+      {missed ? <MissedResult runs={runs} onDemo={() => again(true)} onAgain={() => again()} /> : measured ? <Result key={last.at} runs={runs} api={api} ai={ai} onAi={setAi} onAgain={() => again()} onSaved={() => setMine((m) => ({ ...m, rings: savedRings() }))} toast={toast} day={dayTile} /> : null}
 
       {saved}
 
-      {runs.length ? null : talk}
+      {runs.length ? null : sizes}
 
       {runs.length ? null : (
         <section className="r-sec r-ready" aria-labelledby="rd-h">
@@ -269,9 +301,10 @@ export default function Ring() {
           <ul>
             <li><div><b>화면 크기</b><span>{tuned ? '맞춰 뒀어요. 바로 재면 돼요.' : '폰마다 달라서 한 번만 맞추면 돼요.'}</span></div><button type="button" className="btn ghost" onClick={() => openFix()}>{tuned ? '다시 맞추기' : '카드로 맞추기'}</button></li>
           </ul>
-          <p className="r-fresh" data-slot="fresh" dangerouslySetInnerHTML={{ __html: freshLine(api.data) }} />
         </section>
       )}
+
+      {runs.length ? null : talk}
 
       <section className="r-tile r-pair" aria-labelledby="qt-h">
         <div className="r-pair-t">
@@ -283,22 +316,7 @@ export default function Ring() {
         <img src="/img/bands.webp" width="1200" height="1000" alt="폭이 넓은 금반지와 폭이 좁은 은색 반지" loading="lazy" decoding="async" />
       </section>
 
-      <section className="r-sec" aria-labelledby="sz-h">
-        <h2 id="sz-h" className="sec-title">{measured ? `${s.ho}호 반지, 브랜드마다 숫자가 달라요.` : `반지가 ${s.ho}호라면 이 숫자예요.`}</h2>
-        {measured ? <p className="r-sub">빨간 줄에 걸린 숫자가 그 브랜드에서 부르는 사이즈예요.</p> : (
-          <>
-            <p className="r-sub">호수를 밀어 보세요. AI가 말한 커플링마다 숫자가 바뀌어요. 표마다 재는 기준이 달라 한 호쯤 다를 수 있어요.</p>
-            <div className="r-pick"><label htmlFor="ho-pick" className="sr-only">호수</label><input id="ho-pick" type="range" min={HO_PAGES[0]} max={HO_PAGES.at(-1)} step="1" value={pick} aria-valuetext={`${pick}호`} onChange={(e) => setPick(Number(e.target.value))} /></div>
-            <AskedAI id="ho-ai" label="어느 AI에게 물어봤나요?" data={api.data} ai={ai} onAi={setAi} />
-            <div data-slot="order" dangerouslySetInnerHTML={{ __html: orderBlock(s, api.data, ai, true) }} />
-          </>
-        )}
-        <DataNote api={api} />
-        {/* 재기 전에는 접어 둔다: 첫 화면은 재기와 사실 하나, 바꿔 보는 호수만 */}
-        <details className="sz-more sz-all" key={measured ? 'open' : 'shut'} open={measured}><summary>눈금자와 다른 브랜드 보기</summary><div data-slot="sizes" dangerouslySetInnerHTML={{ __html: sizesBlock(s, api.data) }} />
-        <details className="sz-more r-nums"><summary>5호부터 25호까지 따로 보기</summary><ul>{HO_PAGES.map((n) => <li key={n}><a href={`/ring/${n}`}>{n}호</a></li>)}</ul></details>
-        <p className="sz-foot">공식 표끼리도 호수가 달라요. 둘레 {GAP.mm}mm를 불가리 표는 {GAP.bulgari}호, 티파니 표는 {GAP.tiffany}호로 적어요. 불가리는 손가락, 티파니는 반지 안쪽을 잰 둘레예요. 여기서는 반지 안쪽을 재니, 불가리와 까르띠에는 한 호쯤 다를 수 있어요.</p></details>
-      </section>
+      {runs.length && !missed ? sizes : null}
 
       <section className="r-tile r-solo" id="ask" aria-labelledby="ask-h">
         <h2 id="ask-h" className="sec-title">직접 못 재면, 친구에게.</h2>

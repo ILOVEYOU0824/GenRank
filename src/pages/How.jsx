@@ -10,6 +10,8 @@ import { pairQuestionUrls, questionUrl } from '../../lib/ring-html.js';
 import { useApi, weekLabel } from '../lib.js';
 
 export default function How() {
+  const { data, status } = useApi('/api/status');
+  const waiting = status === 'loading';
   useEffect(() => {
     document.title = '계산 방법 | 빼 둔 반지';
     const id = window.location.hash.slice(1); // 다른 화면의 '어떻게 셌나'에서 오면 그 자리부터
@@ -18,8 +20,7 @@ export default function How() {
     const fold = at.closest('details');
     if (fold) fold.open = true;
     at.scrollIntoView();
-  }, []);
-  const { data, status } = useApi('/api/status');
+  }, [waiting]); // AI 목록이 늦게 채워지면 자리가 밀리므로 그때 한 번 더 맞춘다
   const surfaces = data?.surfaces;
   const S = surfaces?.length;
   const Sx = S ?? 'S';
@@ -83,7 +84,7 @@ export default function How() {
         <p>GenRank.com이 정한 AI 서비스 목록을 API에서 읽어 와요. 결과 화면을 한 번 열면 여기에도 목록이 보여요.</p>
       )}
 
-      <h2>쓰는 데이터</h2>
+      <details className="sz-more how-more"><summary>GenRank.com API에서 무엇을 쓰나요</summary>
       <table>
         <thead><tr><th>GenRank.com API</th><th>쓰는 곳</th></tr></thead>
         <tbody>
@@ -97,6 +98,7 @@ export default function How() {
           <tr><td>지역 질문 결과 (questions/results)</td><td>동네 꽃집: 지역마다 AI가 꼽은 꽃집, 최근 4주 AI별 언급 수</td></tr>
         </tbody>
       </table>
+      </details>
 
       {/* 반지로 들어온 사람에게는 다른 화면 이야기라 접어 둔다. 주소에 #…가 있으면 위의 effect가 펼친다 */}
       <details className="sz-more how-more"><summary>다른 선물, 선물 방, 설 특집, 꽃집은 어떻게 계산하나요</summary>
@@ -228,7 +230,7 @@ export default function How() {
       </details>
 
       <h2>네이버 쇼핑 (가격 보기)</h2>
-      <p>카드의 &lsquo;네이버 쇼핑&rsquo; 버튼은 &lsquo;브랜드 이름 + 선물 종류&rsquo;(예: 로이스 초콜릿)로 네이버 쇼핑을 검색한 화면을 새 창으로 열어요. 이 서비스는 가격을 받아 오거나 상품을 고르지 않고, 광고·제휴 링크도 아니에요.</p>
+      <p>&lsquo;가격 보기&rsquo;는 반지 이름과 숫자(예: 티파니 밀그레인 반지 5.5)로 네이버 쇼핑을 검색한 화면을 새 창으로 열어요. 이 서비스는 가격을 받아 오거나 상품을 고르지 않고, 광고·제휴 링크도 아니에요.</p>
 
       <h2>얼마나 자주 바뀌나요</h2>
       <p>GenRank.com은 한국 지수를 매주(일요일 시작) 측정해요. 새 주 측정이 끝나면 다음 방문 때 새 결과로 바뀌어요. 새 데이터를 받지 못하면 지난 결과를 측정 주와 함께 보여 드려요.</p>
