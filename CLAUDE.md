@@ -118,6 +118,7 @@ GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작. 마감 2027-0
 - 503 또는 `X-GenRank-Stale` 헤더: 예전에 계산된 답. 화면에 측정 주 표시
 - 응답 ETag → `If-None-Match`로 304 받기 가능
 - KV 캐시 키에 week_start 포함. `/runs`로 최신 완료 주를 보고 주가 바뀐 경우에만 새로 받기
+- 일요일에는 지난 결과가 있는 종류를 새로 받지 않는다(getGroups·getInsights). `/runs`는 `lock:runs`로 한 번만, 실패하면 30분 쉼. 잠금을 KV에 못 쓰면 GenRank.com을 부르지 않고 지난 결과를 보여 준다
 - 세 묶음 계산 결과도 "카테고리 × 주" 단위로 KV 저장 → 방문자가 늘어도 API 호출은 늘지 않음
 - 캐시가 있으면 오래된 캐시라도 보여 주고 측정 주 표시
 - 미리 채우기: `scripts/warm.mjs`(GitHub Actions `.github/workflows/warm.yml`, 월~토 00:20 KST). 배포 주소의 /api를 종류마다 차례로 불러 KV를 채움. 새로 받은 종류 뒤에만 25초 쉼, 503이면 멈춤. 일요일은 한도가 작아 돌리지 않음

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { concentration, rankKinds, getOverview } from '../lib/overview.js';
+import { concentration, rankKinds, getOverview, peekOverview } from '../lib/overview.js';
 import { getGroups, weekStartMs } from '../lib/service.js';
 import { memoryKV } from '../lib/store.js';
 import { CATALOG } from '../lib/catalog.js';
@@ -21,6 +21,18 @@ test('순서: AI 모두가 꼽은 브랜드 많은 순, 같으면 S-1곳 이상 
   ]);
   assert.deepEqual(r.ready.map((x) => x.label), ['나', '다', '가']);
   assert.deepEqual(r.waiting.map((x) => x.label), ['라']);
+});
+
+test('새 주가 덜 모였으면 다 모인 지난 결과를 보여 준다', async () => {
+  const now = weekStartMs(WEEK) + 26 * 3600_000, past = '2026-12-13';
+  const kv = memoryKV(() => now);
+  const fetch = fakeFetch({ responses: makeResponses() });
+  const deps = { kv, apiKey: 'k', fetch, now };
+  await kv.putJSON('ov3:latest', { week: past });
+  await kv.putJSON(`ov3:${past}`, { available: true, week_start: past, kinds: [{ slug: 'x' }], waiting: [] });
+  assert.deepEqual(await getOverview(deps).then((o) => [o.week_start, o.state]), [past, 'stale']);
+  await getGroups(deps, CATALOG[0].key);
+  for (const o of [await getOverview(deps), await getOverview(deps), await peekOverview(kv)]) assert.deepEqual([o.week_start, o.state], [past, 'stale']);
 });
 
 test('저장된 결과만 읽고 GenRank.com은 순위 데이터로 부르지 않음, 모자라면 준비 중으로', async () => {

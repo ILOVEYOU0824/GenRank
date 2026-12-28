@@ -83,7 +83,7 @@ test('다음 주 측정이 끝나기 전에는 /runs도 6시간에 한 번만', 
 test('주가 바뀌면 새로 받는다 (그 전까지는 지난주 캐시)', async () => {
   const s = setup();
   await getGroups(s.deps(), CAT);
-  s.tick(6 * DAY); // 다음 주 일요일 이후, 아직 측정 안 끝남
+  s.tick(7 * DAY); // 다음 주 월요일, 아직 측정 안 끝남
   const next = '2026-12-27';
   const before = await getGroups(s.deps(), CAT);
   assert.equal(before.week_start, WEEK);
@@ -93,6 +93,52 @@ test('주가 바뀌면 새로 받는다 (그 전까지는 지난주 캐시)', as
   const after = await getGroups(s.deps(), CAT);
   assert.equal(after.week_start, next);
   assert.equal(s.fetch.calls.length - n, 5);
+});
+
+test('일요일: 새 주가 끝나도 지난 결과가 있는 종류는 새로 받지 않고, 월요일에 받는다', async () => {
+  const s = setup();
+  await getGroups(s.deps(), CAT);
+  s.tick(6 * DAY);
+  s.state.responses = makeResponses({ week: '2026-12-27', weeks: ['2026-12-13', '2026-12-20', '2026-12-27'] });
+  const n = s.fetch.calls.length;
+  const sunday = await getGroups(s.deps(), CAT);
+  assert.deepEqual([sunday.week_start, sunday.cache.state], [WEEK, 'stale']);
+  assert.deepEqual(s.fetch.calls.slice(n).map((c) => c.name), ['runs']);
+  s.tick(DAY);
+  assert.equal((await getGroups(s.deps(), CAT)).week_start, '2026-12-27');
+});
+
+test('확인할 때가 되어 100명이 같이 와도 /runs는 한 번, 실패하면 30분 쉰다', async () => {
+  const s = setup();
+  await latestWeek(s.deps());
+  s.tick(7 * HOUR);
+  await s.kv.putJSON('lock:runs', { until: s.now + 60_000 }, { ttl: 60 }); // 먼저 온 사람이 묻는 중
+  const weeks = await Promise.all(Array.from({ length: 100 }, () => latestWeek(s.deps())));
+  assert.ok(weeks.every((w) => w === WEEK));
+  assert.equal(s.fetch.calls.length, 1);
+  s.tick(61_000);
+  s.state.fail = { runs: 500 };
+  assert.equal(await latestWeek(s.deps()), WEEK);
+  s.tick(29 * 60_000);
+  assert.equal(await latestWeek(s.deps()), WEEK);
+  assert.equal(s.fetch.calls.length, 2, '실패한 뒤 30분은 다시 묻지 않음');
+  s.state.fail = {};
+  s.tick(2 * 60_000);
+  await latestWeek(s.deps());
+  assert.equal(s.fetch.calls.length, 3);
+});
+
+test('KV에 쓰지 못해도 저장된 결과는 보여 주고, GenRank.com을 요청마다 부르지 않는다', async () => {
+  const s = setup();
+  await getGroups(s.deps(), CAT);
+  s.tick(7 * DAY + HOUR);
+  await s.kv.putJSON('runs:state', { week_start: '2026-12-27', checked_at: s.now });
+  const deps = { ...s.deps(), kv: { ...s.kv, putJSON: async () => { throw new Error('KV put() limit exceeded for the day.'); } } };
+  const n = s.fetch.calls.length;
+  for (let i = 0; i < 10; i++) assert.equal((await getGroups(deps, CAT)).week_start, WEEK);
+  s.tick(7 * HOUR);
+  assert.equal((await getGroups({ ...deps, now: s.now }, CAT)).cache.state, 'stale');
+  assert.equal(s.fetch.calls.length, n);
 });
 
 test('API 실패: 캐시가 있으면 오래된 캐시를 측정 주와 함께, 없으면 503', async () => {
