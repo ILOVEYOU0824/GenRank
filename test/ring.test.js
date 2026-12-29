@@ -494,9 +494,9 @@ test('문의 글: 고른 반지와 숫자가 들어가고, 시범으로 잰 값�
 });
 
 test('첫 화면의 이번 주 한 줄과 저장한 반지: 조사와 링크, 데이터가 없을 때', () => {
-  const d = { week_start: NEXT, rings: { answers: 12, n: { love: 10, milgrain: 2 } }, prev: { answers: 12, n: { love: 8 } } };
+  const d = { week_start: NEXT, rings: { answers: 12, n: { love: 10, milgrain: 2 } }, prev: { answers: 12, n: { love: 8 } }, facts: { ...RING_FACTS, to: NEXT, rings: { ...RING_FACTS.rings, milgrain: 2 } } };
   assert.ok(freshLine(d).includes('<b>티파니 밀그레인이에요.</b>') && PAIR_QUESTIONS.every((q) => orderBlock(sizesOf(idOfHo(11)), d, null, true).includes(`/ko-kr/q/${q.slug}`))); // 출처는 바로 위 목록에
-  assert.ok(freshLine({ ...d, prev: d.rings }).includes('답 12편에서 가장 많이 나온 반지는 <b>까르띠에 러브예요.</b> 10편이 말했어요'));
+  assert.ok(freshLine({ ...d, facts: { ...RING_FACTS, to: NEXT } }).includes('답 12편에서 가장 많이 나온 반지는 <b>까르띠에 러브예요.</b> 10편이 말했어요'));
   const same = { facts: { ...RING_FACTS, ai: RING_FACTS.ai.slice(0, 1) } }; // 견줄 AI가 하나뿐이면 다르다고 말하지 않는다
   assert.ok(!quatreGapTitle(same).includes('AI마다') && quatreGapTitle(null).includes('AI마다') && quatreBlock(same, true) === quatreBlock(same));
   assert.ok(!quatreBlock(null, true).includes(`${RING_FACTS.rings.quatre}편`) && /묻지는 않았어요/.test(quatreBlock(null, true))); // 첫 화면에서는 첫 장면의 수를 되풀이하지 않는다
@@ -508,8 +508,11 @@ test('첫 화면의 이번 주 한 줄과 저장한 반지: 조사와 링크, �
 
 test('이번 주에 달라진 것: 지난주 수와 견주고, 새로 나온 반지만 적는다', () => {
   const s = sizesOf(16.3);
-  const line = weekLine(s, { rings: { answers: 12, n: { love: 10, serpenti: 2 } }, prev: { answers: 12, n: { love: 8 } } });
-  assert.equal(line, '이번 주 답 12편에서는 까르띠에 러브가 10편으로 가장 많았어요(지난주는 12편 중 8편). 지난주에 없다가 나온 반지는 불가리 세르펜티예요.');
+  const facts = { ...RING_FACTS, to: NEXT, rings: { ...RING_FACTS.rings, serpenti: 2 } }, d = { week_start: NEXT, facts, rings: { answers: 12, n: { love: 10, serpenti: 2 } }, prev: { answers: 12, n: { love: 8 } } };
+  const line = weekLine(s, d);
+  assert.ok(!weekLine(s, { ...d, facts: { ...facts, rings: RING_FACTS.rings } }).includes('처음')); // 지난주에만 빠졌던 반지는 새 소식이 아니다
+  assert.ok(orderNote(s, d).includes('질문</a>, 2027년') && !orderNote(s, d).split('<details')[0].includes('주치') && orderNote(s, d, '', RING_FACTS.ai[0].name).split('<details')[0].includes('주치')); // 편수를 센 기간 그대로
+  assert.equal(line, '2027년 1월 3일 주 답 12편에서는 까르띠에 러브가 10편으로 가장 많았어요(지난주는 12편 중 8편). 앞선 9주 답에 없다가 처음 나온 반지는 불가리 세르펜티예요.');
   assert.equal(weekLine(s, null), '');
   assert.ok(!weekLine(s, { rings: { answers: 12, n: { love: 10 } } }).includes('지난주'));
 });

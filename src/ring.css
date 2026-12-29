@@ -80,6 +80,15 @@ html.back .rt-intro [data-slot="hero-src"] { display: none; }
 .rt-hold, .rt-range button { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 .rt-hold:active { transform: none; }
 .rt-try { margin-top: 6px; font-size: 16px; }
+.rt-two { flex-direction: column; align-items: center; gap: 0; }
+/* 컴퓨터에는 반지를 올릴 수 없으니, 여기서 해 볼 수 있는 시범 반지를 앞세운다 */
+@media (min-width: 1000px) and (pointer: fine) {
+  .rt-two { flex-direction: row; gap: 12px; }
+  .rt-two .btn { background: transparent; color: var(--accent-ink); border-color: var(--accent-ink); }
+  .rt-two .btn:hover { background: var(--accent-soft); }
+  .rt-two .rt-try { margin: 0; min-height: 44px; padding: 10px 22px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 17px; text-decoration: none; }
+  .rt-two .rt-try:hover { background: var(--accent-hover); }
+}
 .rt-range { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; gap: 10px; align-items: center; }
 .rt-range button { height: 48px; border-radius: 50%; border: 0; background: var(--tile-2); color: var(--ink); display: grid; place-items: center; cursor: pointer; }
 .rt-range button:active { transform: scale(0.94); }
