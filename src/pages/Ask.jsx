@@ -21,10 +21,10 @@ export default function Ask({ id }) {
   const ring = useRing();
   const load = useCallback(() => getJSON(`/api/ask/${id}`, { cache: 'no-store', headers: { 'X-Room-Token': visitToken() } })
     .then((ask) => { setSt({ status: 'done', ask }); return ask; })
-    .catch((e) => { setSt((s) => (s.ask ? s : { status: 'error', error: e })); return null; }), [id]);
+    .catch((e) => { setSt((s) => (s.ask && e.code !== 'ASK_GONE' ? s : { status: 'error', error: e })); return e.code === 'ASK_GONE' ? 'gone' : null; }), [id]); // 부탁한 사람이 지웠으면 열어 둔 화면에서도 호수를 거둔다
   async function check() {
     const ask = await load();
-    if (!ask) toast('확인하지 못했어요. 인터넷 연결을 보고 다시 눌러 주세요'); else if (!ask.answered) toast('아직 안 왔어요');
+    if (!ask) toast('확인하지 못했어요. 인터넷 연결을 보고 다시 눌러 주세요'); else if (ask !== 'gone' && !ask.answered) toast('아직 안 왔어요');
   }
   useEffect(() => { if (sent) document.getElementById('sent-h')?.focus(); }, [sent]);
   const at = st.ask?.mine && st.ask.answered ? Date.parse(st.ask.answered_at) : null;
@@ -41,7 +41,7 @@ export default function Ask({ id }) {
   async function send(mm, info) {
     if (info.demo) { toast('시범 반지예요. 치우고 진짜 반지를 재 주세요'); return; }
     setBusy(true);
-    try { setSt({ status: 'done', ask: await postJSON(`/api/ask/${id}/answer`, { token: visitToken(), mm }) }); setAgain(false); setSent(true); } catch (e) { toast(e.message); if (e.code === 'ASK_DONE') load(); }
+    try { setSt({ status: 'done', ask: await postJSON(`/api/ask/${id}/answer`, { token: visitToken(), mm }) }); setAgain(false); setSent(true); } catch (e) { toast(e.message); if (e.code === 'ASK_DONE' || e.code === 'ASK_GONE') load(); }
     setBusy(false);
   }
 

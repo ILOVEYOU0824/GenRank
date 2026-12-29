@@ -12,7 +12,7 @@ import RingTool from '../components/RingTool.jsx';
 import Cover from '../components/Cover.jsx';
 import AskStart from '../components/AskStart.jsx';
 import { shareLink, useToast } from '../components/Share.jsx';
-import { addRing, clearRings, keepAsks, myAsks, saveDay, savedDay, savedRings, savedLast, savedRough, savedScale, saveLast, saveRough } from '../ring-store.js';
+import { addRing, clearRings, forgetAsks, myAsks, saveDay, savedDay, savedRings, savedLast, savedRough, savedScale, saveLast, saveRough } from '../ring-store.js';
 
 export const RING_TITLE = '빼 둔 반지 | 상대 몰래 반지 호수 재기';
 const START_HO = sizesOf(START_MM).ho;
@@ -216,9 +216,10 @@ export default function Ring() {
   const showResult = () => requestAnimationFrame(() => requestAnimationFrame(() => { const el = document.getElementById('result'); el?.scrollIntoView(); el?.focus({ preventScroll: true }); }));
   /** 부탁한 링크를 서버에서도 지운다. 목록에서만 빼면 그 주소를 다시 열었을 때 호수가 보인다 */
   async function dropAsks() {
-    const gone = await Promise.all(mine.asks.map((a) => postJSON(`/api/ask/${a.id}/delete`, { token: roomToken() }).then(() => true, () => false)));
-    const left = mine.asks.filter((_, i) => !gone[i]);
-    keepAsks(left.map((a) => a.id));
+    // 다른 탭에서 만든 링크도 지우게 저장된 목록을 새로 읽는다
+    const gone = await Promise.all(myAsks().map((a) => postJSON(`/api/ask/${a.id}/delete`, { token: roomToken() }).then(() => a.id, () => null)));
+    forgetAsks(gone);
+    const left = myAsks();
     setMine((m) => ({ ...m, asks: left }));
     toast(left.length ? '부탁한 링크를 지우지 못했어요. 인터넷 연결을 보고 다시 눌러 주세요' : '지웠어요');
   }
@@ -339,7 +340,7 @@ export default function Ring() {
       <section className="r-tile r-solo" id="ask" aria-labelledby="ask-h">
         <h2 id="ask-h" className="sec-title">직접 못 재면, 친구에게.</h2>
         <p className="r-sub">같이 사는 가족이나 친한 친구에게 링크를 보내세요. 잰 호수는 나와 그 친구만 볼 수 있어요.</p>
-        <AskStart toast={toast} />
+        <AskStart toast={toast} asks={mine.asks} onMade={() => setMine((m) => ({ ...m, asks: myAsks() }))} />
         {mine.asks.length ? <p className="r-note">{mine.asks.map((a, i) => <a key={a.id} href={`/ask/${a.id}`}>{mine.asks.length > 1 ? `부탁 ${i + 1} ` : '지난 부탁 '}확인하기</a>)}<button type="button" className="linkish" onClick={dropAsks}>링크와 호수 지우기</button></p> : null}
         <img src="/img/dish.webp" width="1200" height="960" alt="하얀 접시에 빼 둔 금반지" loading="lazy" decoding="async" />
       </section>

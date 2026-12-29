@@ -14,8 +14,8 @@ function wrap(ctx, text, maxW) {
   let cur = '';
   for (const w of words) {
     const next = cur + w;
-    if (ctx.measureText(next).width <= maxW || !cur.trim()) { cur = next; continue; }
-    lines.push(cur.trim());
+    if (ctx.measureText(next).width <= maxW) { cur = next; continue; }
+    if (cur.trim()) lines.push(cur.trim());
     cur = w.trimStart();
     // 한 단어가 너무 길면 글자 단위로 자름
     while (ctx.measureText(cur).width > maxW) {
@@ -28,6 +28,15 @@ function wrap(ctx, text, maxW) {
   if (cur.trim()) lines.push(cur.trim());
   return lines;
 }
+/** n줄까지만. 잘리면 마지막 줄 끝을 …로 드러낸다 */
+function fit(ctx, text, maxW, n) {
+  const lines = wrap(ctx, text, maxW);
+  if (lines.length <= n) return lines;
+  let last = lines[n - 1];
+  while (last && ctx.measureText(`${last}…`).width > maxW) last = last.slice(0, -1);
+  return [...lines.slice(0, n - 1), `${last.trimEnd()}…`];
+}
+
 function rr(ctx, x, y, w, h, r) {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
@@ -69,7 +78,7 @@ export async function makeStory({ label, card, group, surfaces, week, alternativ
   // 카드 (높이는 내용에 맞춤)
   const cardTop = 210;
   font(800, 96);
-  const nameLines = wrap(ctx, card.name, MAXW - 60).slice(0, 3);
+  const nameLines = fit(ctx, card.name, MAXW - 60, 3);
   const cardH = 900 + (nameLines.length - 1) * 112;
   ctx.fillStyle = C.card; rr(ctx, 60, cardTop, W - 120, cardH, 56); ctx.fill();
 
@@ -112,7 +121,7 @@ export async function makeStory({ label, card, group, surfaces, week, alternativ
   if (alternatives.length) {
     const ay = cardTop + cardH + 40;
     font(800, 46);
-    const alt = wrap(ctx, alternatives.join(' · '), MAXW - 20).slice(0, 2);
+    const alt = fit(ctx, alternatives.join(' · '), MAXW - 20, 2);
     const ah = 144 + alt.length * 56; // 두 줄이면 칸도 한 줄만큼 높인다
     bottom = ay + ah;
     ctx.fillStyle = C.card; rr(ctx, 60, ay, W - 120, ah, 44); ctx.fill();

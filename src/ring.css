@@ -389,3 +389,5 @@ dialog[open] { position: fixed; z-index: 100; }
 .cover h2 { font-size: 24px; }
 .cover ul { margin: 16px 0 0; padding-left: 20px; font-size: 18px; line-height: 2; }
 .cover button { position: absolute; right: 16px; top: 18px; min-height: 44px; padding: 0 12px; border: 0; background: none; color: #1d1d1f; font-weight: 600; }
+#ask > .r-note { margin-top: 18px; text-align: center; }
+#ask > .r-note :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; margin: 0 7px; padding: 0; }
