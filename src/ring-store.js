@@ -1,12 +1,12 @@
 // 반지 화면이 이 기기에만 저장하는 것: 화면 배율, 잰 호수와 고른 반지, 기념일, 부탁한 링크
-import { okPxPerMm } from '../lib/ring.js';
+import { okPxPerMm, scaleAt } from '../lib/ring.js';
 import { ASK_ID } from '../lib/ask-rules.js';
 
 const read = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
 
-export const savedScale = () => { const v = read('gr-ring-scale'); return okPxPerMm(v) ? v : null; };
-export const saveScale = (v) => write('gr-ring-scale', v);
+export const savedScale = () => { const v = read('gr-ring-scale'); if (!okPxPerMm(v)) return null; const now = scaleAt(v, read('gr-ring-dpr'), window.devicePixelRatio); return okPxPerMm(now) ? now : null; };
+export const saveScale = (v) => write('gr-ring-scale', v) && write('gr-ring-dpr', window.devicePixelRatio);
 export const savedRings = () => (Array.isArray(read('gr-ring-saved')) ? read('gr-ring-saved') : []).filter((r) => r?.id >= 13 && r.id <= 23);
 /** 같은 때 잰 값(at)을 다시 저장하면 바꾼 반지와 손가락으로 덮는다 */
 export const addRing = (r) => write('gr-ring-saved', [r, ...savedRings().filter((x) => x.at !== r.at)].slice(0, 5));

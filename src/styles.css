@@ -136,7 +136,7 @@ main { display: block; }
 .btn:active { transform: scale(0.97); }
 .btn.ghost { background: transparent; color: var(--accent-ink); border-color: var(--accent-ink); }
 .btn.ghost:hover { background: var(--accent-soft); }
-.btn:disabled { opacity: 0.45; cursor: default; }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.45; cursor: default; }
 /* 카카오톡 공유: 카카오 버튼 가이드의 노랑·검정 (라이트·다크 같음) */
 .btn.kakao { background: #fee500; border-color: #fee500; color: #191919; }
 .btn.kakao:hover { background: #f2d900; border-color: #f2d900; }
@@ -184,7 +184,7 @@ main { display: block; }
 }
 .seg button:hover { background: var(--tile); }
 .seg button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
-.seg-n { font-weight: 500; opacity: 0.6; margin-left: 2px; }
+.seg-n { font-weight: 500; opacity: 0.75; margin-left: 2px; }
 .ktiles { list-style: none; margin: 20px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 @media (prefers-reduced-motion: no-preference) { .ktiles { animation: rise 0.5s var(--ease); } }
 .ktile {
@@ -401,7 +401,7 @@ main { display: block; }
 }
 .pick-chips button:hover { background: var(--tile); }
 .pick-chips button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
-.pc-rank { flex-shrink: 0; white-space: nowrap; font-size: 12px; font-weight: 700; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 99px; background: var(--tile-2); color: var(--ink-2); display: inline-grid; place-items: center; }
+.pc-rank { flex-shrink: 0; white-space: nowrap; font-size: 12px; font-weight: 700; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 99px; background: var(--tile-2); color: var(--ink); display: inline-grid; place-items: center; }
 .pick-chips button[aria-pressed="true"] .pc-rank { background: color-mix(in srgb, var(--bg) 22%, transparent); color: var(--bg); }
 .pick-more { margin-top: 14px; }
 .pick-hint { margin-top: 18px; font-size: 15px; color: var(--ink-2); }

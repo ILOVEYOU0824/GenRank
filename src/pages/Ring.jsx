@@ -95,7 +95,7 @@ function Result({ runs, api, ai, onAi, onAgain, isSaved, onSaved, toast, day }) 
       <section className="r-out screen" id="result" aria-labelledby="out-h" tabIndex={-1}>
         <div className="r-top"><h2 id="out-h"><span className="r-ho num">{s.ho}호</span></h2><div dangerouslySetInnerHTML={{ __html: ringFigure(s) }} /></div>
         <p className={`r-mm num${demo ? ' r-demo' : ''}`}><span>{demo ? hitLine(s.ho, guess, sizesOf(runs.at(-1).mm).ho) : `안지름 ${s.id}mm, 둘레 ${s.around}mm`}{runs.length > 1 ? `. ${runs.length}번 잰 값의 가운데` : ''}</span>
-          {demo ? null : <button type="button" className="linkish" disabled={kept === now} onClick={() => { if (addRing({ id, ho: s.ho, finger, ring: ring?.id, at: runs.at(-1).at })) { setKept(now); onSaved(); } else toast('이 브라우저에는 저장할 수 없어요'); }}>{kept === now ? '저장했어요' : kept ? '바꾼 대로 저장' : '이 폰에 저장'}</button>}
+          {demo ? null : <button type="button" className="linkish" aria-disabled={kept === now} onClick={() => { if (kept === now) return; if (addRing({ id, ho: s.ho, finger, ring: ring?.id, at: runs.at(-1).at })) { setKept(now); onSaved(); toast('이 폰에 저장했어요'); } else toast('이 브라우저에는 저장할 수 없어요'); }}>{kept === now ? '저장했어요' : kept ? '바꾼 대로 저장' : '이 폰에 저장'}</button>}
         </p>
         {!demo && runs.length > 1 && spread > 0.4 ? <p className="r-warn">잴 때마다 {spread.toFixed(1)}mm 차이가 났어요. 반지 바로 위에서 내려다보고 한 번 더 재세요.</p> : null}
         <h3 id="od-h" className="od-h">살 반지를 고르세요.</h3>
@@ -236,14 +236,14 @@ export default function Ring() {
       <ul className="r-saved">{mine.rings.map((r) => <li key={r.at}><a className="num" href={`/ring/${Math.min(25, Math.max(5, sizesOf(r.id).ho))}`}>{sizesOf(r.id).ho}호</a><span>{FINGERS[r.finger] && r.finger !== 'unknown' ? `${FINGERS[r.finger]} ` : ''}반지{ringName(r) ? `, ${ringName(r)}` : ''}, {shortDate(kstDay(r.at))}에 잼</span></li>)}</ul>
       {mine.rings.length && api.data?.rings ? <p className="r-note" dangerouslySetInnerHTML={{ __html: `${keptLine(mine.rings[0], api.data) || weekLine(s, api.data)} ${pairSource(api.data)}` }} /> : null}
       {mine.rings.length ? <div className="r-says" dangerouslySetInnerHTML={{ __html: saysBlock({ id: mine.rings[0].ring }, api.data) }} /> : null}
-      <p className="r-note">{mine.rings.length ? '호수를 누르면 반지마다 몇인지 보여요. ' : ''}이 폰에만 있어요. 오래 안 열면 브라우저가 지울 수 있으니 숫자를 따로 적어 두세요. <button type="button" className="linkish" onClick={() => { clearRings(); setMine((m) => ({ ...m, rings: [], asks: [], day: null })); }}>{mine.asks.length ? '부탁한 링크까지 모두 지우기' : '모두 지우기'}</button></p>
+      <p className="r-note">{mine.rings.length ? '호수를 누르면 반지마다 몇인지 보여요. ' : ''}이 폰에만 있어요. 오래 안 열면 브라우저가 지울 수 있으니 숫자를 따로 적어 두세요. <button type="button" className="linkish" onClick={() => { clearRings(); setMine((m) => ({ ...m, rings: [], asks: [], day: null })); toast('지웠어요'); setTimeout(() => document.getElementById('sz-h')?.focus(), 60); }}>{mine.asks.length ? '부탁한 링크까지 모두 지우기' : '모두 지우기'}</button></p>
     </section>
   ) : null;
 
   // 이 호수면 반지마다 몇인지. 재기 전에는 첫 장면 바로 아래에서 밀어 보고, 잰 뒤에는 결과 아래에서 눈금자로 본다
   const sizes = (
     <section className="r-sec" aria-labelledby="sz-h">
-      <h2 id="sz-h" className="sec-title">{measured ? `${s.ho}호 반지, 브랜드마다 숫자가 달라요.` : `${s.ho}호라면, AI가 말한 반지는 이 숫자예요.`}</h2>
+      <h2 id="sz-h" className="sec-title" tabIndex={-1}>{measured ? `${s.ho}호 반지, 브랜드마다 숫자가 달라요.` : `${s.ho}호라면, AI가 말한 반지는 이 숫자예요.`}</h2>
       {measured ? <p className="r-sub">빨간 줄에 걸린 숫자가 그 브랜드에서 부르는 사이즈예요.</p> : (
         <>
           <p className="r-sub">호수를 밀어 보세요. 같은 호수도 브랜드마다 부르는 숫자가 달라요. 표마다 재는 기준이 달라 한 호쯤 다를 수 있어요.</p>

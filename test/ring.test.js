@@ -2,7 +2,7 @@ import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
-import { BRANDS, BULGARI, HO_PAGES, MAX_MM, MIN_MM, RULER_MM, TIFFANY, cartierSpan, growBy, idOfHo, memoText, middle, refit, rulerOf, sampleRing, sizesOf } from '../lib/ring.js';
+import { BRANDS, BULGARI, HO_PAGES, MAX_MM, MIN_MM, RULER_MM, TIFFANY, cartierSpan, growBy, idOfHo, memoText, middle, okPxPerMm, refit, rulerOf, sampleRing, scaleAt, sizesOf } from '../lib/ring.js';
 import { brandNums, brandPageBlock, askedAIs, freshLine, keptLine, orderBlock, orderNote, orderRings, priceUrl, ringSource, rowSaid, saysBlock, shareQuatre, shareTry, quatreBlock, questionBlock, pairBlock, rulerBlock, sizesBlock, tableGaps, talkBlock, talkTitle, weekLine } from '../lib/ring-html.js';
 import { RING_FACTS } from '../lib/ring-facts.js';
 import { readAnswer, readFix, readPair } from '../lib/ring-answers.js';
@@ -74,6 +74,12 @@ test('지난 주 답도 응답에서 센다: 한 번에 한 주, 한 번만. 못
   const all = asked.length; at += 25 * 3600_000; await go();
   assert.equal(asked.length, all, '다 받은 뒤에는 부르지 않는다');
   assert.throws(() => buildUrl('qweek', { key: 'other-question', params: { week } }), /허용되지 않은 질문/);
+});
+
+test('맞춘 뒤에 브라우저를 확대해도 1mm는 그대로다', () => {
+  assert.equal(scaleAt(6.2, 3, 6), 3.1); // 200% 확대: CSS 1px이 두 배로 커진다
+  assert.equal(scaleAt(6.2, null, 3), 6.2); // 예전에 맞춘 값에는 배율이 없다
+  assert.ok(okPxPerMm(3.02 / 1.25) && !okPxPerMm(1));
 });
 
 test('공식 표끼리 다른 곳은 둘레가 똑같이 적힌 줄에서만 말한다', () => {

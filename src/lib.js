@@ -106,7 +106,12 @@ const firstState = (url) => { const data = bootData(url); return { status: data 
 export function useApi(url) {
   const [state, setState] = useState(() => firstState(url));
   const [nonce, setNonce] = useState(0);
-  const retry = useCallback(() => setNonce((n) => n + 1), []);
+  const retry = useCallback(() => {
+    // 누른 '다시 받기' 단추는 사라진다. 키보드 초점이 문서 맨 앞으로 튀지 않게 그 자리의 제목으로 옮긴다
+    const h = document.activeElement?.closest('section')?.querySelector('h1, h2') ?? document.querySelector('main h1');
+    if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+    setNonce((n) => n + 1);
+  }, []);
   useEffect(() => {
     if (!url) return undefined;
     const ctrl = new AbortController();
