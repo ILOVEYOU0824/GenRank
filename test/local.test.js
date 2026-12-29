@@ -52,6 +52,8 @@ test('지역 꽃집 요약: 4주 동안 나온 AI 수 → 언급 수 순, 개수
     ['가꽃', 3, 3, 6, 12, 2], ['다꽃', 2, 3, 3, 12, 0], ['나꽃', 1, 3, 1, 12, 1],
   ]);
   assert.equal(s.shops_total, 3); // 한 번도 안 나온 곳은 빼고 셈
+  const cut = summarizeLocal(RESULT, 1);
+  assert.deepEqual([cut.shops.length, cut.shops_total, cut.crowded], [1, 3, 2]); // 목록을 잘라도 센 수는 그대로
   assert.deepEqual(s.window, { from_week: '2026-11-29', to_week: WEEK });
   assert.deepEqual([s.answered, s.answers.length], [2, 3]);
 });

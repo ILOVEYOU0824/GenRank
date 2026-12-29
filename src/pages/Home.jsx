@@ -56,7 +56,7 @@ export default function Home() {
 
       <section className="dates screen" aria-labelledby="dates-title">
         <h2 id="dates-title" className="sec-title">다가오는 선물 날.</h2>
-        {off ? null : <p className="dates-sub">숫자는 4명이 각자 AI에게 물었을 때 둘 이상이 같은 브랜드를 추천받을 가능성이에요.</p>}
+        {off ? null : <p className="dates-sub">숫자는 4명이 각자 AI에게 물었을 때 둘 이상이 그 종류에서 가장 많이 나온 브랜드를 추천받을 가능성이에요.</p>}
         <Slot as="ul" name="dates" className="days" html={home || off ? datesList(home, now) : null} />
         {off ? null : <Slot as="p" name="dates-src" className="odds-src" html={home ? datesSource(home) : null} />}
       </section>
@@ -85,7 +85,7 @@ export default function Home() {
       <section className="more-ways screen" aria-label="다른 방법으로 보기">
         <a className="mw mw-season" href="/seollal">
           <span className="mw-ico"><IconSeason /></span>
-          <strong>설 선물, 어떤 종류가 겹칠까?</strong>
+          <strong>설 선물, AI 추천이 몰리는 종류는?</strong>
           <span>선물 종류 {CATALOG.length}개를 나란히 비교해요.</span>
           <span className="mw-go">설 특집 보기<IconNext /></span>
         </a>

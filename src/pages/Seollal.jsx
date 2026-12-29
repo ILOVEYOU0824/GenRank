@@ -26,7 +26,7 @@ function KindRow({ k, S, n }) {
 }
 
 export default function Seollal() {
-  useEffect(() => { document.title = '설 선물, 어떤 종류가 겹칠까? | 빼 둔 반지'; }, []);
+  useEffect(() => { document.title = '설 선물, AI 추천이 몰리는 종류는? | 빼 둔 반지'; }, []);
   const { status, data, error, retry } = useApi('/api/overview');
   const [all, setAll] = useState(false);
   const [toastNode, toast] = useToast();
@@ -37,7 +37,7 @@ export default function Seollal() {
   const zero = kinds.filter((k) => k.all_on === 0).length;
   const entry = most ? {
     slug: 'seollal', label: '설 선물', path: '/seollal', image: '/og/seollal.png',
-    shareTitle: '설 선물, 어떤 종류가 겹칠까?',
+    shareTitle: '설 선물, AI 추천이 몰리는 종류는?',
     shareText: '설 선물 고르기 전에, AI 추천이 한 브랜드로 몰리는 선물 종류인지 확인해 봐',
     shareDesc: `${most.label}${eun(most.label)} AI ${S}곳 모두가 꼽은 브랜드가 ${most.all_on}개예요. 출처: GenRank.com`,
   } : null;
@@ -47,7 +47,7 @@ export default function Seollal() {
       <header className="r-head">
         <span className="r-ico"><IconSeason /></span>
         <p className="eyebrow">설 특집</p>
-        <h1>설 선물, 어떤 종류가 겹칠까?</h1>
+        <h1>설 선물, AI 추천이 몰리는 종류는?</h1>
         {data ? <p className="meta">{weekLabel(data.week_start)} 측정 · 선물 종류 {kinds.length}개 비교</p> : null}
       </header>
 
@@ -71,7 +71,7 @@ export default function Seollal() {
                 <span className="v-num num">{most.all_on}개</span>
               </p>
               <p className="v-body">
-                최근 4주 동안 AI {S}곳의 답변에 빠짐없이 나온 브랜드 수예요. 많을수록 누가 AI한테 물어도 같은 브랜드를 듣게 돼서, 선물이 겹치기 쉬워요.
+                최근 4주 동안 AI {S}곳의 답변에 빠짐없이 나온 브랜드 수예요. 많을수록 어느 AI에게 물어도 나올 수 있는 브랜드가 여럿이에요.
                 {' '}<a href={genrankCategoryUrl(most.key)} target="_blank" rel="noopener">GenRank.com에서 {most.label} 보기</a>.
                 {zero ? ` 반대로 ${zero}개 종류는 AI ${S}곳 모두가 꼽은 브랜드가 하나도 없었어요.` : ''}
               </p>
@@ -85,7 +85,7 @@ export default function Seollal() {
                 <Reveal className="group-head">
                   <span className="badge-ico"><IconShield /></span>
                   <h2 id="ov-most-h">AI 추천이 몰리는 종류.</h2>
-                  <p>오른쪽 숫자는 AI {S}곳 모두의 답에 나온 브랜드 수예요. 이 종류라면 브랜드를 한 번 더 고민해 보세요.</p>
+                  <p>오른쪽 숫자는 AI {S}곳 모두의 답에 나온 브랜드 수예요. 종류를 누르면 어떤 브랜드인지 나와요.</p>
                 </Reveal>
                 <ol className="ov-list">{(kinds.length > SHOW * 2 ? kinds.slice(0, SHOW) : kinds).map((k, i) => <KindRow key={k.slug} k={k} S={S} n={i + 1} />)}</ol>
               </section>
@@ -96,7 +96,7 @@ export default function Seollal() {
                 <Reveal className="group-head">
                   <span className="badge-ico"><IconGem /></span>
                   <h2 id="ov-least-h">덜 몰리는 종류.</h2>
-                  <p>AI마다 꼽는 브랜드가 제각각이라, 같은 브랜드를 받을 걱정이 덜한 종류예요.</p>
+                  <p>AI {S}곳 모두가 같이 꼽은 브랜드가 없거나 적은 종류예요. 그래도 한 브랜드가 답에 자주 나올 수는 있어서, 겹칠 가능성은 <a href="/gifts#pick">종류마다 따로 계산해요</a>.</p>
                 </Reveal>
                 <ol className="ov-list">{least.slice(0, SHOW).map((k) => <KindRow key={k.slug} k={k} S={S} n={kinds.indexOf(k) + 1} />)}</ol>
               </section>

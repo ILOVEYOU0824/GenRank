@@ -30,7 +30,7 @@ export function WeeklyLine({ picks }) {
   const w = picks?.weekly;
   if (!w || !w.previous_week) return null;
   const lines = [];
-  if (!w.comparable) lines.push(<>측정 방법이 바뀌어 지난주 순위와는 비교하지 않아요.</>);
+  if (!w.comparable) lines.push(w.why === 'METHOD' ? <>측정 방법이 바뀌어 지난주 순위와는 비교하지 않아요.</> : <>지난주 순위 기록을 받지 못해 이번에는 비교하지 못했어요.</>);
   else {
     if (w.top) lines.push(<>1위가 <b>{w.top.from}</b>에서 <b>{w.top.to}</b>{ro(w.top.to)} 바뀌었어요.</>);
     if (w.entered.length) lines.push(<>{w.top_n}위 안에 새로 들어온 브랜드: <b>{names(w.entered)}</b></>);

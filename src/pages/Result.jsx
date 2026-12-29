@@ -12,9 +12,9 @@ import { AskedQuestions, CitedSources } from '../components/Insights.jsx';
 import { BrandCheck, WeeklyLine } from '../components/Picks.jsx';
 
 const EMPTY = {
-  safe: '이번 주에는 AI 대부분이 같이 꼽은 브랜드가 없어요. 겹칠 걱정이 덜한 카테고리예요.',
+  safe: '이번 주에는 AI 대부분이 같이 꼽은 브랜드가 없어요.',
   rising: '이번 주에는 4주 전보다 크게 오른 브랜드가 없어요.',
-  rising_nohist: '측정 방식이 바뀌었거나 기록이 부족해서 순위 변화는 다음 주부터 보여 드려요.',
+  rising_nohist: '4주 전과 비교할 순위 기록이 모자라 이번 주에는 보여 드리지 못해요.',
   hidden: '이번 주에는 겹침 주의 브랜드와 함께 나오면서 덜 흔한 브랜드를 찾지 못했어요.',
   hidden_missing: '이번 주에는 함께 언급된 브랜드 정보를 받지 못했어요.',
 };

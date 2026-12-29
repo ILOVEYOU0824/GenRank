@@ -66,6 +66,18 @@ test('측정 방법 메이저 버전이 바뀐 주끼리는 비교하지 않음'
   assert.equal(weeklyChange({ rankings: { ...rankings, previous_week: null }, history }).comparable, false);
 });
 
+test('이번 주 순위는 있는데 주별 기록이 지난주에서 끝나도 비교한다. 못 하면 이유를 사실대로', () => {
+  const short = { ...history, weeks: history.weeks.slice(0, 1), points: history.points.filter((p) => p.week_start === '2026-12-13') };
+  const now = { ...rankings, methodology_version: '7.3' };
+  const w = weeklyChange({ rankings: now, history: short }, new Set(), { topN: 3 });
+  assert.deepEqual([w.comparable, w.why, w.top], [true, null, { from: '다라', to: '가나' }]);
+  assert.deepEqual(w.entered.map((x) => [x.name, x.previous_rank]), [['마바', null]]);
+  const why = (r, h) => weeklyChange({ rankings: r, history: h }).why;
+  assert.equal(why({ ...rankings, methodology_version: '8.0' }, short), 'METHOD');
+  assert.equal(why(now, { weeks: [], points: [] }), 'NO_RECORD');
+  assert.equal(why(now, null), 'NO_RECORD');
+});
+
 test('저장된 원본만 읽음: 없으면 available:false, GenRank.com 순위 호출 없음', async () => {
   const now = weekStartMs(WEEK) + 26 * 3600_000;
   const kv = memoryKV(() => now);

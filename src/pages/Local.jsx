@@ -76,7 +76,11 @@ export function LocalResult({ slug }) {
   const S = data?.surfaces?.length ?? 0;
   const top = data?.shops?.[0];
   const half = Math.ceil(S / 2);
-  const crowded = data ? data.shops.filter((s) => s.surfaces_on >= half).length : 0;
+  const listed = data ? data.shops.filter((s) => s.surfaces_on >= half).length : 0;
+  const cut = data ? data.shops_total > data.shops.length : false;
+  const crowded = data?.crowded ?? listed;
+  // 예전에 저장된 결과에는 센 수가 없다. 보이는 목록이 모두 해당하면 '이상'이라고만 말한다
+  const atLeast = data?.crowded == null && cut && listed === data?.shops.length ? ' 이상' : '';
   const leaders = new Set((data?.shops ?? []).filter((s) => s.surfaces_on >= half).map((s) => s.id));
   const entry = region && top ? {
     slug: 'local', label: `${region.label} 꽃집`, path: `/local/${slug}`, image: '/og/local.png',
@@ -123,7 +127,7 @@ export function LocalResult({ slug }) {
                 </p>
                 <p className="v-body">
                   AI {S}곳이 4주 동안 꼽은 {region.name} 꽃집은 모두 {data.shops_total}곳이에요.
-                  {crowded ? ` 그중 AI ${half}곳 이상이 함께 꼽은 곳은 ${crowded}곳이에요. 이런 곳은 남들도 AI 추천을 보고 갈 가능성이 커요.` : ` AI ${half}곳 이상이 함께 꼽은 꽃집은 없어서, 겹칠 걱정이 덜한 지역이에요.`}
+                  {crowded ? ` 그중 AI ${half}곳 이상이 함께 꼽은 곳은 ${crowded}곳${atLeast}이에요. 이런 곳은 남들도 AI 추천을 보고 갈 가능성이 커요.` : ` AI ${half}곳 이상이 함께 꼽은 꽃집은 없어서, 겹칠 걱정이 덜한 지역이에요.`}
                 </p>
               </>
             ) : <p className="v-line"><span className="v-name">아직 AI 답변에 나온 꽃집이 없어요.</span></p>}
@@ -135,7 +139,7 @@ export function LocalResult({ slug }) {
               <Reveal className="group-head">
                 <span className="badge-ico"><IconFlower /></span>
                 <h2 id="shops-h">AI들이 꼽은 꽃집.</h2>
-                <p>최근 4주 동안 AI {S}곳 중 몇 곳의 답에 한 번 이상 나왔는지 순서예요. 같으면 언급 수가 많은 순이에요.</p>
+                <p>최근 4주 동안 AI {S}곳 중 몇 곳의 답에 한 번 이상 나왔는지 순서예요. 같으면 언급 수가 많은 순이에요.{cut ? ` ${data.shops_total}곳 중 앞 ${data.shops.length}곳만 보여 드려요.` : ''}</p>
               </Reveal>
               <ol className="lshops">
                 {data.shops.map((s) => {

@@ -146,14 +146,14 @@ export function Sparkline({ trend, outside = 50 }) {
 }
 
 export function RisingCard({ c, surfaces, outside, onStory, shop, imgs }) {
-  const from = c.is_new ? '새로 등장' : c.base_outside ? '4주 전 50위 밖' : `4주 전 ${c.base_rank}위`;
+  const from = c.base_outside ? '4주 전 50위 밖' : `4주 전 ${c.base_rank}위`;
   return (
     <li className="card">
       <Photo c={c} imgs={imgs} />
       <Top c={c} />
       <div className="climb">
         <span className="gain num">+{c.gain}<small>계단</small></span>
-        <span className="from">{from}에서 <b className="num">{c.rank}위</b>로</span>
+        <span className="from">{c.is_new ? <>새로 등장해 <b className="num">{c.rank}위</b></> : <>{from}에서 <b className="num">{c.rank}위</b>로</>}</span>
       </div>
       <Sparkline trend={c.trend} outside={outside} />
       {c.coverage ? <Meter c={c} surfaces={surfaces} /> : null}

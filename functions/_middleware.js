@@ -33,6 +33,8 @@ export async function onRequest(context) {
 
   if (first?.title) Object.assign(m, { title: first.title, description: first.description, url: m.url + (first.query ?? '') });
 
+  if (first?.missing) Object.assign(m, { status: 404, title: '없는 페이지 | 빼 둔 반지' });
+
   const rw = new HTMLRewriter();
   if (!own) {
     // 틀(머리·꼬리)은 첫 화면 것을 쓰고 본문만 바꾼다

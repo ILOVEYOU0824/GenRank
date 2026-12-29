@@ -43,10 +43,10 @@ GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작. 마감 2027-0
   - 출처 링크 `/ko-kr/c/services-events-florists/r/{지역 slug}`. '네이버 지도에서 찾기'는 검색 링크만(GenRank.com 데이터 아님)
 - 내가 고른 브랜드·지난주보다 (lib/picks.js, /api/picks/{key}, 결과 화면 #check): API를 새로 부르지 않음. `raw:{key}:{week}`의 rankings·matrix·graph·history만 읽음
   - 50위 안 브랜드마다 overlapLevel(세 묶음과 같은 식), 위험 높음 이상이면 graph로 대안(함께 2번+, AI S-2곳 이하, 흔한 브랜드 변형 제외) 최대 3개. HIDDEN_BRANDS·NOT_A_GIFT 제외(지난주 비교는 NOT_A_GIFT만)
-  - 지난주 비교는 10위 안만(1위 변화·들어옴·나감), 메이저 버전 끊기면 비교 안 함. 공유 링크 `/c/{slug}?b={brand slug}`
+  - 지난주 비교는 10위 안만(1위 변화·들어옴·나감), 메이저 버전 끊기면 비교 안 함(이유는 why: METHOD·NO_RECORD, 화면 문구도 다름). 이번 주 순위는 있는데 history가 지난주에서 끝난 종류가 있어 withThisWeek(groups.js)가 이번 주 순위를 기록 끝에 붙인다. 공유 링크 `/c/{slug}?b={brand slug}`
 - 첫 HTML·검색 노출 (lib/first-html.js, functions/_middleware.js, functions/sitemap.xml.js, scripts/prerender.mjs): 심사 기준 '검색 노출'. 첫 화면·계산 방법은 빌드 때 HTML로, 나머지는 KV만 읽어 본문과 `#boot` JSON을 넣음(useApi가 바로 이어받고 뒤에서 새로 받음). GenRank.com 호출 없음. 화면 문구를 바꾸면 여기 문구도 같이. sitemap엔 카드 브랜드만(순위 전체 금지). 선물 방은 noindex
 - 사실 규칙: '1위', '가장 많이', '가장 흔한'이라고 말하는 곳(by_ai, weekly, 설 특집 top)은 HIDDEN_BRANDS를 빼지 않는다. 카드·고르기 목록에서만 뺀다
-- 첫 화면 결과 (lib/home.js, home-html.js, odds.js, dates.js, /api/home): API를 새로 부르지 않음. `groups:`·`raw:`만 읽어 `home1:{week}`(43개 다 모이면 8일, 모자라면 10분)와 `home1:latest`에 저장. 새 주가 덜 모였으면 다 모인 지난 주를 보여 줌
+- 첫 화면 결과 (lib/home.js, home-html.js, odds.js, dates.js, /api/home): API를 새로 부르지 않음. `groups:`·`raw:`만 읽어 `home2:{week}`(43개 다 모이면 8일, 모자라면 10분)와 `home2:latest`에 저장. 새 주가 덜 모였으면 다 모인 지난 주를 보여 줌
   - 몇 명이면 겹칠까: p = mentions/trials, `1−(1−p)^N−N·p·(1−p)^(N−1)`. 실제 구매가 아니라 '추천받을 가능성'이라고만 말한다. 계산식은 /how#odds
   - 문구는 home-html.js 한곳(첫 HTML의 [data-slot]과 React가 같이 씀). 음력 명절 날짜는 dates.js LUNAR 표(2029년까지)
 - AI마다 1순위 (lib/picks.js topByAI, 결과 화면 #ai): picks 응답의 by_ai. matrix cells 그대로(mentions/trials), 같은 수면 최대 3개

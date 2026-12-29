@@ -116,7 +116,7 @@ html:has(.lnav) { scroll-padding-top: 52px; }
 .lnav-title { flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 2px; color: var(--ink); font-size: 19px; font-weight: 700; letter-spacing: -0.02em; min-height: 44px; margin-left: -6px; }
 .lnav-title svg { width: 18px; height: 18px; color: var(--ink-2); }
 .lnav-title:hover { text-decoration: none; }
-.lnav-links { display: flex; gap: 2px; }
+.lnav-links { display: flex; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .lnav-links a { color: var(--ink); font-size: 13px; padding: 12px clamp(4px, 1.4vw, 7px); white-space: nowrap; opacity: 0.85; }
 .lnav-links a:hover { opacity: 1; text-decoration: none; color: var(--accent-ink); }
 

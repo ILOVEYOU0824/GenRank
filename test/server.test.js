@@ -70,6 +70,26 @@ test('처음 한 번만 API 5건(runs+4), 그 뒤 방문 100번은 0건', async 
   assert.ok(await s.kv.getJSON(`raw:${CAT}:${WEEK}`), '원본 응답을 숫자 대조용으로 보관');
 });
 
+test('기록이 지난주에서 끝난 종류: 뜨는 중을 세고, 예전에 비교 못 함으로 저장된 결과는 원본으로 다시 센다', async () => {
+  const whole = await getGroups(setup().deps(), CAT);
+  const s = setup();
+  const h = s.state.responses.history;
+  h.weeks = h.weeks.slice(0, -1);
+  h.points = h.points.filter((p) => p.week_start !== WEEK);
+  const g = await getGroups(s.deps(), CAT);
+  assert.ok(!g.notes.includes('NO_COMPARABLE_HISTORY'));
+  assert.ok(g.rising.length > 0);
+  assert.deepEqual(g.rising.map((c) => [c.id, c.gain, c.is_new]), whole.rising.map((c) => [c.id, c.gain, c.is_new]));
+
+  const key = `groups:${CAT}:${WEEK}`;
+  const { recount, ...old } = await s.kv.getJSON(key);
+  await s.kv.putJSON(key, { ...old, rising: [], notes: ['NO_COMPARABLE_HISTORY', 'EMPTY_RISING'] });
+  const calls = s.fetch.calls.length;
+  assert.deepEqual((await getGroups(s.deps(), CAT)).rising, g.rising);
+  assert.equal((await s.kv.getJSON(key)).recount, recount);
+  assert.equal(s.fetch.calls.length, calls, 'GenRank.com을 새로 부르지 않는다');
+});
+
 test('다음 주 측정이 끝나기 전에는 /runs도 6시간에 한 번만', async () => {
   const s = setup();
   await latestWeek(s.deps());

@@ -33,6 +33,16 @@ test('첫 HTML: 화면과 같은 숫자·측정 주·출처 링크가 들어 있
   assert.equal(fetch.calls.length, calls);
 });
 
+test('꽃집 주소: 지역 목록에 없으면 없는 페이지, 목록을 아직 못 받았으면 그대로 연다', async () => {
+  const kv = memoryKV(() => 0);
+  const at = (p) => firstPage(kv, new URL(`${O}${p}`), 0);
+  assert.ok(!(await at('/local/nope')).missing);
+  await kv.putJSON('reg1:latest', { week: WEEK });
+  await kv.putJSON(`reg1:${WEEK}`, { week: WEEK, count: 1, groups: [{ sido: '서울', items: [{ slug: 'seoul-mapo', name: '마포구', label: '서울 마포구' }] }] });
+  assert.ok((await at('/local/nope')).missing);
+  assert.match((await at('/local/seoul-mapo')).html, /서울 마포구/);
+});
+
 test('첫 HTML: 브랜드 주소는 순위 안 브랜드만 제목이 바뀌고, 이상한 값은 무시', async () => {
   const { kv, now, g } = await ready();
   const ok = await firstPage(kv, new URL(`${O}/c/chocolate?b=${g.safe[0].slug}`), now);

@@ -1,7 +1,7 @@
 // 함께 고르는 선물 방: /room/:id
 // 방 정보는 /api/room (D1), 브랜드 목록·겹침 위험도는 /api/picks/{key} (저장된 GenRank.com 응답)
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ApiError, getJSON, postJSON, roomToken, savedNick, saveNick, saveRoom, usePicks, useManyPicks, RISK_TEXT, eul, shortDate } from '../lib.js';
+import { ApiError, getJSON, postJSON, roomToken, visitToken, savedNick, saveNick, saveRoom, usePicks, useManyPicks, RISK_TEXT, eul, shortDate } from '../lib.js';
 import { CATALOG, GROUPS, catalogEntry, genrankCategoryUrl } from '../../lib/catalog.js';
 import { ShareBar, useToast } from '../components/Share.jsx';
 import { CatIcon, IconRoom, IconDone, IconClose, IconOut, IconFind } from '../icons.jsx';
@@ -10,6 +10,9 @@ const POLL = 15000;
 const FIRST = 16;
 const NAME = '함께 고르는 선물 방';
 const BY_GROUP = GROUPS.map((g) => ({ ...g, items: CATALOG.filter((c) => c.group === g.id) }));
+
+// 누른 단추가 사라지는 자리에서 초점을 잃지 않게, 바뀐 화면이 그려진 뒤 옮긴다
+const focusOn = (id) => setTimeout(() => document.getElementById(id)?.focus(), 60);
 
 function useRoom(id, token) {
   const [st, setSt] = useState({ status: 'loading', room: null, error: null });
@@ -35,7 +38,8 @@ function useRoom(id, token) {
 }
 
 export default function Room({ id }) {
-  const token = useMemo(() => roomToken(), []);
+  const token = useMemo(() => visitToken(), []);
+  const kept = useMemo(() => !!roomToken(), []); // 저장이 막힌 브라우저면 닫은 뒤 내 선택을 알아보지 못한다
   const [st, setSt, load] = useRoom(id, token);
   const room = st.room;
   // 지금 보고 있는 선물 종류: 직접 고른 것 → 내가 전에 고른 것 → 방을 만들 때 보던 것
@@ -77,6 +81,7 @@ export default function Room({ id }) {
   const byId = new Map(brands.map((b) => [b.id, b]));
   const takenBy = new Map(room.picks.filter((p) => p.category.key === key).map((p) => [p.brand_id, p]));
   const sameKind = room.picks.filter((p) => p.category.key === key && !p.mine);
+  const others = [...new Set(room.picks.map((p) => p.category.key))].filter((k) => k !== key).map(catalogEntry).filter(Boolean);
   const countOf = (k) => room.picks.filter((p) => p.category.key === k).length;
   const mine = room.picks.find((p) => p.mine);
   const choosing = !mine || changing;
@@ -96,6 +101,7 @@ export default function Room({ id }) {
       saveNick(n);
       setSt({ status: 'done', room: r, error: null });
       setSel(null); setChanging(false); setQ('');
+      focusOn('rp-mine');
       toast(`${chosen.name}${eul(chosen.name)} 골랐어요`);
     } catch (e) {
       setErr(e.message);
@@ -108,6 +114,7 @@ export default function Room({ id }) {
       const r = await postJSON(`/api/room/${id}/unpick`, { token });
       setSt({ status: 'done', room: r, error: null });
       setChanging(false);
+      focusOn('rc-h');
       toast('내 선택을 지웠어요');
     } catch (e) { setErr(e.message); } finally { setBusy(false); }
   }
@@ -149,9 +156,9 @@ export default function Room({ id }) {
         ) : <p className="empty">아직 아무도 고르지 않았어요. 먼저 골라 보세요.</p>}
         {mine && !changing ? (
           <div className="rp-mine">
-            <p><IconDone /><span>나는 <b>{mine.name}</b>{eul(mine.name)} 골랐어요.</span></p>
+            <p id="rp-mine" tabIndex={-1}><IconDone /><span>나는 <b>{mine.name}</b>{eul(mine.name)} 골랐어요.{kept ? '' : ' 이 브라우저는 저장이 막혀 있어서, 화면을 닫으면 바꾸거나 지울 수 없어요.'}</span></p>
             <div className="btns">
-              <button type="button" className="btn ghost" onClick={() => { setErr(null); setChanging(true); }}>다른 걸로 바꾸기</button>
+              <button type="button" className="btn ghost" onClick={() => { setErr(null); setChanging(true); focusOn('rc-h'); }}>다른 걸로 바꾸기</button>
               <button type="button" className="btn ghost" onClick={cancel} disabled={busy}><IconClose />지우기</button>
             </div>
             {err ? <p className="form-err" role="alert">{err}</p> : null}
@@ -161,7 +168,7 @@ export default function Room({ id }) {
 
       {choosing ? (
         <section className="room-choose" aria-labelledby="rc-h">
-          <h2 id="rc-h">{mine ? '다른 선물로 바꾸기' : '나는 뭘 살까?'}</h2>
+          <h2 id="rc-h" tabIndex={-1}>{mine ? '다른 선물로 바꾸기' : '나는 뭘 살까?'}</h2>
           <div className="rc-field">
             <label htmlFor="room-nick">내 별명</label>
             <input id="room-nick" className="pick-q" maxLength={room.rules.nick_max} placeholder="예: 지수" value={nick} onChange={(e) => setNick(e.target.value)} autoComplete="nickname" />
@@ -214,7 +221,7 @@ export default function Room({ id }) {
                 </div>
               ) : <p className="pick-hint">살 브랜드를 눌러 보세요. 이미 누가 고른 브랜드는 회색이에요.</p>}
               {err ? <p className="form-err" role="alert">{err}</p> : null}
-              {mine ? <button type="button" className="btn ghost" onClick={() => { setChanging(false); setSel(null); setErr(null); }}>그대로 둘게요</button> : null}
+              {mine ? <button type="button" className="btn ghost" onClick={() => { setChanging(false); setSel(null); setErr(null); focusOn('rp-mine'); }}>그대로 둘게요</button> : null}
             </>
           ) : null}
         </section>
@@ -222,6 +229,7 @@ export default function Room({ id }) {
 
       <aside className="source" aria-label="데이터 출처">
         <p className="src">출처: <a href={genrankCategoryUrl(key)} target="_blank" rel="noopener">GenRank.com<IconOut /></a></p>
+        {others.length ? <p>고른 다른 종류의 출처: {others.map((c, i) => <span key={c.key}>{i ? ', ' : ''}<a href={genrankCategoryUrl(c.key)} target="_blank" rel="noopener">GenRank.com {c.label}</a></span>)}</p> : null}
         <p>{picks.status === 'done' ? `${shortDate(picks.week_start)} 주 측정. ` : ''}순위와 겹침 위험도는 AI 답변 속 언급 횟수 기준이며 품질 평가가 아니에요.</p>
         <p>선물 방에는 방 이름, 별명, 고른 브랜드만 저장하고 30일 뒤 지워요. 링크를 아는 사람은 누구나 볼 수 있어요.</p>
         <p><a href={`/c/${entry.slug}`}>{entry.label} 겹침 결과 보기</a> · <a href="/how#room">선물 방 규칙</a></p>
