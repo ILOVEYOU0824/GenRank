@@ -276,7 +276,6 @@ html:has(.rt-dark) { scroll-padding-top: 0; overscroll-behavior: none; }
 .r-hero ~ .r-tile { margin-top: 12px; }
 .r-pair { padding-top: 48px; }
 .r-pair-t { padding: 0 24px; }
-.r-pair .r-note[role="status"] { margin: 14px 0 0; text-align: left; }
 .r-pair .sec-title, .r-pair .tk-main { text-align: left; margin-left: 0; }
 .tk-main { margin: 16px auto 0; max-width: 24em; font-size: clamp(19px, 5.1vw, 24px); line-height: 1.45; letter-spacing: -0.02em; text-wrap: pretty; }
 .pr { display: grid; grid-template-columns: repeat(2, auto); justify-content: start; gap: 8px clamp(28px, 9vw, 64px); margin: 22px 0 0; }

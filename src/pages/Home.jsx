@@ -7,7 +7,7 @@ import GiftPicker from '../components/GiftPicker.jsx';
 import OddsTool from '../components/OddsTool.jsx';
 import { RoomForm } from '../components/RoomStart.jsx';
 import { CATALOG } from '../../lib/catalog.js';
-import { changesBlock, datesList, datesSource, featured, heroFact } from '../../lib/home-html.js';
+import { changesBlock, datesList, datesSource, featured, heroFact, heroSource } from '../../lib/home-html.js';
 
 const KINDS = [
   { cls: 'g-safe', icon: <IconShield />, title: '겹침 주의', body: 'AI 대부분이 같이 꺼낸 브랜드예요. 무난하지만 받는 사람도 이미 받았을 수 있어요.' },
@@ -37,7 +37,10 @@ export default function Home() {
           <p className="sub">방을 만들어 단톡방에 보내면, 누가 뭘 골랐는지 보여요.</p>
           <RoomForm id="hero-room" label="누구 선물인가요?" className="hero-form" />
           {room ? <p className="hero-last"><a className="more" href={`/room/${room.id}`}>{room.title || '지난번 선물 방'} 이어서 보기<IconNext /></a></p>
-            : off ? null : <Slot as="a" name="fact" className="hero-fact" href="#odds" html={home ? heroFact(featured(home, now)) : null} wait="몇 명이면 선물이 겹칠지 계산해 보세요" />}
+            : off ? null : <>
+              <Slot as="a" name="fact" className="hero-fact" href="#odds" html={home ? heroFact(featured(home, now)) : null} wait="몇 명이면 선물이 겹칠지 계산해 보세요" />
+              <Slot as="p" name="fact-src" className="v-src" html={home ? heroSource(home, featured(home, now)) : null} wait={'\u00a0'} />
+            </>}
         </div>
         <GiftStage />
       </section>

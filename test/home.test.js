@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { chanceText, sameBrandChance } from '../lib/odds.js';
 import { LUNAR, upcoming } from '../lib/dates.js';
 import { getHome, homeKind, peekHome } from '../lib/home.js';
-import { changesBlock, datesList, datesSource, featured, oddsResult } from '../lib/home-html.js';
+import { changesBlock, datesList, datesSource, featured, heroSource, oddsResult } from '../lib/home-html.js';
 import { firstPage } from '../lib/first-html.js';
 import { getGroups, weekStartMs } from '../lib/service.js';
 import { memoryKV } from '../lib/store.js';
@@ -75,6 +75,7 @@ test('첫 HTML: 첫 화면에 실제 결과·출처·측정 주가 들어 있고
   assert.ok(p.slots['odds-src'].includes('GenRank.com') && p.slots['odds-src'].includes('2026년 12월 20일 주'));
   assert.ok(p.slots.dates.includes('설날') && p.slots.changes.includes('지난주') === false);
   const bad = { ...k, top: { ...k.top, name: '<img src=x>' }, alts: [{ ...k.top, name: '"><script>' }], change: { top: { from: '<b>', to: '<i>' }, entered: [], entered_n: 0 } };
+  assert.match(heroSource(home, home.kinds[0]), /genrank\.com\/ko-kr\/.+ 주 측정/); // 첫 숫자 옆에도 출처와 주
   assert.ok((datesSource(home, now).match(/ko-kr\/c\//g) ?? []).length >= 3); // 종류마다 그 GenRank.com 페이지
   const html = oddsResult(bad) + changesBlock({ ...home, kinds: [bad] }) + datesList(home, now);
   assert.ok(!/<img|<script|<i>/.test(html));

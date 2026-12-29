@@ -102,7 +102,7 @@ function Result({ runs, api, ai, onAi, onAgain, isSaved, onSaved, toast, day }) 
         {!demo && runs.length > 1 && spread > 0.4 ? <p className="r-warn">잴 때마다 {spread.toFixed(1)}mm 차이가 났어요. 반지 바로 위에서 내려다보고 한 번 더 재세요.</p> : null}
         <h3 id="od-h" className="od-h">살 반지를 고르세요.</h3>
         <DataNote api={api} />
-        <p className="od-note">{ai && !by ? `${ai} 답에는 사이즈표를 확인한 반지가 없어서 모든 AI로 보여 드려요. ` : ''}{demo ? '진짜 반지라면 이 숫자로 주문해요.' : '주문할 때 말할 숫자예요.'} 한 호쯤 다를 수 있어요.</p>
+        <p className="od-note">{ai && !by ? `${ai} 답에는 사이즈표를 확인한 반지가 없어서 모든 AI로 보여 드려요. ` : ''}{demo ? '진짜 반지라면 이 숫자로 주문해요.' : 'AI가 많이 말한 순서예요. 주문할 때 이 숫자를 말하세요.'} 한 호쯤 다를 수 있어요.</p>
         <div className="od-pick" role="radiogroup" aria-labelledby="od-h">
           <p className="od-cols num" dangerouslySetInnerHTML={{ __html: saidHead(data, by) }} />
           {rings.map((r) => (
@@ -318,7 +318,6 @@ export default function Ring() {
       <section className="r-tile r-pair" aria-labelledby="qt-h">
         <div className="r-pair-t">
           <h2 id="qt-h" className="sec-title" data-slot="quatre-h">{quatreGapTitle()}</h2>
-          <DataNote api={api} />
           <div data-slot="quatre" dangerouslySetInnerHTML={{ __html: quatreBlock(api.data, true) }} />
           <button type="button" className="btn ghost r-send" onClick={() => shareLink(shareQuatre(api.data), toast)}>커플링 고르는 친구에게 보내기</button>
         </div>

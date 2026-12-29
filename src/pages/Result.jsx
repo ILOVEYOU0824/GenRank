@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CATALOG } from '../../lib/catalog.js';
+import { CATALOG, genrankBrandUrl } from '../../lib/catalog.js';
 import { verdictBody } from '../../lib/ko.js';
 import { bootData, useApi, useImages, useInsights, usePicks, weekLabel, shortDate, eun } from '../lib.js';
 import { SafeCard, RisingCard, HiddenCard, CardRail, Photo } from '../components/Cards.jsx';
@@ -131,6 +131,7 @@ export default function Result({ entry }) {
                       <span className="v-tail">답변에 나왔어요.</span>
                     </p>
                     <p className="v-body">{verdictBody(entry.label, top)}</p>
+                    <p className="v-src">출처: <a href={genrankBrandUrl(top.slug)} target="_blank" rel="noopener">GenRank.com {top.name}</a>, {weekLabel(data.week_start)} 측정</p>
                   </>
                 ) : (
                   <p className="v-line"><span className="v-name">이번 주 {entry.label}{eun(entry.label)}</span> <span className="v-tail">{notes.has('NO_SURFACES') ? '얼마나 겹칠지 판단하지 못했어요. AI별 언급 수를 받지 못했어요.' : '겹침 주의로 보여 줄 브랜드가 없어요.'}</span></p>
@@ -139,7 +140,7 @@ export default function Result({ entry }) {
                 </div>
               </section>
 
-              {picks.status === 'done' ? <WeeklyLine picks={picks} /> : null}
+              {picks.status === 'done' ? <WeeklyLine picks={picks} label={entry.label} /> : null}
             </>
           )}
         </>

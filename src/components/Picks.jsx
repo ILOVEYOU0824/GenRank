@@ -1,7 +1,7 @@
 // "내가 고른 브랜드는?"과 "지난주보다" 한 줄. 데이터: /api/picks/{key} (저장된 GenRank.com 응답만 읽음)
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { genrankBrandUrl } from '../../lib/catalog.js';
-import { moveLabel, RISK_TEXT, ro, wa, shortDate } from '../lib.js';
+import { moveLabel, RISK_TEXT, ro, wa, shortDate, weekLabel } from '../lib.js';
 import { Meter, ShopLink } from './Cards.jsx';
 import { ShareBar } from './Share.jsx';
 import { IconFind, IconOut, IconWeek } from '../icons.jsx';
@@ -26,7 +26,7 @@ const names = (list, max = 3) => {
 };
 
 /** 지난주와 비교한 10위 안 변화 한 줄 (측정 방법이 바뀐 주는 비교하지 않음) */
-export function WeeklyLine({ picks }) {
+export function WeeklyLine({ picks, label }) {
   const w = picks?.weekly;
   if (!w || !w.previous_week) return null;
   const lines = [];
@@ -41,6 +41,7 @@ export function WeeklyLine({ picks }) {
     <section className="weekly" aria-label="지난주와 달라진 점">
       <p className="weekly-h"><IconWeek />지난주({shortDate(w.previous_week)} 주)보다</p>
       <ul>{lines.map((l, i) => <li key={i}>{l}</li>)}</ul>
+      <p className="v-src">출처: <a href={picks.attribution.url} target="_blank" rel="noopener">GenRank.com {label}</a>, {weekLabel(picks.week_start)} 측정</p>
     </section>
   );
 }
@@ -141,6 +142,7 @@ export function BrandCheck({ picks, entry, toast, onStory, initialSlug, shop }) 
         <span className="badge-ico"><IconFind /></span>
         <h2 id="check-h">내가 고른 브랜드는?</h2>
         <p>사려던 브랜드를 누르면, AI {S}곳 중 몇 곳 답변에 나왔는지 보여 드려요. 이번 주 순위 안 브랜드 {brands.length}개.</p>
+        <p className="v-src">출처: <a href={picks.attribution.url} target="_blank" rel="noopener">GenRank.com {entry.label}</a>, {weekLabel(picks.week_start)} 측정</p>
       </div>
       <div className="pick-body">
         <label className="sr-only" htmlFor="pick-q">브랜드 이름으로 찾기</label>
