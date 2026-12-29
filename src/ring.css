@@ -31,6 +31,10 @@
 .rt-intro .rt-copy h1 span, .rt-intro .rt-copy p span { display: inline-block; }
 .rt-intro .rt-copy p { margin: 12px auto 0; font-size: clamp(18px, 4.8vw, 26px); line-height: 1.38; color: var(--ink); text-wrap: balance; }
 .rt-intro .rt-copy .rt-src { margin-top: 8px; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+html.back .rt-intro [data-slot="hero"] { height: 1.38em; visibility: hidden; overflow: hidden; }
+html.back-day .rt-intro [data-slot="hero"] { height: 2.76em; }
+@media (min-width: 800px) { html.back-day .rt-intro [data-slot="hero"] { height: 1.38em; } }
+html.back .rt-intro [data-slot="hero-src"] { display: none; }
 .rt-intro .btns { margin-top: 20px; }
 .rt-photo { position: relative; flex: 1 1 0; width: 100%; min-height: 250px; margin-top: 8px; }
 /* 폰 아래쪽은 화면 밖으로 흘려보낸다. 그래야 반지가 크게 보인다 */

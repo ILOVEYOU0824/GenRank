@@ -250,6 +250,7 @@ main { display: block; }
 .odds-alts li span { display: none; }
 .odds-btns { gap: 6px 18px; align-items: center; }
 .odds-src { margin: 12px auto 0; max-width: 46em; font-size: 13px; line-height: 1.5; color: var(--ink-2); text-align: center; text-wrap: pretty; min-height: 3em; }
+.odds-src a { padding: 7px 4px; margin: 0 -2px; }
 .odds-sk { height: 300px; border-radius: 18px; }
 @media (min-width: 834px) {
   .odds-card { margin-top: 20px; padding: 22px 28px; gap: 16px; }

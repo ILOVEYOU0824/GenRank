@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { useApi, shortDate } from '../lib.js';
 import { BRANDS, FINGERS, HO_PAGES, START_MM, fingerNote, idOfHo, memoText, middle, refit, scaleAt, sizesOf } from '../../lib/ring.js';
 import { askText, ringsFor } from '../../lib/ring-lines.js';
@@ -178,6 +178,7 @@ const ringName = (r) => { const x = ringsFor(sizesOf(r.id), { [r.ring]: 1 })[0];
 
 export default function Ring() {
   useEffect(() => { document.title = RING_TITLE; }, []);
+  useLayoutEffect(() => { document.documentElement.classList.remove('back', 'back-day'); }, []);
   const api = useRing();
   const [runs, setRuns] = useState([]);
   const [cover, setCover] = useState(false);
@@ -317,7 +318,7 @@ export default function Ring() {
 
       <section className="r-tile r-pair" aria-labelledby="qt-h">
         <div className="r-pair-t">
-          <h2 id="qt-h" className="sec-title" data-slot="quatre-h">{quatreGapTitle()}</h2>
+          <h2 id="qt-h" className="sec-title" data-slot="quatre-h">{quatreGapTitle(api.data)}</h2>
           <div data-slot="quatre" dangerouslySetInnerHTML={{ __html: quatreBlock(api.data, true) }} />
           <button type="button" className="btn ghost r-send" onClick={() => shareLink(shareQuatre(api.data), toast)}>커플링 고르는 친구에게 보내기</button>
         </div>

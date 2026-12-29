@@ -241,7 +241,7 @@ export default function RingTool({ children, doneLabel = '결과 보기', onDone
       ) : (
         <div className={`rt-ctl${asking ? ' rt-asking' : ''}`}>
           <p className={`rt-now${mm === MIN_MM ? ' idle' : ''}`}>{mm === MIN_MM ? <><b aria-hidden="true">–</b><span>아직 재기 전이에요</span></> : <><b className="num">{s.ho}호</b><span className="num">안지름 {mm.toFixed(1)}mm{fitted || demo ? '' : ', 어림값'}</span></>}</p>
-          <Range id="rt-mm" label="빛의 지름" min={MIN_MM} max={MAX_MM} step={0.1} value={mm} onChange={adjust} text={`${s.ho}호, 안지름 ${mm.toFixed(1)}mm`} />
+          <Range id="rt-mm" label="빛의 지름" min={MIN_MM} max={MAX_MM} step={0.1} value={mm} onChange={adjust} text={mm === MIN_MM ? '아직 재기 전이에요' : `${s.ho}호, 안지름 ${mm.toFixed(1)}mm`} />
           <div className="rt-btns">
             {asking ? demo.options.map((n) => <button key={n} type="button" className="btn ghost num" onClick={() => setGuess(n)}>{n}호</button>) : <>{held
               ? <button key="done" ref={doneBtn} type="button" className="btn" disabled={busy || zoomed} onClick={(e) => { if (e.detail && performance.now() - letGo.current < 500) return; setLock(false); onDone(mm, { demo: demo ? demo.mm : null, guess: demo ? guess ?? null : null, fitted, scale }); }}>{doneLabel}</button>
