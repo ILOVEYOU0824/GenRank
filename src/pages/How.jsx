@@ -4,13 +4,13 @@ import { CATALOG } from '../../lib/catalog.js';
 import { RULES, PICK_RULES, NOT_A_GIFT } from '../../lib/groups.js';
 import { MAX_Q } from '../../lib/insights.js';
 import { CARD_MM, CHECKED, COIN_MM, FAST, FAST_MM, RESIZE, SLOW, SOURCES, checkedOn } from '../../lib/ring.js';
-import { RING_FACTS as F } from '../../lib/ring-facts.js';
 import { QUESTIONS } from '../../lib/ring-question.js';
-import { pairQuestionUrls, questionUrl } from '../../lib/ring-html.js';
+import { factsOf, pairQuestionUrls, questionUrl } from '../../lib/ring-html.js';
 import { jumpTo, useApi, weekLabel } from '../lib.js';
 
 export default function How() {
   const { data, status } = useApi('/api/status');
+  const F = factsOf(useApi('/api/ring').data); // 첫 화면과 같은 합계. 응답이 오기 전에는 적어 둔 기록
   const waiting = status === 'loading';
   useEffect(() => {
     document.title = '계산 방법 | 빼 둔 반지';

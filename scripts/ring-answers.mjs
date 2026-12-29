@@ -42,7 +42,7 @@ const both = pairs.filter((r) => r.pair);
 const slim = ({ q, ...r }) => Object.fromEntries(Object.entries(r).filter(([, v]) => v && v.length !== 0));
 const bySlug = { [RING_QUESTION]: rows.map(slim), ...Object.fromEntries(PAIR_QUESTIONS.map((q) => [q.slug, pairs.filter((r) => r.q === q).map(slim)])) };
 const facts = sumFacts(weeks.map((w) => { const of = Object.fromEntries(Object.entries(bySlug).map(([slug, l]) => [slug, l.filter((r) => r.week === w)])); return Object.values(of).every((l) => l.length) ? sumWeek(w, of) : null; }));
-writeFileSync(`${ROOT}lib/ring-facts.js`, `// scripts/ring-answers.mjs가 만든다. 근거는 docs/ring-answers.md\nexport const RING_FACTS = ${JSON.stringify(facts)};\n`);
+writeFileSync(`${ROOT}lib/ring-facts.js`, `// scripts/ring-answers.mjs가 만든다. 근거는 docs/ring-answers.md\n// 화면의 합계는 이 값이 아니라 서버가 GenRank.com 응답에서 센 값이다(lib/ring-data.js → /api/ring의 facts). 여기 값은 그 응답을 받지 못했을 때만 쓰고, 화면에 어느 주까지의 기록인지 적는다\nexport const RING_FACTS = ${JSON.stringify(facts)};\n`);
 writeFileSync(`${ROOT}lib/ring-rows.js`, `// scripts/ring-answers.mjs가 만든다. 질문마다 답 하나씩: 주, AI, 판정, 답 속 문장(90자까지)\nexport const RING_ROWS = ${JSON.stringify(bySlug, null, 0).replace(/\},\{/g, '},\n{')};\n`);
 const cut = (s) => (s && s.length > 70 ? `${s.slice(0, 70)}…` : s ?? '').replace(/\|/g, ' ');
 writeFileSync(`${ROOT}docs/ring-answers.md`, `# AI는 반지 호수를 어떻게 말하나
