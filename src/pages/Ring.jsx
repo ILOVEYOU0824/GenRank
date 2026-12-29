@@ -224,8 +224,8 @@ export default function Ring() {
     forgetAsks(gone);
     const left = myAsks();
     setMine((m) => ({ ...m, asks: left }));
-    if (!left.length) focusOn('ask-h');
     toast(left.length ? '부탁한 링크를 지우지 못했어요. 인터넷 연결을 보고 다시 눌러 주세요' : '지웠어요');
+    return !left.length;
   }
   function openFix(by = 'card') { setFix(by); setRound((n) => n + 1); window.scrollTo(0, 0); }
   /** 카드로 맞춘 배율로 이미 잰 값을 바로잡는다 */
@@ -348,7 +348,7 @@ export default function Ring() {
         <h2 id="ask-h" className="sec-title">직접 못 재면, 친구에게.</h2>
         <p className="r-sub">같이 사는 가족이나 친한 친구에게 링크를 보내세요. 잰 호수는 나와 그 친구만 볼 수 있어요.</p>
         <AskStart toast={toast} asks={mine.asks} onMade={() => setMine((m) => ({ ...m, asks: myAsks() }))} />
-        {mine.asks.length ? <p className="r-note">{mine.asks.map((a, i) => <a key={a.id} href={`/ask/${a.id}`}>{mine.asks.length > 1 ? `부탁 ${i + 1} ` : '지난 부탁 '}확인하기</a>)}<button type="button" className="linkish" onClick={dropAsks}>링크와 호수 지우기</button></p> : null}
+        {mine.asks.length ? <p className="r-note">{mine.asks.map((a, i) => <a key={a.id} href={`/ask/${a.id}`}>{mine.asks.length > 1 ? `부탁 ${i + 1} ` : '지난 부탁 '}확인하기</a>)}<button type="button" className="linkish" onClick={() => dropAsks().then((gone) => { if (gone) focusOn('ask-h'); })}>링크와 호수 지우기</button></p> : null}
         <img src="/img/dish.webp" width="1200" height="960" alt="하얀 접시에 빼 둔 금반지" loading="lazy" decoding="async" />
       </section>
       {runs.length ? talk : null}

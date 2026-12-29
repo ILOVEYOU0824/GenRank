@@ -77,7 +77,7 @@ h1, h2, h3 { margin: 0; letter-spacing: -0.02em; }
 p { margin: 0; }
 button { font: inherit; }
 :focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; border-radius: 8px; }
-main:focus, section:focus { outline: none; } /* 화면이 바뀔 때 초점만 옮긴 큰 묶음 */
+main:focus, section:focus, :is(h1, h2, h3)[tabindex="-1"]:focus { outline: none; } /* 화면이 바뀔 때 초점만 옮긴 묶음과 제목. 누를 수 있는 것이 아니라 테두리를 두르지 않는다 */
 .num { font-variant-numeric: tabular-nums; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .skip { position: absolute; left: -9999px; }
