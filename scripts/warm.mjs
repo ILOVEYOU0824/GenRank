@@ -28,7 +28,7 @@ async function get(path, retry = true) {
 
 class Stop extends Error {}
 
-// 한도·장애로 지난 결과가 왔으면 1분쯤 쉬고 다시 묻는다. 모두 합쳐 5번까지만 (Actions 제한 60분)
+// 한도·장애로 지난 결과가 왔으면 1분쯤 쉬고 다시 묻는다. 모두 합쳐 15번까지만 (Actions 제한 60분)
 const PAUSED = new Set(['COOLDOWN', 'RATE_LIMITED', 'UNAVAILABLE', 'NETWORK']);
 let waits = 0;
 
@@ -36,7 +36,7 @@ async function groups(key) {
   for (let i = 0; i < 6; i++) {
     const { status, body } = await get(`/api/groups/${key}`);
     const paused = status === 200 && body?.cache?.state === 'stale' && PAUSED.has(body.cache.reason);
-    if (paused && waits < 5) { waits++; await sleep(PAUSE_MS); continue; }
+    if (paused && waits < 15) { waits++; await sleep(PAUSE_MS); continue; }
     if (status === 200) return { behind: body?.cache?.state === 'stale', ok: true, fetched: !!body?.cache?.fetched_now, state: body?.cache?.state, week: body?.week_start };
     if (status === 202) { await sleep(Math.min(15, body?.retry_after ?? 5) * 1000); continue; }
     if (status === 503) throw new Stop(`${key}: ${body?.code ?? 503} (다시 시도까지 ${body?.retry_after ?? '?'}초)`);
@@ -66,13 +66,14 @@ async function images(key) {
 const t0 = Date.now();
 let fetched = 0, failed = 0;
 try {
-  for (const [n, c] of LIST.entries()) {
+  const queue = [...LIST]; // 실패한 종류는 맨 뒤에 한 번 더
+  for (const [n, c] of queue.entries()) {
     const g = await groups(c.key);
     const ins = g.ok ? await insights(c.key) : { ok: false, code: 'SKIPPED' };
     const img = g.ok ? await images(c.key) : { ok: false, code: 'SKIPPED' };
     const called = (g.fetched ? 1 : 0) + (ins.fetched ? 1 : 0);
-    if (!g.ok || g.behind) failed++; // 지난 주에 머문 종류도 실패로 센다
-    console.log(`${String(n + 1).padStart(2)}/${LIST.length} ${c.label.padEnd(8)} 세 묶음 ${g.ok ? `${g.state}${g.fetched ? ' (새로 받음)' : ''}` : `실패 ${g.code ?? g.status}`}`
+    if (!g.ok || g.behind) { if (n < LIST.length) queue.push(c); else failed++; } // 지난 주에 머문 종류도 실패로 센다
+    console.log(`${String(n + 1).padStart(2)}/${queue.length} ${c.label.padEnd(8)} 세 묶음 ${g.ok ? `${g.state}${g.fetched ? ' (새로 받음)' : ''}` : `실패 ${g.code ?? g.status}`}`
       + ` | 질문·출처 ${ins.ok ? `${ins.state}${ins.fetched ? ' (새로 받음)' : ''}` : ins.code} | 사진 ${img.ok ? 'ok' : img.code}`);
     if (called) { fetched++; await sleep(GAP_MS); }
   }

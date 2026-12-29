@@ -113,3 +113,14 @@ test('없는 선물 종류는 404', async () => {
   const s = setup();
   await assert.rejects(getInsights(s.deps(), 'nope'), (e) => e.status === 404);
 });
+
+test('새 주에 지난 주 답이 오면 한 달 두지 않고 다음 날 다시 받는다', async () => {
+  const asked = (s) => s.fetch.calls.filter((c) => c.name === 'results').length;
+  for (const [week, times] of [['2020-01-05', 2], [WEEK, 1]]) {
+    const s = setup({ responses: { results: { results: ['b', 'a', 'd', 'c'].map((x) => ({ ...RESULT(x, x), week_start: week })) } } });
+    assert.equal((await getInsights(s.deps(), CAT)).available, true);
+    s.tick(21 * 3600_000);
+    await getInsights(s.deps(), CAT);
+    assert.equal(asked(s), times, week);
+  }
+});
