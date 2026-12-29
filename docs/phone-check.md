@@ -33,7 +33,7 @@
 | `/?demo=slow` | 응답이 느릴 때 |
 | `/?demo=error` | 응답을 못 받을 때 |
 
-Lighthouse 모바일(2026-12-27 로컬, 잴 때마다 몇 점씩 달라짐): 속도는 첫 화면 92~97, `/q/jewelry-pieces-make-gifts-ko` 100, `/ring/11` 91~94. 세 화면 모두 접근성 100, 권장사항 100, 검색 100. 글꼴 파일은 17개에서 1개로 줄였습니다.
+Lighthouse 모바일(2026-12-29 로컬): 첫 화면, `/ring/11`, `/q/jewelry-pieces-make-gifts-ko`, `/how`, `/gifts`, `/c/coffee`, `/seollal`, `/local/seoul-gangnam` 여덟 화면 모두 접근성 100, 권장사항 100, 검색 100입니다. 속도는 첫 화면 71~92, `/ring/11` 73~96, `/q/jewelry-pieces-make-gifts-ko` 96~97, `/gifts` 44~97로, 재는 컴퓨터가 다른 일을 할 때 크게 떨어졌습니다. 글꼴 파일은 17개에서 1개로 줄였습니다.
 
 ## 진짜 반지로 재 보기
 

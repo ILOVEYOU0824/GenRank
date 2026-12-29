@@ -71,6 +71,8 @@ img { display: block; max-width: 100%; }
 svg { display: block; flex-shrink: 0; }
 a { color: var(--accent-ink); text-decoration: none; }
 a:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* 글 속 링크는 색만으로 구분하지 않는다 */
+:is(p, .doc li) > a:not([class]) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 h1, h2, h3 { margin: 0; letter-spacing: -0.02em; }
 p { margin: 0; }
 button { font: inherit; }
