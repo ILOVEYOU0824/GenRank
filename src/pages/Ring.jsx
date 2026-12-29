@@ -3,7 +3,7 @@ import { useApi, shortDate } from '../lib.js';
 import { BRANDS, FINGERS, HO_PAGES, START_MM, fingerNote, idOfHo, memoText, middle, refit, scaleAt, sizesOf } from '../../lib/ring.js';
 import { askText, ringsFor } from '../../lib/ring-lines.js';
 import { LEAD_DAYS, remindDate } from '../../lib/remind.js';
-import { brandNums, brandPageBlock, daysBlock, freshLine, heroLine, keptLine, missLine, orderBlock, askedAIs, orderNote, orderRings, pairSource, priceUrl, quatreBlock, quatreSource, quatreTitle, questionBlock, questionTitle, resizeLine, ringFigure, ringSource, saidCells, saidHead, saysBlock, shareQuatre, shareTry, sizesBlock, storesBlock, tableGaps, talkBlock, talkTitle, weekLine, wordLine } from '../../lib/ring-html.js';
+import { brandNums, brandPageBlock, daysBlock, freshLine, heroLine, keptLine, missLine, orderBlock, askedAIs, orderNote, orderRings, pairSource, priceUrl, quatreBlock, quatreGapTitle, quatreSource, questionBlock, questionTitle, resizeLine, ringFigure, ringSource, saidCells, saidHead, saysBlock, shareQuatre, shareTry, sizesBlock, storesBlock, tableGaps, talkBlock, talkTitle, weekLine, wordLine } from '../../lib/ring-html.js';
 import { ringDays } from '../../lib/dates.js';
 import { weekLabel } from '../../lib/ko.js';
 import { RING_FACTS } from '../../lib/ring-facts.js';
@@ -317,9 +317,9 @@ export default function Ring() {
 
       <section className="r-tile r-pair" aria-labelledby="qt-h">
         <div className="r-pair-t">
-          <h2 id="qt-h" className="sec-title" data-slot="quatre-h">{quatreTitle(api.data)}</h2>
+          <h2 id="qt-h" className="sec-title" data-slot="quatre-h">{quatreGapTitle()}</h2>
           <DataNote api={api} />
-          <div data-slot="quatre" dangerouslySetInnerHTML={{ __html: quatreBlock(api.data) }} />
+          <div data-slot="quatre" dangerouslySetInnerHTML={{ __html: quatreBlock(api.data, true) }} />
           <button type="button" className="btn ghost r-send" onClick={() => shareLink(shareQuatre(api.data), toast)}>커플링 고르는 친구에게 보내기</button>
         </div>
         <img src="/img/bands.webp" width="1200" height="1000" alt="폭이 넓은 금반지와 폭이 좁은 은색 반지" loading="lazy" decoding="async" />

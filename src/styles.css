@@ -314,6 +314,8 @@ main { display: block; }
 /* ── 세 묶음 소개 (휴대폰은 세 장을 위아래로, 넓은 화면은 한 줄로) ── */
 .kinds { max-width: var(--max); margin: 0 auto; padding: 40px 0; display: flex; flex-direction: column; justify-content: center; }
 .kinds .sec-title { padding: 0 var(--gutter); }
+/* 내용이 화면 하나보다 짧은 마지막 두 묶음은 폰에서 빈자리를 만들지 않는다 */
+@media (max-width: 833px) { .kinds.screen, .more-ways.screen { min-height: 0; } }
 .gallery { list-style: none; margin: 28px 0 0; padding: 0 var(--gutter); display: grid; gap: 10px; }
 .kind { border-radius: 22px; padding: 18px 18px 20px; display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 14px; align-items: start; background: var(--tile); }
 .kind h3 { grid-column: 2; font-size: 20px; font-weight: 700; line-height: 1.3; }

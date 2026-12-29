@@ -7,9 +7,9 @@
 3. **결과**: 폭의 절반을 쓰는 호수, 그 아래 고를 수 있는 반지 다섯 줄(숫자, 이름, 질문마다 몇 편이 말했는지와 GenRank.com 링크), 물어본 AI 고르기, 고른 반지를 산 뒤에 고칠 수 있는지와 질문별 GenRank.com 링크, 고른 반지로 움직이는 단추 둘
 4. **그 아래**: 끼던 손가락, AI가 그 반지를 두고 한 말, 매장 찾기
 
-| 어두운 모드 | 못 고치는 반지 | 줄 날 | 넓은 화면(1280px) |
+| 어두운 모드 | AI마다 다른 답 | 줄 날 | 넓은 화면(1280px) |
 |---|---|---|---|
-| ![어두운 모드의 첫 화면](screenshots/ring-dark.png) | ![콰트로를 말한 답 81편, 수선이 어렵다는 답 3편](screenshots/ring-quatre.png) | ![캘린더 알림](screenshots/ring-day.png) | ![1280px 첫 화면](screenshots/ring-wide.png) |
+| ![어두운 모드의 첫 화면](screenshots/ring-dark.png) | ![콰트로를 말한 답이 AI마다 다른 수](screenshots/ring-quatre.png) | ![캘린더 알림](screenshots/ring-day.png) | ![1280px 첫 화면](screenshots/ring-wide.png) |
 
 | 정한 것 | 값 | 까닭 |
 |---|---|---|
