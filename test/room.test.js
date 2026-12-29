@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { createRoom, getRoom, pickBrand, unpick, cleanText, newRoomId, ROOM_ID, ROOM_RULES, resetSchemaCache } from '../lib/room.js';
 import { memoryKV } from '../lib/store.js';
+import { readBody } from '../lib/room-http.js';
 
 // D1과 같은 모양의 얇은 감싸개 (prepare → bind → first/all/run, batch)
 function fakeD1() {
@@ -33,6 +34,24 @@ async function setup() {
   const deps = (over = {}) => ({ db, kv, now: T0, ip: '1.2.3.4', salt: 's', ...over });
   return { db, kv, deps };
 }
+
+test('같은 사람이 계속 바꿔도 한 시간 횟수에 걸리고, 한 시간 뒤에는 다시 된다', async () => {
+  const { db, deps } = await setup();
+  const { id } = await createRoom(deps(), { key: KEY, title: '' });
+  const pick = (i, now = T0) => pickBrand(deps({ now }), id, { brand_id: i % 2 ? 'a' : 'b', nick: '지수', token: tok('x') });
+  for (let i = 0; i < ROOM_RULES.picksPerIpHour; i++) await pick(i);
+  await assert.rejects(pick(1), { code: 'PICK_LIMIT', status: 429 });
+  assert.equal((await db.prepare('SELECT n FROM tries').first()).n, ROOM_RULES.picksPerIpHour);
+  assert.equal((await pick(1, T0 + 3600_000)).picks.length, 1);
+  await pick(0, T0 + 26 * 3600_000);
+  assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM tries').first()).n, 1); // 지난 날의 줄은 지운다
+});
+
+test('본문 상한은 글자 수가 아니라 바이트로 센다', async () => {
+  const req = (title) => new Request('https://x.test/', { method: 'POST', body: JSON.stringify({ title }) });
+  assert.equal((await readBody(req('가'.repeat(600)))).title.length, 600);
+  assert.equal(await readBody(req('가'.repeat(1500))), null);
+});
 
 test('방 이름·별명 다듬기, 방 주소 모양', () => {
   assert.equal(cleanText('  민지\n생일 <b>파티</b>  ', 20), '민지 생일 b파티/b');

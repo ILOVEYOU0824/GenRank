@@ -61,7 +61,11 @@ function ErrorBox({ error, retry }) {
 
 export default function Result({ entry }) {
   const { status, data, error, slow, retry } = useApi(`/api/groups/${entry.key}`);
-  useEffect(() => { document.title = `${entry.label} 선물, 겹칠까? | 빼 둔 반지`; }, [entry]);
+  useEffect(() => {
+    // 브랜드를 적은 주소로 바로 들어오면 서버가 넣은 브랜드 제목을 그대로 둔다
+    if (new URLSearchParams(window.location.search).get('b') && document.title.includes(`, ${entry.label} 선물로 겹칠까?`)) return;
+    document.title = `${entry.label} 선물, 겹칠까? | 빼 둔 반지`;
+  }, [entry]);
   const [story, setStory] = useState({ open: false, id: null });
   const onStory = (id) => setStory({ open: true, id });
   const [toastNode, toast] = useToast();

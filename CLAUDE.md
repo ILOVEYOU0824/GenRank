@@ -53,7 +53,7 @@ GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작. 마감 2027-0
 - 선물 방 (lib/room.js, /api/room, 화면 /room/{id}, 만들기는 첫 화면 입력칸 RoomForm·결과 화면 버튼 RoomStart): Cloudflare D1 바인딩 ROOMS (KV는 하루 쓰기 한도가 작아 캐시와 나누지 않음). 표는 코드가 처음 쓸 때 만듦
   - 쓰기만 POST 허용(_middleware: 같은 사이트 Origin·JSON·2KB), 브랜드는 저장된 이번 주 순위 목록에 있는 것만, 한 기기 한 개, 이미 고른 브랜드는 409 TAKEN
   - 한 방에서 43개 종류를 모두 고름(picks.cat_key, POST pick의 key). 같은 종류 + 같은 브랜드만 막음. rooms.cat_key는 처음 보여 줄 종류일 뿐. 예전 표에는 코드가 cat_key를 붙이고 채움(addKindColumn)
-  - 방 이름·별명·브랜드만 30일. 하루 방 만들기 IP 해시(날짜 섞음)당 10개·전체 2000개, 고르기 IP당 시간 60번, 방당 30명
+  - 방 이름·별명·브랜드만 30일. 하루 방 만들기 IP 해시(날짜 섞음)당 10개·전체 2000개, 고르기는 바꾸기까지 IP당 시간 120번(lib/tries.js가 횟수를 셈, 부탁 링크 답은 20번), 방당 30명
 - 설 특집 (lib/overview.js, /api/overview, 화면 /seollal): API를 새로 부르지 않음. 결과 화면이 저장한 `groups:{key}:{week}`·`raw:{key}:{week}`의 matrix만 읽음
   - 종류별 "AI 모두의 답에 나온 브랜드 수" → 같으면 "S-1곳 이상" 순. 종류끼리 score 비교 금지. 이번 주 데이터 없는 종류는 빼고 화면에 적음
   - `ov3:{week}`: 43개 다 모이면 8일, 모자라면 10분. 키 버전을 올려 배포한 뒤에는 `/api/overview`를 한 번 연다(그 전까지 /seollal 첫 HTML에 본문이 없다)

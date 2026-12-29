@@ -41,6 +41,7 @@ test('꽃집 주소: 지역 목록에 없으면 없는 페이지, 목록을 아�
   await kv.putJSON(`reg1:${WEEK}`, { week: WEEK, count: 1, groups: [{ sido: '서울', items: [{ slug: 'seoul-mapo', name: '마포구', label: '서울 마포구' }] }] });
   assert.ok((await at('/local/nope')).missing);
   assert.match((await at('/local/seoul-mapo')).html, /서울 마포구/);
+  assert.ok((await at('/local')).boot['/api/local'].groups.length); // React가 이어받아 본문이 사라졌다 나오지 않게
 });
 
 test('첫 HTML: 브랜드 주소는 순위 안 브랜드만 제목이 바뀌고, 이상한 값은 무시', async () => {
