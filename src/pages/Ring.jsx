@@ -3,7 +3,7 @@ import { useApi, shortDate } from '../lib.js';
 import { BRANDS, FINGERS, HO_PAGES, START_MM, fingerNote, idOfHo, memoText, middle, refit, sizesOf } from '../../lib/ring.js';
 import { askText, ringsFor } from '../../lib/ring-lines.js';
 import { LEAD_DAYS, remindDate } from '../../lib/remind.js';
-import { brandNums, brandPageBlock, daysBlock, freshLine, keptLine, orderBlock, askedAIs, orderNote, orderRings, pairSource, priceUrl, quatreBlock, quatreTitle, questionBlock, questionTitle, resizeLine, ringFigure, ringSource, saidCells, saidHead, saysBlock, shareQuatre, shareTry, sizesBlock, storesBlock, tableGaps, talkBlock, talkTitle, weekLine } from '../../lib/ring-html.js';
+import { brandNums, brandPageBlock, daysBlock, freshLine, keptLine, orderBlock, askedAIs, orderNote, orderRings, pairSource, priceUrl, quatreBlock, quatreTitle, questionBlock, questionTitle, resizeLine, ringFigure, ringSource, saidCells, saidHead, saysBlock, shareQuatre, shareTry, sizesBlock, storesBlock, tableGaps, talkBlock, talkTitle, weekLine, wordLine } from '../../lib/ring-html.js';
 import { ringDays } from '../../lib/dates.js';
 import { weekLabel } from '../../lib/ko.js';
 import { RING_FACTS } from '../../lib/ring-facts.js';
@@ -246,11 +246,12 @@ export default function Ring() {
       <h2 id="sz-h" className="sec-title" tabIndex={-1}>{measured ? `${s.ho}호 반지, 브랜드마다 숫자가 달라요.` : `${s.ho}호라면, AI가 말한 반지는 이 숫자예요.`}</h2>
       {measured ? <p className="r-sub">빨간 줄에 걸린 숫자가 그 브랜드에서 부르는 사이즈예요.</p> : (
         <>
-          <p className="r-sub">호수를 밀어 보세요. 같은 호수도 브랜드마다 숫자가 달라요.</p>
-          <div className="r-pick"><label htmlFor="ho-pick" className="sr-only">호수</label><input id="ho-pick" type="range" min={HO_PAGES[0]} max={HO_PAGES.at(-1)} step="1" value={pick} aria-valuetext={`${pick}호`} onChange={(e) => setPick(Number(e.target.value))} /></div>
-          <div data-slot="order" dangerouslySetInnerHTML={{ __html: orderBlock(s, api.data, ai, true) }} />
+          <p className="r-sub">호수를 밀어 보세요. 같은 까르띠에라도 러브와 트리니티는 숫자가 2~3 달라요.</p>
+          <div className="r-pick"><label htmlFor="ho-pick" className="sr-only">호수</label><input id="ho-pick" type="range" min={HO_PAGES[0]} max={HO_PAGES.at(-1)} step="1" value={pick} aria-valuetext={`${pick}호`} onChange={(e) => setPick(Number(e.target.value))} /><p className="num" aria-hidden="true"><span>{HO_PAGES[0]}호</span><span>{HO_PAGES.at(-1)}호</span></p></div>
+          <div data-slot="order" dangerouslySetInnerHTML={{ __html: orderBlock(s, api.data, ai, 'first') }} />
           <AskedAI id="ho-ai" label="물어본 AI만 보기" data={api.data} ai={ai} onAi={setAi} />
           <p className="r-fresh" data-slot="fresh" dangerouslySetInnerHTML={{ __html: freshLine(api.data) }} />
+          <p className="r-fresh" data-slot="word" dangerouslySetInnerHTML={{ __html: wordLine(api.data) }} />
         </>
       )}
       <DataNote api={api} />
@@ -305,6 +306,7 @@ export default function Ring() {
           <p className="r-sub">상대가 씻는 시간은 짧아요. 카드를 한 번 대 두면, 반지를 쟀을 때 주문할 숫자까지 바로 나와요.</p>
           <ul>
             <li><div><b>화면 크기</b><span>{tuned ? '맞춰 뒀어요. 바로 재면 돼요.' : '폰마다 달라서 한 번만 맞추면 돼요.'}</span></div><button type="button" className="btn ghost" onClick={() => openFix()}>{tuned ? '다시 맞추기' : '카드로 맞추기'}</button></li>
+            <li><div><b>누가 오면</b><span>재다가 가리기를 누르면 장보기 메모로 바뀌어요. 완료를 누르면 돌아와요.</span></div><button type="button" className="btn ghost" onClick={() => setCover(true)}>메모 보기</button></li>
           </ul>
         </section>
       )}

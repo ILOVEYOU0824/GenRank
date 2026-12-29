@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { BRANDS, BULGARI, HO_PAGES, MAX_MM, MIN_MM, RULER_MM, TIFFANY, cartierSpan, growBy, idOfHo, memoText, middle, okPxPerMm, refit, rulerOf, sampleRing, scaleAt, sizesOf } from '../lib/ring.js';
-import { brandNums, brandPageBlock, askedAIs, freshLine, keptLine, orderBlock, orderNote, orderRings, priceUrl, ringSource, rowSaid, saysBlock, shareQuatre, shareTry, quatreBlock, questionBlock, pairBlock, rulerBlock, sizesBlock, tableGaps, talkBlock, talkTitle, weekLine } from '../lib/ring-html.js';
+import { brandNums, brandPageBlock, askedAIs, freshLine, keptLine, orderBlock, orderNote, orderRings, priceUrl, ringSource, rowSaid, saysBlock, shareQuatre, shareTry, quatreBlock, questionBlock, pairBlock, rulerBlock, sizesBlock, tableGaps, talkBlock, talkTitle, weekLine, wordLine } from '../lib/ring-html.js';
 import { RING_FACTS } from '../lib/ring-facts.js';
 import { readAnswer, readFix, readPair } from '../lib/ring-answers.js';
 import { buildUrl } from '../lib/genrank.js';
@@ -507,6 +507,20 @@ test('이번 주에 달라진 것: 지난주 수와 견주고, 새로 나온 반
   assert.equal(line, '이번 주 답 12편에서는 까르띠에 러브가 10편으로 가장 많았어요(지난주는 12편 중 8편). 지난주에 없다가 나온 반지는 불가리 세르펜티예요.');
   assert.equal(weekLine(s, null), '');
   assert.ok(!weekLine(s, { rings: { answers: 12, n: { love: 10 } } }).includes('지난주'));
+});
+
+test('묻는 말에 따라 달라지는 반지: 두 질문의 답 수와 링크를 같이 적고, 차이가 작으면 말하지 않는다', () => {
+  const html = wordLine(null);
+  assert.ok(html.includes('티파니 밀그레인은') && html.includes('답 72편 중 12편') && html.includes('답 72편 중 52편'));
+  assert.ok(PAIR_QUESTIONS.every((q) => html.includes(`/ko-kr/q/${q.slug}"`) && html.includes(q.text)));
+  const [a, b] = PAIR_QUESTIONS.map((q) => q.slug);
+  assert.equal(wordLine({ facts: { ...RING_FACTS, by: { [a]: RING_FACTS.by[a], [b]: RING_FACTS.by[a] } } }), '');
+});
+
+test('첫 화면 목록에는 가격 링크가 없고, 콰트로를 적게 말한 AI가 반지 이름을 아예 말하지 않은 질문은 그렇게 적는다', () => {
+  const s = sizesOf(idOfHo(11));
+  assert.ok(!orderBlock(s, null, null, 'first').includes('가격 보기') && orderBlock(s, null, null, true).includes('가격 보기'));
+  assert.ok(quatreBlock(null).includes('Naver AI Tab은 커플링 답 10편에서 콰트로뿐 아니라'));
 });
 
 test('화면 코드에 iOS 16.3 이하가 못 읽는 정규식이 없다: 하나만 있어도 화면이 아예 뜨지 않는다', () => {

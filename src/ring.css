@@ -189,6 +189,7 @@ html:has(.rt-dark) { scroll-padding-top: 0; overscroll-behavior: none; }
 .r-sec .od, .r-sec .od-src, .r-sec .od-shop { max-width: 560px; margin-inline: auto; }
 .r-sec .od { margin-top: 18px; }
 .r-pick { max-width: 560px; margin: 20px auto 0; }
+.r-pick p { display: flex; justify-content: space-between; margin: 0; font-size: 14px; color: var(--ink-2); }
 .r-pick input { width: 100%; height: 48px; margin: 0; background: none; -webkit-appearance: none; appearance: none; cursor: pointer; }
 .r-pick input::-webkit-slider-runnable-track { height: 2px; background: var(--ink-2); }
 .r-pick input::-moz-range-track { height: 2px; background: var(--ink-2); }
