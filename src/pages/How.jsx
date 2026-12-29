@@ -70,6 +70,7 @@ export default function How() {
         <li>질문들은 사이즈나 재는 방법, 수선을 묻지 않았어요. 적게 말했다고 AI가 모른다는 뜻은 아니에요.</li>
         <li>이 답들을 보면서 맞춘 규칙이라 한두 편은 다르게 셀 수 있어요. 하나씩 보기: {Object.entries(QUESTIONS).map(([slug, t], i) => <span key={slug}>{i ? ', ' : ''}<a href={`/q/${slug}`}>{t}</a></span>)}.</li>
         <li>반지 이름 11개(까르띠에 러브, 티파니 T 등)를 낱말로 세고, 잰 결과의 순서로 써요. 다른 브랜드에도 쓰는 말인 ‘러브’와 ‘트리니티’는 답이 까르띠에를, ‘밀그레인’과 ‘T’는 티파니를 함께 말했을 때만 세요. 표를 확인한 네 브랜드만 숫자를 적어요.</li>
+        <li>콰트로 숫자만은 표의 값이 아니에요. 평소보다 한 사이즈 크게 고르라는 <a href="https://www.boucheron.com/us/choose-my-quatre-ring" target="_blank" rel="noopener">부쉐론 미국 안내</a>대로 1을 더했어요. 한국 안내는 ‘크게’라고만 해요.</li>
         <li>산 뒤에 고칠 수 있는지는 <a href={RESIZE.quatre.url} target="_blank" rel="noopener">부쉐론</a>, <a href={RESIZE.cartier.url} target="_blank" rel="noopener">까르띠에</a>, <a href={RESIZE.bulgari.url} target="_blank" rel="noopener">불가리</a>, <a href={RESIZE.tiffany.url} target="_blank" rel="noopener">티파니(미국)</a> 공식 안내에서 확인했어요.</li>
       </ul>
       <p>친구 부탁 링크에는 잰 숫자와 만들고 잰 때, 부탁한 사람과 잰 사람의 기기를 알아보는 해시를 저장해요. 너무 많이 만들지 못하게 접속 주소도 그날 날짜와 섞은 해시로만 남겨요. 숫자는 부탁한 사람과 잰 사람에게만 보여요. 부탁한 사람이 첫 화면에서 지우면 바로 지워지고, 30일이 지나면 아무도 볼 수 없고, 그 뒤 새 링크가 만들어질 때 지워져요.</p>
