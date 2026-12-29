@@ -28,7 +28,7 @@ async function get(path, retry = true) {
 
 class Stop extends Error {}
 
-// 한도·장애로 지난 결과가 왔으면 1분쯤 쉬고 다시 묻는다. 모두 합쳐 10번까지만 (Actions 제한 45분)
+// 한도·장애로 지난 결과가 왔으면 1분쯤 쉬고 다시 묻는다. 모두 합쳐 5번까지만 (Actions 제한 60분)
 const PAUSED = new Set(['COOLDOWN', 'RATE_LIMITED', 'UNAVAILABLE', 'NETWORK']);
 let waits = 0;
 
@@ -36,8 +36,8 @@ async function groups(key) {
   for (let i = 0; i < 6; i++) {
     const { status, body } = await get(`/api/groups/${key}`);
     const paused = status === 200 && body?.cache?.state === 'stale' && PAUSED.has(body.cache.reason);
-    if (paused && waits < 10) { waits++; await sleep(PAUSE_MS); continue; }
-    if (status === 200) return { behind: paused, ok: true, fetched: !!body?.cache?.fetched_now, state: body?.cache?.state, week: body?.week_start };
+    if (paused && waits < 5) { waits++; await sleep(PAUSE_MS); continue; }
+    if (status === 200) return { behind: body?.cache?.state === 'stale', ok: true, fetched: !!body?.cache?.fetched_now, state: body?.cache?.state, week: body?.week_start };
     if (status === 202) { await sleep(Math.min(15, body?.retry_after ?? 5) * 1000); continue; }
     if (status === 503) throw new Stop(`${key}: ${body?.code ?? 503} (다시 시도까지 ${body?.retry_after ?? '?'}초)`);
     return { ok: false, status, code: body?.code };

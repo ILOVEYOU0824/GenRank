@@ -12,11 +12,11 @@ const mapUrl = (name, region) => `https://map.naver.com/p/search/${encodeURIComp
 
 function ErrorBox({ error, retry, back = true }) {
   const notFound = error.code === 'UNKNOWN_REGION';
-  const title = error.code === 'OFFLINE' ? '인터넷 연결이 끊겼어요.' : notFound ? '꽃집 데이터가 없는 지역이에요.' : '데이터를 불러오지 못했어요.';
+  const title = error.code === 'OFFLINE' ? '인터넷 연결이 끊겼어요.' : notFound ? '꽃집 데이터가 없는 지역이에요.' : error.code === 'MEASURING' ? '새 주를 측정하고 있어요.' : '데이터를 불러오지 못했어요.';
   return (
     <div className="oops" role="alert">
       <h2>{title}</h2>
-      <p>{notFound ? 'GenRank.com이 측정하고 공개한 지역만 볼 수 있어요.' : '조금 뒤에 다시 시도해 주세요.'}</p>
+      <p>{notFound ? 'GenRank.com이 측정하고 공개한 지역만 볼 수 있어요.' : error.code === 'MEASURING' ? '아직 답이 다 모이지 않았어요. 내일 다시 열어 주세요.' : '조금 뒤에 다시 시도해 주세요.'}</p>
       <div className="btns">
         {notFound ? null : <button type="button" className="btn" onClick={retry}><IconRetry />다시 시도</button>}
         {back ? <a className={`btn${notFound ? '' : ' ghost'}`} href="/local">다른 지역 보기</a> : null}
@@ -178,7 +178,7 @@ export function LocalResult({ slug }) {
                         {a.brands.slice(0, TOP_IN_ANSWER).map((b) => <li key={b.id} className={leaders.has(b.id) ? 'on g-safe' : ''}>{b.name}</li>)}
                         {a.brands.length > TOP_IN_ANSWER ? <li className="more">외 {a.brands.length - TOP_IN_ANSWER}곳</li> : null}
                       </ol>
-                    ) : <p className="q-none">{a.status === 'ok' ? '이번 주 답에 꽃집 이름이 없었어요.' : '이번 주에는 답을 주지 않았어요.'}</p>}
+                    ) : <p className="q-none">{a.status === 'ok' ? '답에 꽃집 이름이 없었어요.' : '답을 주지 않았어요.'}</p>}
                   </li>
                 ))}
               </ul>

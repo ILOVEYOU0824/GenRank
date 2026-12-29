@@ -131,7 +131,7 @@ function Result({ runs, api, ai, onAi, onAgain, isSaved, onSaved, toast, day }) 
         </fieldset>
         <p className="r-note">{fingerNote[finger ?? 'none']} 폭이 넓은 반지는 더 끼어요.</p>
         <p className="r-note">화면으로 잰 값이라 {Math.max(1, s.ho - 1)}호나 {s.ho + 1}호일 수도 있어요. 교환되는지 먼저 물어보세요.{demo ? null : <> <button type="button" className="linkish" onClick={onAgain}>한 번 더 재기</button> <button type="button" className="linkish" onClick={() => copy(memoText(s, finger))}>모든 브랜드 숫자 복사</button></>}</p>
-        <div dangerouslySetInnerHTML={{ __html: saysBlock(ring, data) + storesBlock() + orderNote(s, data, '', ai) }} />
+        <div dangerouslySetInnerHTML={{ __html: saysBlock(ring, data) + storesBlock() + orderNote(s, data, '', by) }} />
       </section>
       {day}
     </>

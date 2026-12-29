@@ -65,6 +65,14 @@ test('새 주가 덜 모였으면 다 모인 지난 주를 보여 주고, 다 �
   assert.equal((await getHome(deps)).week_start, next);
 });
 
+test('키 이름을 바꾸기 전에 저장한 지난 주도 보여 준다 (일요일에 배포해도 비지 않게)', async () => {
+  const kv = memoryKV(() => 0);
+  await kv.putJSON('runs:state', { week_start: '2027-01-03', checked_at: 0 });
+  await kv.putJSON('home1:latest', { week: WEEK });
+  await kv.putJSON(`home1:${WEEK}`, { week_start: WEEK, kinds: [], waiting: 0 });
+  assert.deepEqual([(await peekHome(kv)).week_start, (await peekHome(kv)).state], [WEEK, 'stale']);
+});
+
 test('첫 HTML: 첫 화면에 실제 결과·출처·측정 주가 들어 있고 브랜드 이름은 글자로만 들어간다', async () => {
   const { deps, kv, now } = await ready(true);
   assert.equal((await firstPage(kv, new URL('https://x.test/gifts'), now)).slots, undefined);

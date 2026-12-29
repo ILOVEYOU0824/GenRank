@@ -192,13 +192,17 @@ test('일부 응답만 실패(캐시 없음): 받은 만큼 보여 주고 15분 
   assert.equal((await getGroups(s.deps(), CAT)).cache.state, 'fresh');
 });
 
-test('X-GenRank-Stale 응답은 표시하고 1시간 뒤 다시 받는다', async () => {
+test('X-GenRank-Stale 응답은 표시하고 12시간 뒤 다시 받는다', async () => {
   const s = setup({ state: { stale: { rankings: '2026-12-20T10:00:00Z' } } });
   const r = await getGroups(s.deps(), CAT);
   assert.equal(r.cache.genrank_stale, '2026-12-20T10:00:00Z');
   assert.equal(r.cache.reason, 'GENRANK_STALE');
+  assert.equal((await s.kv.getJSON(`groups:${CAT}:latest`)).week_start, WEEK); // 이번 주 것이 맞으면 저장해 두고 반나절 뒤에만 다시 받는다
   s.state.stale = {};
   s.tick(61 * 60_000);
+  await getGroups(s.deps(), CAT);
+  assert.equal(s.fetch.calls.filter((c) => c.name === 'rankings').length, 1);
+  s.tick(12 * 60 * 60_000);
   assert.equal((await getGroups(s.deps(), CAT)).cache.state, 'fresh');
 });
 
@@ -266,5 +270,10 @@ test('예전에 계산된 답이 와도 지난 결과를 가리지 않고, 알�
   assert.deepEqual([r.week_start, r.cache.state, r.cache.reason], [WEEK, 'stale', 'GENRANK_STALE']);
   assert.equal(await s.kv.getJSON(`groups:${CAT}:2026-12-27`), null);
   await s.kv.putJSON('runs:state', { week_start: '2027-01-03', checked_at: 0 }); // /runs는 아직 예전 주만 안다
+  s.state.stale = { runs: '2026-12-20T10:00:00Z' };
   assert.equal(await latestWeek(s.deps()), '2027-01-03');
+  await s.kv.putJSON('runs:state', { week_start: '2027-01-03', checked_at: 0 });
+  await s.kv.delete('lock:runs');
+  s.state.stale = {}; // 지금 답이 그 주를 거두면 그대로 따른다
+  assert.equal(await latestWeek(s.deps()), WEEK);
 });

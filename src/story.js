@@ -105,7 +105,7 @@ export async function makeStory({ label, card, group, surfaces, week, alternativ
 
   y = segY + 120;
   font(500, 38); ctx.fillStyle = C.ink2;
-  ctx.fillText(`이번 주 ${card.rank}위 · 최근 4주 답변 ${cov.trials}번 중 ${cov.mentions}번 언급`, X + 30, y);
+  ctx.fillText(`순위 ${card.rank}위 · 최근 4주 답변 ${cov.trials}번 중 ${cov.mentions}번 언급`, X + 30, y);
 
   // 대안
   let bottom = cardTop + cardH;
