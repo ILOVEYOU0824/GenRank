@@ -135,6 +135,7 @@ GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작. 마감 2027-0
 - 카드 사진은 카카오 600px 주소 먼저(lib/photo-sources.js). 결과 화면 1위 사진은 _middleware가 KV만 읽어 미리 받기로 적음(heroPhoto, 최대 150ms 기다림)
 - 반지 화면만 처음에 받고 나머지 화면은 열 때 받는다(src/pages.js). main.jsx는 그 화면을 받은 뒤에 그린다(첫 HTML이 사라졌다 나오지 않게). 아이콘은 빌드 때 쓰는 굵기만 남긴다(vite.config.js)
 - 화면 코드의 정규식에 `(?<!`, `(?<=`를 쓰지 않는다: iOS 16.3 이하에서 앱이 아예 켜지지 않는다(test/ring.test.js가 검사). iOS 15.0~15.3에 없는 at·hasOwn·dialog는 src/old-browsers.js가 채운다. main.jsx의 첫 import여야 한다
+- 초점: 누르면 사라지는 단추 뒤에는 `focusOn(id)`, 화면 이동과 '#…' 링크는 `go`·`jumpTo`(src/lib.js)가 초점을 옮긴다. 누르는 동안 막을 단추는 `disabled` 대신 `aria-disabled`와 함수 안 확인(disabled면 초점이 사라진다). 바뀐 결과는 늘 있는 `role="status"`에 한 문장으로만 알린다
 - 휴대폰 첫 화면은 public/img/gift.webp를 먼저 보여 주고 다 뜬 뒤 3D로 바뀜. 결과 화면 아래 묶음은 content-visibility: auto
 - wrangler는 OneDrive 폴더에서 자주 꺼짐: 복사본에서 배포·로컬 서버를 돌림
 

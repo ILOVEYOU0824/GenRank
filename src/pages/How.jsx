@@ -7,7 +7,7 @@ import { CARD_MM, CHECKED, COIN_MM, FAST, FAST_MM, RESIZE, SLOW, SOURCES, checke
 import { RING_FACTS as F } from '../../lib/ring-facts.js';
 import { QUESTIONS } from '../../lib/ring-question.js';
 import { pairQuestionUrls, questionUrl } from '../../lib/ring-html.js';
-import { useApi, weekLabel } from '../lib.js';
+import { jumpTo, useApi, weekLabel } from '../lib.js';
 
 export default function How() {
   const { data, status } = useApi('/api/status');
@@ -19,7 +19,7 @@ export default function How() {
     if (!at) return;
     const fold = at.closest('details');
     if (fold) fold.open = true;
-    at.scrollIntoView();
+    jumpTo(id);
   }, [waiting]); // AI 목록이 늦게 채워지면 자리가 밀리므로 그때 한 번 더 맞춘다
   const surfaces = data?.surfaces;
   const S = surfaces?.length;

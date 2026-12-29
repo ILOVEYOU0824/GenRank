@@ -1,7 +1,7 @@
 // "내가 고른 브랜드는?"과 "지난주보다" 한 줄. 데이터: /api/picks/{key} (저장된 GenRank.com 응답만 읽음)
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { genrankBrandUrl } from '../../lib/catalog.js';
-import { moveLabel, RISK_TEXT, ro, wa, shortDate, weekLabel } from '../lib.js';
+import { focusOn, moveLabel, RISK_TEXT, ro, wa, shortDate, weekLabel } from '../lib.js';
 import { Meter, ShopLink } from './Cards.jsx';
 import { ShareBar } from './Share.jsx';
 import { IconFind, IconOut, IconWeek } from '../icons.jsx';
@@ -58,12 +58,12 @@ function Panel({ b, S, surfaces, entry, toast, onStory, onPick, week, shop }) {
       : `${b.name}, ${entry.label} 순위 ${b.rank}위. 출처: GenRank.com${week ? ` ${shortDate(week)} 주` : ''}`,
   };
   return (
-    <div className="pick-panel g-safe" aria-live="polite">
+    <div className="pick-panel g-safe">
       <div className="card-top">
         <span className="rank">순위 <b className="num">{b.rank}위</b></span>
         <span className={`move ${mv.cls}`} aria-label={mv.aria} title={mv.aria}>{mv.text}</span>
       </div>
-      <h3>
+      <h3 id="pick-h" tabIndex={-1}>
         <a href={genrankBrandUrl(b.slug)} target="_blank" rel="noopener">
           {b.name}<IconOut /><span className="sr-only"> (GenRank.com 브랜드 페이지, 새 창)</span>
         </a>
@@ -132,7 +132,7 @@ export function BrandCheck({ picks, entry, toast, onStory, initialSlug, shop }) 
 
   const pick = (id, fromAlt = false) => {
     setSel(id);
-    if (fromAlt) requestAnimationFrame(() => panelRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+    if (fromAlt) { requestAnimationFrame(() => panelRef.current?.scrollIntoView({ block: 'nearest' })); focusOn('pick-h'); }
   };
   const b = brands.find((x) => x.id === sel);
 
@@ -163,6 +163,7 @@ export function BrandCheck({ picks, entry, toast, onStory, initialSlug, shop }) 
             {all ? '접기' : `전체 ${brands.length}개 보기`}
           </button>
         ) : null}
+        <p className="sr-only" role="status">{b ? `${b.name}, ${sayLevel(b, S)}` : ''}</p>
         <div ref={panelRef}>
           {b ? <Panel b={b} S={S} surfaces={picks.surfaces} entry={entry} toast={toast} onStory={onStory} onPick={pick} week={picks.week_start} shop={shop} />
             : <p className="pick-hint">위에서 브랜드를 하나 눌러 보세요.</p>}

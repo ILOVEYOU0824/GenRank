@@ -15,10 +15,27 @@ export function go(to, { hash } = {}) {
   if (to === window.location.pathname + window.location.search && !hash) return;
   window.history.pushState({}, '', to + (hash ? `#${hash}` : ''));
   window.dispatchEvent(new PopStateEvent('popstate'));
-  if (!hash) { window.scrollTo(0, 0); return; }
-  // 다른 화면에서 온 '#…' 링크: 새 화면이 그려진 다음 그 위치로
-  requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById(hash)?.scrollIntoView()));
+  if (!hash) window.scrollTo(0, 0);
+  // 누른 링크는 사라졌다. 새 화면이 그려진 다음 초점을 옮겨야 키보드가 그 자리에서 이어진다
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (!hash || !jumpTo(hash)) focusAt(document.getElementById('main'));
+  }));
 }
+/** 그 자리로 내려가고 초점도 같이 옮긴다 */
+export function jumpTo(id) {
+  const el = id && document.getElementById(id);
+  if (!el) return false;
+  el.scrollIntoView();
+  focusAt(el);
+  return true;
+}
+function focusAt(el) {
+  if (!el) return;
+  if (el.tabIndex < 0 && !el.hasAttribute('tabindex')) el.tabIndex = -1;
+  el.focus({ preventScroll: true });
+}
+/** 누른 단추가 사라지는 자리에서 초점을 잃지 않게, 바뀐 화면이 그려진 뒤 옮긴다 */
+export const focusOn = (id) => setTimeout(() => focusAt(document.getElementById(id)), 60);
 // 같은 사이트 안 링크는 새로고침 없이 이동. 파일 저장(blob, download)은 브라우저에 맡긴다
 export function onLinkClick(e) {
   const a = e.target.closest('a');

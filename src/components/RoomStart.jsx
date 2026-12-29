@@ -10,6 +10,7 @@ export function RoomForm({ entry, id, label, className = 'rs-form', onMade }) {
   const [st, setSt] = useState({ busy: false, error: null });
   async function make(e) {
     e.preventDefault();
+    if (st.busy) return;
     setSt({ busy: true, error: null });
     try {
       const { id: room } = await postJSON('/api/room', { key: (entry ?? CATALOG[0]).key, title: title.trim() });
@@ -23,7 +24,7 @@ export function RoomForm({ entry, id, label, className = 'rs-form', onMade }) {
     <form className={className} onSubmit={make}>
       <label htmlFor={id}>{label ?? '방 이름'} <span className="opt">(적지 않아도 돼요)</span></label>
       <input id={id} className="pick-q" maxLength={20} placeholder="예: 민지 생일" value={title} onChange={(e) => setTitle(e.target.value)} autoComplete="off" />
-      <button className="btn" type="submit" disabled={st.busy}>{st.busy ? '만드는 중' : '선물 방 만들기'}</button>
+      <button className="btn" type="submit" aria-disabled={st.busy}>{st.busy ? '만드는 중' : '선물 방 만들기'}</button>
       {st.error ? <p className="form-err" role="alert">{st.error}</p> : null}
     </form>
   );

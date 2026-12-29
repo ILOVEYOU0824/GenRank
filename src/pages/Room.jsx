@@ -1,7 +1,7 @@
 // 함께 고르는 선물 방: /room/:id
 // 방 정보는 /api/room (D1), 브랜드 목록·겹침 위험도는 /api/picks/{key} (저장된 GenRank.com 응답)
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ApiError, getJSON, postJSON, roomToken, visitToken, savedNick, saveNick, saveRoom, usePicks, useManyPicks, RISK_TEXT, eul, shortDate } from '../lib.js';
+import { ApiError, focusOn, getJSON, postJSON, roomToken, visitToken, savedNick, saveNick, saveRoom, usePicks, useManyPicks, RISK_TEXT, eul, shortDate } from '../lib.js';
 import { CATALOG, GROUPS, catalogEntry, genrankCategoryUrl } from '../../lib/catalog.js';
 import { ShareBar, useToast } from '../components/Share.jsx';
 import { CatIcon, IconRoom, IconDone, IconClose, IconOut, IconFind } from '../icons.jsx';
@@ -10,9 +10,6 @@ const POLL = 15000;
 const FIRST = 16;
 const NAME = '함께 고르는 선물 방';
 const BY_GROUP = GROUPS.map((g) => ({ ...g, items: CATALOG.filter((c) => c.group === g.id) }));
-
-// 누른 단추가 사라지는 자리에서 초점을 잃지 않게, 바뀐 화면이 그려진 뒤 옮긴다
-const focusOn = (id) => setTimeout(() => document.getElementById(id)?.focus(), 60);
 
 function useRoom(id, token) {
   const [st, setSt] = useState({ status: 'loading', room: null, error: null });
@@ -93,6 +90,7 @@ export default function Room({ id }) {
   function changeKind(k) { setKind(k); setSel(null); setQ(''); setAll(false); setErr(null); }
 
   async function confirm() {
+    if (busy) return;
     const n = nick.trim();
     if (!n) { setErr('별명을 먼저 적어 주세요'); document.getElementById('room-nick')?.focus(); return; }
     setBusy(true); setErr(null);
@@ -109,6 +107,7 @@ export default function Room({ id }) {
     } finally { setBusy(false); }
   }
   async function cancel() {
+    if (busy) return;
     setBusy(true); setErr(null);
     try {
       const r = await postJSON(`/api/room/${id}/unpick`, { token });
@@ -159,7 +158,7 @@ export default function Room({ id }) {
             <p id="rp-mine" tabIndex={-1}><IconDone /><span>나는 <b>{mine.name}</b>{eul(mine.name)} 골랐어요.{kept ? '' : ' 이 브라우저는 저장이 막혀 있어서, 화면을 닫으면 바꾸거나 지울 수 없어요.'}</span></p>
             <div className="btns">
               <button type="button" className="btn ghost" onClick={() => { setErr(null); setChanging(true); focusOn('rc-h'); }}>다른 걸로 바꾸기</button>
-              <button type="button" className="btn ghost" onClick={cancel} disabled={busy}><IconClose />지우기</button>
+              <button type="button" className="btn ghost" onClick={cancel} aria-disabled={busy}><IconClose />지우기</button>
             </div>
             {err ? <p className="form-err" role="alert">{err}</p> : null}
           </div>
@@ -217,7 +216,7 @@ export default function Room({ id }) {
                   <p className="rc-name"><b>{chosen.name}</b> <span className="rc-rank">순위 {chosen.rank}위</span></p>
                   {chosen.coverage ? <p className="rc-say">AI {S}곳 중 <b className="num">{chosen.coverage.surfaces_on}곳</b> 답변에 나왔어요. {chosen.level ? <span className={`risk ${chosen.level}`}>{RISK_TEXT[chosen.level]}</span> : null}</p> : null}
                   {chosen.alternatives?.length ? <p className="rc-alt">덜 흔한 대안: {chosen.alternatives.map((a) => a.name).join(', ')}</p> : null}
-                  <button type="button" className="btn" onClick={confirm} disabled={busy}>{busy ? '고르는 중' : '이걸로 할게요'}</button>
+                  <button type="button" className="btn" onClick={confirm} aria-disabled={busy}>{busy ? '고르는 중' : '이걸로 할게요'}</button>
                 </div>
               ) : <p className="pick-hint">살 브랜드를 눌러 보세요. 이미 누가 고른 브랜드는 회색이에요.</p>}
               {err ? <p className="form-err" role="alert">{err}</p> : null}

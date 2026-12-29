@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { usePath, onLinkClick } from './lib.js';
+import { jumpTo, usePath, onLinkClick } from './lib.js';
 import { catalogBySlug } from '../lib/catalog.js';
 import { loadPage, ready } from './pages.js';
 import Ring, { RingBrand, RingQuestion, RingSize } from './pages/Ring.jsx';
@@ -23,7 +23,7 @@ function NotFound() {
 function Page({ name, ...props }) {
   const [state, set] = useState(null);
   useEffect(() => { if (!ready[name]) loadPage(name).then(() => set('ok'), () => set('fail')); }, [name]);
-  useEffect(() => { if (state === 'ok') document.getElementById(window.location.hash.slice(1))?.scrollIntoView(); }, [state]); // '/gifts#pick'처럼 자리까지 적힌 링크로 왔을 때
+  useEffect(() => { if (state === 'ok') jumpTo(window.location.hash.slice(1)); }, [state]); // '/gifts#pick'처럼 자리까지 적힌 링크로 왔을 때
   const C = ready[name];
   if (C) return <C {...props} />;
   if (state !== 'fail') return <section className="page-oops" aria-busy="true"><span className="sr-only" role="status">불러오는 중</span></section>;
@@ -75,7 +75,7 @@ export default function App({ initialPath }) {
           </nav>
         </div>
       </header>
-      <main id="main">{page}</main>
+      <main id="main" tabIndex={-1}>{page}</main>
       <footer className="footer">
         <div className="footer-in">
           <p className="footer-src">

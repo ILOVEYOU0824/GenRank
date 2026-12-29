@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
-import { postJSON, roomToken, useApi, shortDate } from '../lib.js';
+import { focusOn, postJSON, roomToken, useApi, shortDate } from '../lib.js';
 import { BRANDS, FINGERS, HO_PAGES, START_MM, fingerNote, idOfHo, memoText, middle, refit, scaleAt, sizesOf } from '../../lib/ring.js';
 import { askText, ringsFor } from '../../lib/ring-lines.js';
 import { LEAD_DAYS, remindDate } from '../../lib/remind.js';
@@ -203,7 +203,7 @@ export default function Ring() {
   const missed = isMissed(runs);
   const measured = runs.length > 0 && !rough;
   useEffect(() => { if (last && !last.demo) { saveRough(rough ? runs : []); saveLast(rough ? [] : runs); } }, [runs]); // eslint-disable-line react-hooks/exhaustive-deps
-  const drop = () => { saveRough([]); saveLast([]); setTry(false); setRuns([]); setRound(0); setWiped((n) => n + 1); window.scrollTo(0, 0); };
+  const drop = () => { saveRough([]); saveLast([]); setTry(false); setRuns([]); setRound(0); setWiped((n) => n + 1); window.scrollTo(0, 0); focusOn('rt-copy'); };
   const s = sizesOf(measured ? sizeOf(runs) : pick === START_HO ? START_MM : idOfHo(pick));
 
   function done(mm, info) {
@@ -221,6 +221,7 @@ export default function Ring() {
     forgetAsks(gone);
     const left = myAsks();
     setMine((m) => ({ ...m, asks: left }));
+    if (!left.length) focusOn('ask-h');
     toast(left.length ? '부탁한 링크를 지우지 못했어요. 인터넷 연결을 보고 다시 눌러 주세요' : '지웠어요');
   }
   function openFix(by = 'card') { setFix(by); setRound((n) => n + 1); window.scrollTo(0, 0); }
@@ -229,7 +230,7 @@ export default function Ring() {
     setFix(false);
     setTry(false);
     setRound((n) => n + 1);
-    if (!runs.length) { setRound(0); if (px) toast('화면 크기를 맞췄어요'); return; } // 반지 없이 미리 맞추러 왔다
+    if (!runs.length) { setRound(0); if (px) toast('화면 크기를 맞췄어요'); focusOn('rt-copy'); return; } // 반지 없이 미리 맞추러 왔다
     if (!px) { showResult(); return; }
     const next = runs.map((r) => refit({ ...r, scale: scaleAt(r.scale, r.dpr, window.devicePixelRatio) }, px)); // 잰 뒤에 브라우저나 폰의 화면 배율이 바뀌었을 수 있다
     if (next.every(Boolean)) { setRuns(next); showResult(); } else { saveRough([]); saveLast([]); setRuns([]); toast('화면 크기를 맞췄어요. 반지를 한 번만 다시 재 주세요'); }
@@ -296,7 +297,7 @@ export default function Ring() {
     <>
       <section className="r-hero screen" aria-label="반지 재기">
         <RingTool key={`${wiped}-${round}`} quiz intro={round === 0} autoDemo={round === 0} startDemo={tryDemo && !fix} onFit={fix ? fixed : null} fitWith={fix || 'card'} onDone={done} onHide={() => setCover(true)}>
-          <div className="rt-copy">
+          <div className="rt-copy" id="rt-copy" tabIndex={-1}>
             <h1>상대 몰래, 반지 호수 재기.</h1>
             {rough ? <p>{sizesOf(middle(runs.map((r) => r.mm))).ho}호쯤으로 잰 값이 남아 있어요. <a href="#result">바로잡기</a></p> : last && !last.demo ? <p>{s.ho}호로 잰 값이 남아 있어요. <a href="#result">다시 보기</a> <button type="button" className="linkish" onClick={drop}>지우기</button></p> : mine.rings.length ? <p>지난번에 잰 {sizesOf(mine.rings[0].id).ho}호가 있어요.{mine.day ? ` 우리 기념일까지 ${daysLeft(mine.day)}일 남았어요.` : ''} <a href="#keep">다시 보기</a></p> : mine.day ? <p>우리 기념일까지 {daysLeft(mine.day)}일 남았어요. 반지가 보이면 지금 재세요.</p> : <><p className="num" data-slot="hero" dangerouslySetInnerHTML={{ __html: heroLine(api.data) }} /><p className="rt-src num" data-slot="hero-src" dangerouslySetInnerHTML={{ __html: quatreSource(api.data) }} /></>}
           </div>

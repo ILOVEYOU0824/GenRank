@@ -1,7 +1,7 @@
 // 설 특집: 선물 종류마다 AI들이 같은 브랜드로 얼마나 몰리는지. 저장해 둔 GenRank.com 응답만으로 계산 (/api/overview)
 import { useEffect, useState } from 'react';
 import { genrankCategoryUrl } from '../../lib/catalog.js';
-import { useApi, weekLabel, shortDate, eun } from '../lib.js';
+import { focusOn, useApi, weekLabel, shortDate, eun } from '../lib.js';
 import { IconRetry, IconOut, IconSeason, IconShield, IconGem, CatIcon } from '../icons.jsx';
 import { ShareBar, useToast } from '../components/Share.jsx';
 import Reveal from '../components/Reveal.jsx';
@@ -105,7 +105,7 @@ export default function Seollal() {
                 <section className="group" aria-labelledby="ov-all-h">
                   <div className="group-head"><h2 id="ov-all-h">전체 {kinds.length}개 종류.</h2></div>
                   {all ? <ol className="ov-list">{kinds.map((k, i) => <KindRow key={k.slug} k={k} S={S} n={i + 1} />)}</ol>
-                    : <div className="ov-more"><button type="button" className="btn ghost" onClick={() => setAll(true)}>전체 순서 보기</button></div>}
+                    : <div className="ov-more"><button type="button" className="btn ghost" onClick={() => { setAll(true); focusOn('ov-all-h'); }}>전체 순서 보기</button></div>}
                 </section>
               ) : null}
             </>
