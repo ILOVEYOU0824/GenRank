@@ -139,7 +139,9 @@ export default function RingTool({ children, doneLabel = '결과 보기', onDone
   const fitting = mode === 'card' || mode === 'coin';
   const ref = mode === 'coin' ? COIN_MM : CARD_MM;
   const px = draft ?? scale;
-  function openFit(m) { setDraft(scale); setMode(m); }
+  const pxMax = mode === 'coin' ? 9 : 7.5;
+  const tooSmall = scale > 9; // 브라우저를 절반쯤으로 축소했다. 카드가 화면의 재는 자리보다 커서 맞출 수 없다
+  function openFit(m) { setDraft(Math.min(scale, m === 'coin' ? 9 : 7.5)); setMode(m); }
   function saveFit() {
     if (!okPxPerMm(px)) return;
     // 재던 중에 맞추면, 화면에 보이던 원의 실제 크기는 그대로이므로 잰 값을 새 배율로 바로잡는다 (시범 반지는 그림도 같이 커져서 그대로)
@@ -191,11 +193,12 @@ export default function RingTool({ children, doneLabel = '결과 보기', onDone
 
       {fitting ? (
         <div className="rt-ctl">
-          <Range id="rt-fit" label="맞출 크기" min={2} max={mode === 'card' ? 7.5 : 9} step={0.02} value={px} onChange={setDraft} text={`1mm에 ${px.toFixed(2)}픽셀`} />
+          <Range id="rt-fit" label="맞출 크기" min={2} max={pxMax} step={0.02} value={px} onChange={setDraft} text={`1mm에 ${px.toFixed(2)}픽셀`} />
           <div className="rt-btns">
-            <button type="button" className="btn" onClick={saveFit}>크기가 같아요</button>
-            <button type="button" className="btn ghost" onClick={() => setMode(mode === 'card' ? 'coin' : 'card')}>{mode === 'card' ? '500원으로' : '카드로'}</button>
+            <button type="button" className="btn" onClick={saveFit} disabled={tooSmall}>크기가 같아요</button>
+            <button type="button" className="btn ghost" onClick={() => { const m = mode === 'card' ? 'coin' : 'card'; setDraft(Math.min(px, m === 'coin' ? 9 : 7.5)); setMode(m); }}>{mode === 'card' ? '500원으로' : '카드로'}</button>
           </div>
+          {tooSmall ? <p className="rt-later" role="status">화면을 너무 작게 줄여 놓아서 맞출 수 없어요. 브라우저 확대를 100%로 되돌려 주세요.</p> : null}
           {cardFirst && !fitted ? <p className="rt-later">카드도 500원도 없으면 나중에 이 링크를 다시 여세요. 맞추지 않고 재면 몇 호씩 틀릴 수 있어요.</p> : null}
           {fitted || cardFirst ? null : <div className="rt-links"><button type="button" onClick={() => { setDraft(null); if (onFit) onFit(null); else setMode('measure'); }}>나중에 맞추기</button></div>}
         </div>

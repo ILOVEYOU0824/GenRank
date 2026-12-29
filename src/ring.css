@@ -9,7 +9,7 @@
 .is-ring { background: var(--bg); color: var(--ink); min-height: 100dvh; }
 /* 재는 동안: 폰 화면 전체가 까매진다 */
 .r-hero:has(.rt-dark), .is-ring:has(.rt-dark) .gnav {
-  --bg: #0b0b0c; --tile: #1c1c1e; --tile-2: #2c2c2e; --line: #3a3a3c; --ink: #f5f5f7; --ink-2: #a1a1a6;
+  --bg: #0b0b0c; --tile: #1c1c1e; --tile-2: #2c2c2e; --line: #3a3a3c; --field: #6e6e73; --ink: #f5f5f7; --ink-2: #a1a1a6;
   --accent: #f5f5f7; --accent-ink: #f5f5f7; --accent-hover: #ffffff; --accent-soft: #2c2c2e; --on-accent: #0b0b0c; --nav: #0b0b0c;
   background: var(--bg); color: var(--ink); color-scheme: dark;
 }
@@ -157,7 +157,7 @@ html:has(.rt-dark) { scroll-padding-top: 0; }
 /* 이미 물어본 AI 고르기 */
 .od-ai { display: flex; align-items: center; justify-content: space-between; gap: 14px; max-width: 560px; margin: 18px auto 0; font-size: 15px; }
 .od-ai label { flex: none; }
-.od-ai select { min-height: 48px; min-width: 0; flex: 0 1 auto; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); font: inherit; font-size: 16px; }
+.od-ai select { min-height: 48px; min-width: 0; flex: 0 1 auto; padding: 0 12px; border: 1px solid var(--field); border-radius: 12px; background: var(--bg); color: var(--ink); font: inherit; font-size: 16px; }
 .od-how { max-width: 560px; margin: 6px auto 0; }
 .r-sec .od-none { max-width: 560px; margin-inline: auto; text-align: left; }
 .r-before .od-says { margin: 24px 0 0; }

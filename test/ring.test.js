@@ -31,6 +31,9 @@ const after = (n) => new Date(Date.parse(RING_FACTS.to) + n * 7 * 86400_000).toI
 const NEXT = after(1), NEXT2 = after(2);
 beforeEach(() => resetAskSchema());
 
+/** 질문 셋(주얼리, 커플링, 웨딩 밴드)의 응답. 일부러 거꾸로 돌려준다: 순서가 아니라 질문의 slug로 읽어야 한다 */
+const three = (list) => list.map((r, i) => ({ ...r, question: { slug: [RING_QUESTION, ...PAIR_QUESTIONS.map((q) => q.slug)][i] } })).reverse();
+
 test('안지름 → 사이즈: 공식 표의 줄 그대로', () => {
   assert.deepEqual([BULGARI.length, BULGARI[10].mm, BULGARI[10].eu], [30, 51.2, 51]);
   const s = sizesOf(idOfHo(11));
@@ -117,7 +120,7 @@ test('이번 주 데이터: 주 1번만 받고, 실패하면 지난 주를 보�
   await kv.putJSON('runs:state', { week_start: NEXT, checked_at: NOW });
   await kv.putJSON(`raw:products-fashion-jewelry:${NEXT}`, { matrix: { surfaces: [{}], window: { from_week: '2026-11-29', to_week: NEXT }, rows: [{ name: '티파니', slug: 't', rank: 1, total: { mentions: 2, trials: 8 }, cells: [{ mentions: 2 }] }] } });
   const res = (text) => ({ week_start: NEXT, question: { slug: 'q', text: 'q' }, models: [{ model_id: 'a', name: 'AI 하나' }], responses: [{ model_id: 'a', response_text: text }] });
-  const body = { results: [res('반지는 사이즈를 알아야 해요.'), res('까르띠에 러브 링'), res('불가리 비제로원')] };
+  const body = { results: three([res('반지는 사이즈를 알아야 해요.'), res('까르띠에 러브 링'), res('불가리 비제로원')]) };
   const fetch = async (url) => { if (String(url).includes('/runs')) return Response.json({ runs: [{ week_start: NEXT, status: 'completed' }] }); calls += 1; return Response.json(body); };
   const deps = { kv, apiKey: 'k', fetch, now: NOW };
   const one = await getRing(deps);
@@ -148,7 +151,7 @@ test('GenRank.com이 예전에 계산한 답이라고 하면 화면에 알리고
   const get = async () => {
     await kv.putJSON('runs:state', { week_start: week, checked_at: at });
     await kv.putJSON(`raw:products-fashion-jewelry:${week}`, { matrix: { surfaces: [{}], rows: [{ name: '티파니', slug: 't', rank: 1, total: { mentions: 2, trials: 8 }, cells: [{ mentions: 2 }] }] } });
-    return getRing({ kv, apiKey: 'k', now: at, fetch: async () => { calls += 1; return Response.json({ results: [res('목걸이가 좋아요.'), res('쇼메가 좋아요.'), res('까르띠에 러브 반지가 좋아요.')] }, { headers: old ? { 'X-GenRank-Stale': old } : {} }); } });
+    return getRing({ kv, apiKey: 'k', now: at, fetch: async () => { calls += 1; return Response.json({ results: three([res('목걸이가 좋아요.'), res('쇼메가 좋아요.'), res('까르띠에 러브 반지가 좋아요.')]) }, { headers: old ? { 'X-GenRank-Stale': old } : {} }); } });
   };
   await kv.putJSON(`ringw1:${week}`, { talk: {}, pair: { answers: 12 }, rings: { love: 10 } }); // 예전 버전이 센 결과(says 없음)는 한 번 새로 받는다
   const first = await get();
@@ -166,7 +169,7 @@ test('기록이 있는 주라도 이번 주 수는 응답에서 센다', async (
   await kv.putJSON(`raw:products-fashion-jewelry:${week}`, { matrix: { surfaces: [{}], rows: [{ name: '티파니', slug: 't', rank: 1, total: { mentions: 2, trials: 8 }, cells: [{ mentions: 2 }] }] } });
   const res = (text) => ({ week_start: week, models: [{ model_id: 'a', name: '새 AI' }], responses: [{ model_id: 'a', response_text: text }] });
   let calls = 0;
-  const deps = { kv, apiKey: 'k', now: NOW, fetch: async () => { calls += 1; return Response.json({ results: [res('목걸이가 좋아요.'), res('쇼메가 좋아요.'), res('불가리 비제로원 반지는 굵은 띠가 겹친 모양이라 눈에 띄어요.')] }); } };
+  const deps = { kv, apiKey: 'k', now: NOW, fetch: async () => { calls += 1; return Response.json({ results: three([res('목걸이가 좋아요.'), res('쇼메가 좋아요.'), res('불가리 비제로원 반지는 굵은 띠가 겹친 모양이라 눈에 띄어요.')]) }); } };
   const got = await getRing(deps);
   assert.deepEqual([got.rings.n, got.rings.answers, got.rings.live, calls], [{ bzero: 1 }, 2, true, 1]);
   const was = RING_ROWS[RING_QUESTION].filter((r) => r.week === week).length;
@@ -278,8 +281,11 @@ test('질문 주소: 답 목록이 합계와 맞고, 새 주는 앞에 붙고, �
   assert.deepEqual([pairs.length, pairs.filter((r) => r.pair).length, pairs.filter((r) => r.rings?.includes('love')).length], [RING_FACTS.pair.answers, RING_FACTS.pair.both, RING_FACTS.rings.love]);
   const kv = memoryKV(() => NOW);
   const res = (t) => ({ week_start: NEXT, models: [{ model_id: 'a', name: '<i>AI' }], responses: [{ model_id: 'a', response_text: t }] });
-  const week = readWeek(NEXT, [res('반지는 호수를 모르면 어려워요. 목걸이가 무난해요.'), res('까르띠에 러브'), res('까르띠에 러브')]);
+  const week = readWeek(NEXT, three([res('반지는 호수를 모르면 어려워요. 목걸이가 무난해요.'), res('까르띠에 러브'), res('까르띠에 러브')]));
   assert.equal(week.talk.lines[0].line, '목걸이가 무난해요.');
+  const [q1, q2] = PAIR_QUESTIONS.map((q) => readWeek(NEXT, three([res('목걸이가 좋아요.'), res('까르띠에 러브'), res('티파니가 좋아요.')])).by[q.slug].rings.love ?? 0);
+  assert.deepEqual([q1, q2], [1, 0]);
+  assert.equal(readWeek(NEXT, [res('가'), res('나'), res('다')]), null); // 어느 질문의 답인지 모르면 세지 않는다
   await kv.putJSON('runs:state', { week_start: NEXT, checked_at: NOW });
   await kv.putJSON(`ringw1:${NEXT}`, week);
   const d = await getQuestion(kv, RING_QUESTION);
@@ -303,7 +309,7 @@ test('이번 주 답이 덜 왔으면 저장하지 않고 한 시간 쉬고, 받
   await kv.putJSON('ring6:latest', { week: '2026-12-20' });
   await kv.putJSON('ring6:2026-12-20', { week_start: '2026-12-20', brands: [], talk: null, whole: true });
   const res = () => ({ week_start: fresh ? week : '2026-12-20', models: [], responses: [{ model_id: 'a', response_text: '까르띠에 러브' }] });
-  const fetch = async () => { calls += 1; return Response.json({ results: [res(), res(), res()] }); };
+  const fetch = async () => { calls += 1; return Response.json({ results: three([res(), res(), res()]) }); };
   const deps = { kv, apiKey: 'k', fetch, now: NOW };
   assert.equal((await getRing(deps)).week_start, '2026-12-20'); // 예전 저장본을 보여 준다
   assert.equal(await kv.getJSON(`ringw1:${week}`), null);
@@ -433,7 +439,7 @@ test('새 주 답을 세어 합계에 더한다. 같은 주를 두 번 세지 �
   const fetch = async (url) => {
     if (String(url).includes('/runs')) return Response.json({ runs: [{ week_start: week, status: 'completed' }] });
     asked.push(new URL(url).searchParams.get('slugs').split(',').length);
-    return Response.json({ results: [answer('반지는 사이즈를 알아야 해요.'), answer('까르띠에 러브와 트리니티가 인기예요.'), answer('티파니가 좋아요.')] });
+    return Response.json({ results: three([answer('반지는 사이즈를 알아야 해요.'), answer('까르띠에 러브와 트리니티가 인기예요.'), answer('티파니가 좋아요.')]) });
   };
   const got = await getRing({ kv, apiKey: 'k', fetch, now: NOW });
   assert.deepEqual(asked, [3]);

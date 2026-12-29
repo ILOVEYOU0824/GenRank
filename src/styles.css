@@ -10,6 +10,7 @@
   --tile: #f5f5f7;
   --tile-2: #e8e8ed;
   --line: #d2d2d7;
+  --field: #86868b; /* 입력칸 테두리: 바탕과 3:1 이상 */
   --ink: #1d1d1f;
   --ink-2: #6e6e73;
   --accent: #c4301f;      /* 버튼 바탕 (흰 글자 5.5:1) */
@@ -34,6 +35,7 @@
     --tile: #1c1c1e;
     --tile-2: #2c2c2e;
     --line: #3a3a3c;
+    --field: #6e6e73;
     --ink: #f5f5f7;
     --ink-2: #a1a1a6;
     --accent: #cf3a2c;
@@ -223,7 +225,7 @@ main { display: block; }
 .odds-ctl > div { min-width: 0; }
 .odds-ctl label, .odds-lb { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 700; }
 .odds-ctl .picker-select { background: var(--bg); font-size: 16px; }
-.odds-step { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; height: 48px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); text-align: center; }
+.odds-step { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; height: 48px; border: 1px solid var(--field); border-radius: 14px; background: var(--bg); text-align: center; }
 .odds-step output { font-size: 17px; font-weight: 700; white-space: nowrap; }
 .odds-step button { height: 46px; padding: 0; border: 0; background: none; color: var(--accent-ink); display: grid; place-items: center; cursor: pointer; }
 .odds-step button:disabled { color: var(--line); cursor: default; }
@@ -389,7 +391,7 @@ main { display: block; }
 /* 내가 고른 브랜드는? */
 .pick-body { padding: 0 var(--gutter); margin-top: 22px; max-width: 760px; }
 .pick-q {
-  width: 100%; box-sizing: border-box; min-height: 48px; padding: 0 18px; border-radius: 14px; border: 1px solid var(--line);
+  width: 100%; box-sizing: border-box; min-height: 48px; padding: 0 18px; border-radius: 14px; border: 1px solid var(--field);
   background: var(--bg); color: var(--ink); font: inherit; font-size: 16px;
 }
 .pick-q::placeholder { color: var(--ink-2); opacity: 1; }
@@ -607,7 +609,7 @@ main { display: block; }
 .sheet-head h2 { font-size: 24px; font-weight: 700; }
 .x { min-height: 44px; padding: 0 16px; border-radius: 99px; border: 0; background: var(--tile); color: var(--ink); cursor: pointer; font-weight: 600; font-size: 14px; }
 .picker { display: block; font-size: 14px; font-weight: 600; color: var(--ink-2); margin: 18px 0 8px; }
-.picker-select { width: 100%; min-height: 48px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--tile); font: inherit; font-size: 17px; color: var(--ink); }
+.picker-select { width: 100%; min-height: 48px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--field); background: var(--tile); font: inherit; font-size: 17px; color: var(--ink); }
 .story-preview { margin: 18px auto 14px; width: min(230px, 66%); }
 .story-preview img { display: block; width: 100%; height: auto; border-radius: 16px; box-shadow: var(--shadow); }
 .sheet-btns { flex-wrap: nowrap; }
