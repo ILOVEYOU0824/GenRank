@@ -79,7 +79,7 @@ GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작. 마감 2027-0
 - 데이터: lib/ring-data.js(`/api/ring`, `ring7:{week}`, 배포 직후엔 예전 `ring6`을 보여 줌). 브랜드는 `raw:` matrix만, 질문 셋(주얼리·커플링·웨딩 밴드)만 주 1번 3건 새로 받음. 읽은 답은 `ringw1:{week}`(400일)에 두고 다시 받지 않음(`says`가 없는 예전 형식만 한 번 새로 받음).
   - `/questions/results`는 일요일에 측정 중인 다음 주 답을 먼저 준다. `/runs`의 측정이 끝난 주와 셋 다 같을 때만 쓴다(readWeek, lib/ring-count.js). 다르면 한 시간 쉼. 모든 주를 응답에서 세고(지난 주는 fillPast가 /questions/{slug}/results?week=로 한 번에 한 주, 주마다 한 번, 일요일 제외), ring-rows.js 기록은 아직 못 받은 주와 이번 주 응답을 못 받았을 때(rings.live=false, 1시간)만 쓴다
   - 새 주는 ring-facts.js 합계에 더함(sumFacts, 빠진 주는 화면에 적음). 편수마다 그 질문의 링크를 따로 단다(ringSource). AI마다 센 수는 facts.ai, 첫 화면과 잰 결과의 AI 고르기(askedAIs, 고른 값이 결과까지 이어짐)에 씀. 그 AI가 표 있는 반지를 말하지 않았으면 모든 AI로 보여 준다. talkTitle은 센 결과에 따라 바뀜. 화면 조각은 lib/ring-html.js 한곳(첫 HTML의 data-slot과 React가 같이 씀)
-- 반지 이름: lib/ring-lines.js(11개, 브랜드까지 맞을 때만 셈). 잰 결과(orderList·orderBlock)는 이 편수 순서, 최대 5개. 공식 표가 없는 반지는 숫자 없이 이름만
+- 반지 이름: lib/ring-lines.js(11개. 러브·트리니티·밀그레인·T는 브랜드까지 맞을 때만, 나머지는 이름으로 셈). 잰 결과(orderList·orderBlock)는 이 편수 순서, 최대 5개. 공식 표가 없는 반지는 숫자 없이 이름만
 - 질문 주소 `/q/{slug}` 3개(questionBlock, /api/ringq): 센 답을 하나씩. lib/ring-rows.js는 서버에서만 import(화면 번들에 넣지 않음)
 - 말하기: "AI는 반지 말고 목걸이를 권해요"처럼 뭉뚱그리지 않고 "72편 중 42편"으로. 0편을 말할 때는 질문이 사이즈·재는 법을 묻지 않았다고 같이 적음
 - 재는 순서: 첫 장면(intro, 폰 위의 반지 phone-gap.webp가 걷히며 phone-fit.webp) → 바로 재기 → 처음이면 결과에서 카드로 바로잡기(친구 부탁 화면만 카드 먼저, cardFirst). 그림(public/img의 phone-*, bands, dish, box, ring)은 scripts/pictures/render.py(Blender) → export.mjs로 만든다. ring.webp는 한 변 30mm, 안지름 17.3mm 비율을 지킨다(시범 재기에 그대로 씀). og도 이 그림을 쓴다

@@ -4,7 +4,7 @@ import { overlapLevel, RISK_TEXT, weekLabel } from './lib.js';
 
 const W = 1080, H = 1920;
 const C = { bg: '#f5f5f7', card: '#ffffff', line: '#e8e8ed', ink: '#1d1d1f', ink2: '#6e6e73', accent: '#c4301f', accentInk: '#b42a1f', accentSoft: '#fdeceb', green: '#1e7a39', greenSoft: '#e4f3e8', blue: '#0066cc' };
-const FONT = '"Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+const FONT = '"Gift Sans", "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
 const RISK_COLOR = { very_high: [C.accent, '#fff'], high: [C.accentSoft, C.accentInk], medium: [C.line, C.ink], low: [C.greenSoft, C.green] };
 export const GROUP_TEXT = { pick: '내가 고른 브랜드', safe: '겹침 주의 브랜드', rising: '요즘 뜨는 브랜드', hidden: '아는 사람만 아는 브랜드' };
 
@@ -49,7 +49,7 @@ export async function makeStory({ label, card, group, surfaces, week, alternativ
   const lv = overlapLevel(cov) ?? 'medium';
   const allText = `${label}${card.name}${RISK_TEXT[lv]}${alternatives.join('')}0123456789AI곳중답변에등장이번주위최근번언급출처측정덜흔한대안빼둔반지선물겹침내품질평가아님기준횟수속요즘뜨는아는사람만브랜드고른`;
   if (document.fonts?.load) {
-    await Promise.all([400, 600, 700, 800, 900].map((w) => document.fonts.load(`${w} 40px "Pretendard Variable"`, allText).catch(() => {})));
+    await Promise.all([500, 600, 700, 800].map((w) => document.fonts.load(`${w} 40px "Gift Sans", "Pretendard Variable"`, allText).catch(() => {})));
   }
   const cv = document.createElement('canvas');
   cv.width = W; cv.height = H;
@@ -60,14 +60,14 @@ export async function makeStory({ label, card, group, surfaces, week, alternativ
   ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
 
   const X = 90, MAXW = W - 180;
-  let y = 190;
+  let y = 150;
   font(700, 40); ctx.fillStyle = C.accentInk; ctx.textBaseline = 'alphabetic';
   ctx.fillText('빼 둔 반지', X, y);
   font(500, 40); ctx.fillStyle = C.ink2;
   ctx.fillText(`내 ${label} 선물`, X + ctx.measureText('빼 둔 반지').width + 80, y);
 
   // 카드 (높이는 내용에 맞춤)
-  const cardTop = 250;
+  const cardTop = 210;
   font(800, 96);
   const nameLines = wrap(ctx, card.name, MAXW - 60).slice(0, 3);
   const cardH = 900 + (nameLines.length - 1) * 112;
@@ -110,12 +110,14 @@ export async function makeStory({ label, card, group, surfaces, week, alternativ
   // 대안
   let bottom = cardTop + cardH;
   if (alternatives.length) {
-    const ay = cardTop + cardH + 60;
-    bottom = ay + 200;
-    ctx.fillStyle = C.card; rr(ctx, 60, ay, W - 120, 200, 44); ctx.fill();
+    const ay = cardTop + cardH + 40;
+    font(800, 46);
+    const alt = wrap(ctx, alternatives.join(' · '), MAXW - 20).slice(0, 2);
+    const ah = 144 + alt.length * 56; // 두 줄이면 칸도 한 줄만큼 높인다
+    bottom = ay + ah;
+    ctx.fillStyle = C.card; rr(ctx, 60, ay, W - 120, ah, 44); ctx.fill();
     font(700, 38); ctx.fillStyle = C.blue; ctx.fillText('덜 흔한 대안', X + 10, ay + 72);
     font(800, 46); ctx.fillStyle = C.ink;
-    const alt = wrap(ctx, alternatives.join(' · '), MAXW - 20).slice(0, 2);
     alt.forEach((l, i) => ctx.fillText(l, X + 10, ay + 138 + i * 56));
   }
 
