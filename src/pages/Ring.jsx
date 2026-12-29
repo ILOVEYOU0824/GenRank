@@ -70,7 +70,7 @@ function MissedResult({ runs, data, onDemo, onAgain }) {
 }
 
 /** 시범 반지를 맞게 쟀거나 한 호 차이로 쟀을 때 */
-const hitLine = (ho, guess, got) => (got !== ho ? `정답 ${ho}호. ${guess ? `눈으로 ${guess}호, ` : ''}재서 ${got}호였어요.` : !guess ? `정답 ${ho}호. 맞게 쟀어요.` : guess === ho ? `정답 ${ho}호. 눈으로도, 재서도 맞았어요.` : `정답 ${ho}호. 눈으로는 ${guess}호였는데, 재니까 맞았어요.`);
+const hitLine = (ho, guess, got) => (got !== ho ? `시범 반지 정답 ${ho}호. ${guess ? `눈으로 ${guess}호, ` : ''}재서 ${got}호였어요.` : !guess ? `시범 반지 정답 ${ho}호. 맞게 쟀어요.` : guess === ho ? `시범 반지 정답 ${ho}호. 눈으로도, 재서도 맞았어요.` : `시범 반지 정답 ${ho}호. 눈으로는 ${guess}호였는데, 재니까 맞았어요.`);
 
 function Result({ runs, api, ai, onAi, onAgain, isSaved, onSaved, toast, day }) {
   const id = sizeOf(runs);
@@ -124,14 +124,14 @@ function Result({ runs, api, ai, onAi, onAgain, isSaved, onSaved, toast, day }) 
         <AskedAI id="od-ai" label="물어본 AI만 보기" data={data} ai={ai} onAi={onAi} />
       </section>
       <section className="r-sec r-before" aria-labelledby="bf-h">
-        <h2 id="bf-h" className="sec-title">주문하기 전에.</h2>
-        <fieldset className="r-finger">
+        <h2 id="bf-h" className="sec-title">{demo ? '이 숫자의 근거.' : '주문하기 전에.'}</h2>
+        {demo ? null : <><fieldset className="r-finger">
           <legend>어느 손가락에 끼던 반지인가요?</legend>
           <div className="seg">{Object.entries(FINGERS).map(([k, t]) => <button type="button" key={k} aria-pressed={finger === k} onClick={() => setFinger(k)}>{t}</button>)}</div>
         </fieldset>
         <p className="r-note">{fingerNote[finger ?? 'none']} 폭이 넓은 반지는 더 끼어요.</p>
-        <p className="r-note">화면으로 잰 값이라 {Math.max(1, s.ho - 1)}호나 {s.ho + 1}호일 수도 있어요. 교환되는지 먼저 물어보세요.{demo ? null : <> <button type="button" className="linkish" onClick={onAgain}>한 번 더 재기</button> <button type="button" className="linkish" onClick={() => copy(memoText(s, finger))}>모든 브랜드 숫자 복사</button></>}</p>
-        <div dangerouslySetInnerHTML={{ __html: saysBlock(ring, data) + storesBlock() + orderNote(s, data, '', by) }} />
+        <p className="r-note">화면으로 잰 값이라 {Math.max(1, s.ho - 1)}호나 {s.ho + 1}호일 수도 있어요. 교환되는지 먼저 물어보세요. <button type="button" className="linkish" onClick={onAgain}>한 번 더 재기</button> <button type="button" className="linkish" onClick={() => copy(memoText(s, finger))}>모든 브랜드 숫자 복사</button></p></>}
+        <div dangerouslySetInnerHTML={{ __html: saysBlock(ring, data) + (demo ? '' : storesBlock()) + orderNote(s, data, demo ? '시범 반지로 잰 숫자예요. ' : '', by) }} />
       </section>
       {day}
     </>
@@ -174,6 +174,7 @@ function dayLine(day) {
   return `우리 기념일까지 ${left}일 남았어요. ${left > LEAD_DAYS ? `${koDay(by)}까지 주문하면 안 맞을 때 교환할 시간이 있어요.` : '안 맞으면 교환할 시간이 짧으니 지금 주문하세요.'}`;
 }
 /** 저장할 때 고른 반지 → '까르띠에 러브 52' */
+const pageHo = (id) => Math.min(HO_PAGES.at(-1), Math.max(HO_PAGES[0], sizesOf(id).ho));
 const ringName = (r) => { const x = ringsFor(sizesOf(r.id), { [r.ring]: 1 })[0]; return x ? `${x.name}${x.num ? ` ${x.num}` : ''}` : ''; };
 
 export default function Ring() {
@@ -193,9 +194,10 @@ export default function Ring() {
     setMine({ rings: savedRings(), asks: myAsks(), days: ringDays(Date.now()), day: savedDay(kstDay(Date.now())) });
     setTuned(!!savedScale());
     const kept = savedRings()[0];
-    if (kept) setPick(Math.min(HO_PAGES.at(-1), Math.max(HO_PAGES[0], sizesOf(kept.id).ho))); // 저장한 호수에서 이어서
+    if (kept) setPick(pageHo(kept.id)); // 저장한 호수에서 이어서
   }, [runs, round]);
   const [pick, setPick] = useState(START_HO); // 재기 전에 밀어 보는 호수
+  const [look, setLook] = useState(null); // 저장한 호수 중 숫자를 펼쳐 본 것
   const [ai, setAi] = useState(''); // 이미 물어본 AI. 재기 전에 고르면 결과까지 이어진다
   const last = runs.at(-1);
   useEffect(() => { const rest = savedRough(), old = rest.length ? rest : savedLast(); if (old.length && new URLSearchParams(window.location.search).get('demo') !== 'ring') setRuns(old); }, []);
@@ -204,7 +206,9 @@ export default function Ring() {
   const measured = runs.length > 0 && !rough;
   useEffect(() => { if (last && !last.demo) { saveRough(rough ? runs : []); saveLast(rough ? [] : runs); } }, [runs]); // eslint-disable-line react-hooks/exhaustive-deps
   const drop = () => { saveRough([]); saveLast([]); setTry(false); setRuns([]); setRound(0); setWiped((n) => n + 1); window.scrollTo(0, 0); focusOn('rt-copy'); };
-  const s = sizesOf(measured ? sizeOf(runs) : pick === START_HO ? START_MM : idOfHo(pick));
+  // 저장한 호수에 맞춰져 있는 동안은 그때 잰 안지름으로. 호수의 대표값으로 하면 저장한 숫자와 하나 어긋날 수 있다
+  const keptId = mine.rings.length && pageHo(mine.rings[0].id) === pick ? mine.rings[0].id : 0;
+  const s = sizesOf(measured ? sizeOf(runs) : keptId || (pick === START_HO ? START_MM : idOfHo(pick)));
 
   function done(mm, info) {
     // 시범으로 잰 값, 화면 크기를 다시 맞추기 전에 잰 값은 섞지 않는다
@@ -233,7 +237,8 @@ export default function Ring() {
     if (!runs.length) { setRound(0); if (px) toast('화면 크기를 맞췄어요'); focusOn('rt-copy'); return; } // 반지 없이 미리 맞추러 왔다
     if (!px) { showResult(); return; }
     const next = runs.map((r) => refit({ ...r, scale: scaleAt(r.scale, r.dpr, window.devicePixelRatio) }, px)); // 잰 뒤에 브라우저나 폰의 화면 배율이 바뀌었을 수 있다
-    if (next.every(Boolean)) { setRuns(next); showResult(); } else { saveRough([]); saveLast([]); setRuns([]); toast('화면 크기를 맞췄어요. 반지를 한 번만 다시 재 주세요'); }
+    if (next.every(Boolean)) { setRuns(next); if (!next.at(-1).demo) setRound(0); showResult(); } // 위의 재기 화면이 '아직 재기 전'으로 돌아가지 않고 잰 호수를 말하게
+    else { saveRough([]); saveLast([]); setRuns([]); toast('화면 크기를 맞췄어요. 반지를 한 번만 다시 재 주세요'); }
   }
   function again(demo = false) {
     if (runs.at(-1)?.demo) setRuns([]);
@@ -242,11 +247,13 @@ export default function Ring() {
     window.scrollTo(0, 0);
   }
 
+  const lookRing = mine.rings.find((r) => r.at === look);
   const saved = mine.rings.length || mine.day ? (
     <section className="r-sec r-keep" id="keep" aria-labelledby="keep-h">
       <h2 id="keep-h" className="sec-title">{mine.rings.length ? '저장한 호수.' : '적어 둔 기념일.'}</h2>
       {mine.day ? <p className="r-sub">{dayLine(mine.day)}</p> : null}
-      <ul className="r-saved">{mine.rings.map((r) => <li key={r.at}><a className="num" href={`/ring/${Math.min(25, Math.max(5, sizesOf(r.id).ho))}`}>{sizesOf(r.id).ho}호</a><span>{FINGERS[r.finger] && r.finger !== 'unknown' ? `${FINGERS[r.finger]} ` : ''}반지{ringName(r) ? `, ${ringName(r)}` : ''}, {shortDate(kstDay(r.at))}에 잼</span></li>)}</ul>
+      <ul className="r-saved">{mine.rings.map((r) => <li key={r.at}><button type="button" className="num" aria-expanded={look === r.at} aria-controls="kept-nums" onClick={() => setLook(look === r.at ? null : r.at)}>{sizesOf(r.id).ho}호</button><span>{FINGERS[r.finger] && r.finger !== 'unknown' ? `${FINGERS[r.finger]} ` : ''}반지{ringName(r) ? `, ${ringName(r)}` : ''}, {shortDate(kstDay(r.at))}에 잼</span></li>)}</ul>
+      <div id="kept-nums" className="r-kept">{lookRing ? <div dangerouslySetInnerHTML={{ __html: orderBlock(sizesOf(lookRing.id), api.data, '', 'kept') }} /> : null}</div>
       {mine.rings.length && api.data?.rings ? <p className="r-note" dangerouslySetInnerHTML={{ __html: `${keptLine(mine.rings[0], api.data) || weekLine(s, api.data)} ${pairSource(api.data)}` }} /> : null}
       {mine.rings.length ? <div className="r-says" dangerouslySetInnerHTML={{ __html: saysBlock({ id: mine.rings[0].ring }, api.data) }} /> : null}
       <p className="r-note">{mine.rings.length ? '호수를 누르면 반지마다 몇인지 보여요. ' : ''}이 폰에만 있어요. 오래 안 열면 브라우저가 지울 수 있으니 숫자를 따로 적어 두세요. <button type="button" className="linkish" onClick={() => { clearRings(); setMine((m) => ({ ...m, rings: [], day: null })); dropAsks(); setTimeout(() => document.getElementById('sz-h')?.focus(), 60); }}>{mine.asks.length ? '부탁한 링크까지 모두 지우기' : '모두 지우기'}</button></p>
@@ -256,7 +263,7 @@ export default function Ring() {
   // 이 호수면 반지마다 몇인지. 재기 전에는 첫 장면 바로 아래에서 밀어 보고, 잰 뒤에는 결과 아래에서 눈금자로 본다
   const sizes = (
     <section className="r-sec" aria-labelledby="sz-h">
-      <h2 id="sz-h" className="sec-title" tabIndex={-1}>{measured ? `${s.ho}호 반지, 브랜드마다 숫자가 달라요.` : `${s.ho}호라면, AI가 말한 반지는 이 숫자예요.`}</h2>
+      <h2 id="sz-h" className="sec-title" tabIndex={-1}>{measured ? `${s.ho}호 반지, 브랜드마다 숫자가 달라요.` : `${keptId ? '저장한 ' : ''}${s.ho}호라면, AI가 말한 반지는 이 숫자예요.`}</h2>
       {measured ? <p className="r-sub">빨간 줄에 걸린 숫자가 그 브랜드에서 부르는 사이즈예요.</p> : (
         <>
           <p className="r-sub">호수를 밀어 보세요. 같은 까르띠에라도 러브와 트리니티는 숫자가 2~3 달라요.</p>

@@ -364,8 +364,10 @@ html:has(.rt-dark) { scroll-padding-top: 0; overscroll-behavior: none; }
 .r-saved { justify-content: center; }
 .r-says .tk-lines { margin-top: 24px; text-align: center; }
 .r-saved li, .r-days li { display: flex; align-items: baseline; gap: 12px; }
-.r-saved a { font-size: 28px; font-weight: 700; min-width: 2.2em; min-height: 44px; color: var(--ink); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+.r-saved button { padding: 0; border: 0; background: none; text-align: left; cursor: pointer; font-size: 28px; font-weight: 700; min-width: 2.2em; min-height: 44px; color: var(--ink); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
 .r-saved span { color: var(--ink-2); font-size: 15px; }
+.r-kept { max-width: 600px; margin: 0 auto; }
+.r-kept .od-head { margin-top: 20px; }
 .r-keep > .r-note { max-width: 36em; margin-inline: auto; }
 .r-keep > .r-note a { margin-right: 0; }
 .r-days { gap: 0; }
