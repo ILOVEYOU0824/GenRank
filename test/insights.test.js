@@ -122,5 +122,7 @@ test('새 주에 지난 주 답이 오면 한 달 두지 않고 다음 날 다�
     s.tick(21 * 3600_000);
     await getInsights(s.deps(), CAT);
     assert.equal(asked(s), times, week);
+    s.tick(21 * 3600_000);
+    assert.equal((await getInsights({ ...s.deps(), fetch: async () => { throw new TypeError('down'); } }, CAT)).available, true); // 다시 받지 못해도 가진 것은 보인다
   }
 });

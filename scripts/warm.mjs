@@ -64,18 +64,19 @@ async function images(key) {
 }
 
 const t0 = Date.now();
-let fetched = 0, failed = 0;
+const fetched = new Set();
+let failed = 0;
 try {
-  const queue = [...LIST]; // 실패한 종류는 맨 뒤에 한 번 더
+  const queue = [...LIST]; // 쉬는 동안 받아 보지도 못한 종류는 맨 뒤에 한 번 더. 받아 봤는데 모자란 종류까지 다시 부르면 하루 한도에 가까워진다
   for (const [n, c] of queue.entries()) {
     const g = await groups(c.key);
     const ins = g.ok ? await insights(c.key) : { ok: false, code: 'SKIPPED' };
     const img = g.ok ? await images(c.key) : { ok: false, code: 'SKIPPED' };
     const called = (g.fetched ? 1 : 0) + (ins.fetched ? 1 : 0);
-    if (!g.ok || g.behind) { if (n < LIST.length) queue.push(c); else failed++; } // 지난 주에 머문 종류도 실패로 센다
+    if (!g.ok || g.behind) { if (n < LIST.length && !g.fetched) queue.push(c); else failed++; } // 지난 주에 머문 종류도 실패로 센다
     console.log(`${String(n + 1).padStart(2)}/${queue.length} ${c.label.padEnd(8)} 세 묶음 ${g.ok ? `${g.state}${g.fetched ? ' (새로 받음)' : ''}` : `실패 ${g.code ?? g.status}`}`
       + ` | 질문·출처 ${ins.ok ? `${ins.state}${ins.fetched ? ' (새로 받음)' : ''}` : ins.code} | 사진 ${img.ok ? 'ok' : img.code}`);
-    if (called) { fetched++; await sleep(GAP_MS); }
+    if (called) { fetched.add(c.key); await sleep(GAP_MS); }
   }
 } catch (e) {
   if (!(e instanceof Stop)) throw e;
@@ -84,5 +85,5 @@ try {
 }
 // 반지 화면(질문 1건), 선물 첫 화면, 설 특집은 위에서 채운 결과를 모아 만든다
 for (const p of ['/api/ring', '/api/home', '/api/overview']) { const { status, body } = await get(p); console.log(p, status, body?.week_start ?? body?.code ?? ''); }
-console.log(`끝: 새로 받은 종류 ${fetched}개, 실패 ${failed}개, ${Math.round((Date.now() - t0) / 1000)}초`);
+console.log(`끝: 새로 받은 종류 ${fetched.size}개, 실패 ${failed}개, ${Math.round((Date.now() - t0) / 1000)}초`);
 process.exitCode = failed > 5 ? 1 : 0;
