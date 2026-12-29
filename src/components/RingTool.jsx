@@ -13,6 +13,7 @@ import { IconMinus, IconPlus } from '../icons.jsx';
 // public/img/ring.webp: 위에서 본 반지 그림(직접 만든 3D). 한 변이 30mm, 반지 안지름이 17.3mm
 const DEMO_MM = 17.3;
 const IMG_MM = 30;
+const ZOOMED = '화면이 확대돼 있어요. 두 손가락을 오므려 원래 크기로 돌려 주세요.';
 const LONGEST = '눈으로 먼저 맞혀 보세요. 화면 크기를 안 맞춰서 조금 다르게 보일 수 있어요.';
 
 /** 누르고 있기 단추. 손가락·마우스·스페이스·엔터 모두 누르는 동안만 움직인다. 누르고 있을 수 없는 음성·스위치·화면 읽기 조작(좌표 없는 click)은 한 번에 시작하고 한 번 더에 멈춘다 */
@@ -20,7 +21,11 @@ function Hold({ mm, onGrow, onEnd, disabled }) {
   const run = useRef(null);
   const now = useRef(mm);
   const [on, setOn] = useState(false); // false | 'hold' | 'tap'
-  const stop = () => { if (!run.current) return; cancelAnimationFrame(run.current); run.current = null; setOn(false); onEnd(now.current); };
+  const finger = useRef(null); // 누르기 시작한 손가락. 반지나 다른 손가락이 닿았다 떨어져도 멈추지 않게
+  const other = (e) => e?.pointerId !== undefined && e.pointerId !== finger.current;
+  const halt = () => { if (!run.current) return false; cancelAnimationFrame(run.current); run.current = null; finger.current = null; setOn(false); return true; };
+  const stop = (e) => { if (!other(e) && halt()) onEnd(now.current); };
+  const pause = (e) => { if (!other(e)) halt(); }; // 알림 같은 것이 끊었다. 손을 뗀 것이 아니니 그 크기에서 이어서 누를 수 있게 둔다
   const start = (how = 'hold') => {
     if (run.current || disabled) return;
     now.current = mm;
@@ -38,9 +43,9 @@ function Hold({ mm, onGrow, onEnd, disabled }) {
   const key = (e) => e.key === ' ' || e.key === 'Enter';
   return (
     <button type="button" className="btn rt-hold" aria-describedby="rt-how" disabled={disabled}
-      onPointerDown={(e) => { if (e.button) return; e.currentTarget.setPointerCapture?.(e.pointerId); start(); }} onPointerUp={stop} onPointerCancel={stop} onLostPointerCapture={stop}
+      onPointerDown={(e) => { if (e.button || run.current) return; e.currentTarget.setPointerCapture?.(e.pointerId); finger.current = e.pointerId; start(); }} onPointerUp={stop} onPointerCancel={pause} onLostPointerCapture={stop}
       onKeyDown={(e) => { if (key(e)) { e.preventDefault(); start(); } }} onKeyUp={(e) => { if (key(e)) { e.preventDefault(); stop(); } }} onBlur={stop} onClick={(e) => { if (e.detail === 0) { if (run.current) stop(); else start('tap'); } }} onContextMenu={(e) => e.preventDefault()}>
-      {on === 'tap' ? '사라지면 또 누르세요' : on ? '틈이 사라지면 떼세요' : '누르고 있기'}
+      {on === 'tap' ? '사라지면 또 누르세요' : on ? '틈이 사라지면 떼세요' : mm > MIN_MM ? '이어서 누르고 있기' : '누르고 있기'}
     </button>
   );
 }
@@ -51,13 +56,23 @@ function Steady({ as: Tag, longest, children, ...rest }) {
 }
 
 function Range({ id, label, value, min, max, step, onChange, text }) {
-  const nudge = (d) => onChange(Math.min(max, Math.max(min, Math.round((value + d) * 100) / 100)), true);
+  // 톡 누르면 한 칸, 누르고 있으면 계속 바뀐다. 두 번째 값은 '손을 뗐다'(화면 읽기 프로그램에는 그때만 알린다)
+  const cur = useRef(value), timer = useRef(null), long = useRef(false);
+  cur.current = value;
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const nudge = (d, end = true) => { cur.current = Math.min(max, Math.max(min, Math.round((cur.current + d) * 100) / 100)); onChange(cur.current, end); };
+  const lift = () => { clearTimeout(timer.current); if (long.current) onChange(cur.current, true); };
+  const press = (d) => ({
+    onPointerDown: (e) => { if (e.button) return; long.current = false; clearTimeout(timer.current); const tick = () => { long.current = true; nudge(d, false); timer.current = setTimeout(tick, 180); }; timer.current = setTimeout(tick, 400); },
+    onPointerUp: lift, onPointerCancel: lift, onPointerLeave: lift, onContextMenu: (e) => e.preventDefault(),
+    onClick: (e) => { const held = long.current && e.detail > 0; long.current = false; if (!held) nudge(d); },
+  });
   return (
     <div className="rt-range">
-      <button type="button" onClick={() => nudge(-step)} aria-disabled={value <= min} aria-label="조금 작게"><IconMinus /></button>
+      <button type="button" {...press(-step)} aria-disabled={value <= min} aria-label="조금 작게"><IconMinus /></button>
       <label className="sr-only" htmlFor={id}>{label}</label>
       <input id={id} type="range" min={min} max={max} step={step} value={value} aria-valuetext={text} onChange={(e) => onChange(Number(e.target.value))} />
-      <button type="button" onClick={() => nudge(step)} aria-disabled={value >= max} aria-label="조금 크게"><IconPlus /></button>
+      <button type="button" {...press(step)} aria-disabled={value >= max} aria-label="조금 크게"><IconPlus /></button>
     </div>
   );
 }
@@ -85,6 +100,25 @@ export default function RingTool({ children, doneLabel = '결과 보기', onDone
     if (!v && !intro && cardFirst) setMode('card');
     if (autoDemo && new URLSearchParams(window.location.search).get('demo') === 'ring') { setDemo(sampleRing()); setMode('measure'); }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // 두 손가락으로 벌려 확대하면 빛이 실제보다 커 보인다. 되돌릴 때까지 재지 않는다
+  const [zoomed, setZoomed] = useState(false);
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return undefined;
+    const on = () => setZoomed(vv.scale > 1.01);
+    on();
+    vv.addEventListener('resize', on);
+    return () => vv.removeEventListener('resize', on);
+  }, []);
+  // 재기 시작하면 반지가 올라가 있으니 화면이 밀리지 않게 잠근다. 재는 화면이 한눈에 다 들어올 때만, 결과로 내려가면 푼다
+  const root = useRef(null);
+  const [lock, setLock] = useState(false);
+  useEffect(() => {
+    if (!lock) return undefined;
+    const on = () => { if (window.scrollY > 40) setLock(false); };
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, [lock]);
   // 재는 화면을 연 채 브라우저를 확대하면 1mm의 픽셀 수도 따라 바꾼다
   const dpr = useRef(null);
   useEffect(() => {
@@ -116,6 +150,7 @@ export default function RingTool({ children, doneLabel = '결과 보기', onDone
   function change(v) {
     const next = clampMm(v);
     setMm(next);
+    if (root.current && window.scrollY <= 40 && root.current.getBoundingClientRect().bottom <= window.innerHeight + 2) setLock(true);
     const ho = sizesOf(next).ho;
     if (lastHo.current !== null && lastHo.current !== ho) navigator.vibrate?.(8);
     lastHo.current = ho;
@@ -172,14 +207,14 @@ export default function RingTool({ children, doneLabel = '결과 보기', onDone
   }
 
   return (
-    <div className={`rt${fitting ? ' rt-fit' : ''} rt-dark`}>
+    <div ref={root} className={`rt${fitting ? ' rt-fit' : ''} rt-dark${zoomed ? ' rt-zoomed' : lock && !fitting ? ' rt-lock' : ''}`}>
       {fitting ? (
         <div className="rt-copy" ref={copy} tabIndex={-1}>
           <h1>{mode === 'card' ? cardFirst ? '먼저, 카드로 화면 크기를 맞춰요.' : '카드로 화면 크기를 맞춰요.' : '500원 동전에 맞추세요.'}</h1>
           <p>{mode === 'card' ? '신용카드나 교통카드를 세워서 올리고, 밝은 면의 양옆이 카드와 같아질 때까지 움직이세요.' : '동전을 올리고, 밝은 원이 동전 밖으로 막 보이기 직전까지 움직이세요.'}</p>
         </div>
       ) : (
-        <div className="rt-copy" ref={copy} tabIndex={-1}><Steady as="h1" longest="반지를 빛 위에 올리세요.">{asking ? '이 반지, 몇 호 같아요?' : held ? '틈이 사라졌나요?' : quiz && demo ? '이제 재서 확인해요.' : '반지를 빛 위에 올리세요.'}</Steady><Steady as="p" id="rt-how" aria-live="polite" longest={LONGEST}>{asking ? `눈으로 먼저 맞혀 보세요. ${fitted ? '그다음에 재서 확인해요.' : '화면 크기를 안 맞춰서 조금 다르게 보일 수 있어요.'}` : held ? '아직 틈이 보이면 + 단추로, 너무 커졌으면 - 단추로 고치세요.' : tapped ? '톡 누르지 말고 계속 누르고 계세요. 빛이 커져요.' : '단추를 누르고 있다가, 안쪽의 어두운 틈이 사라지면 손을 떼세요.'}</Steady><p className="sr-only" role="status">{held ? said : ''}</p></div>
+        <div className="rt-copy" ref={copy} tabIndex={-1}><Steady as="h1" longest="반지를 빛 위에 올리세요.">{asking ? '이 반지, 몇 호 같아요?' : held ? '틈이 사라졌나요?' : quiz && demo ? '이제 재서 확인해요.' : '반지를 빛 위에 올리세요.'}</Steady><Steady as="p" id="rt-how" aria-live="polite" longest={LONGEST}>{zoomed ? ZOOMED : asking ? `눈으로 먼저 맞혀 보세요. ${fitted ? '그다음에 재서 확인해요.' : '화면 크기를 안 맞춰서 조금 다르게 보일 수 있어요.'}` : held ? '아직 틈이 보이면 + 단추로, 너무 커졌으면 - 단추로 고치세요.' : tapped ? '톡 누르지 말고 계속 누르고 계세요. 빛이 커져요.' : '단추를 누르고 있다가, 안쪽의 어두운 틈이 사라지면 손을 떼세요.'}</Steady><p className="sr-only" role="status">{held ? said : ''}</p></div>
       )}
 
       <div className="rt-stage">
@@ -195,9 +230,10 @@ export default function RingTool({ children, doneLabel = '결과 보기', onDone
         <div className="rt-ctl">
           <Range id="rt-fit" label="맞출 크기" min={2} max={pxMax} step={0.02} value={px} onChange={setDraft} text={`1mm에 ${px.toFixed(2)}픽셀`} />
           <div className="rt-btns">
-            <button type="button" className="btn" onClick={saveFit} disabled={tooSmall}>크기가 같아요</button>
+            <button type="button" className="btn" onClick={saveFit} disabled={tooSmall || zoomed}>크기가 같아요</button>
             <button type="button" className="btn ghost" onClick={() => { const m = mode === 'card' ? 'coin' : 'card'; setDraft(Math.min(px, m === 'coin' ? 9 : 7.5)); setMode(m); }}>{mode === 'card' ? '500원으로' : '카드로'}</button>
           </div>
+          {zoomed ? <p className="rt-later" role="status">{ZOOMED}</p> : null}
           {tooSmall ? <p className="rt-later" role="status">화면을 너무 작게 줄여 놓아서 맞출 수 없어요. 브라우저 확대를 100%로 되돌려 주세요.</p> : null}
           {cardFirst && !fitted ? <p className="rt-later">카드도 500원도 없으면 나중에 이 링크를 다시 여세요. 맞추지 않고 재면 몇 호씩 틀릴 수 있어요.</p> : null}
           {fitted || cardFirst ? null : <div className="rt-links"><button type="button" onClick={() => { setDraft(null); if (onFit) onFit(null); else setMode('measure'); }}>나중에 맞추기</button></div>}
@@ -208,8 +244,8 @@ export default function RingTool({ children, doneLabel = '결과 보기', onDone
           <Range id="rt-mm" label="빛의 지름" min={MIN_MM} max={MAX_MM} step={0.1} value={mm} onChange={adjust} text={`${s.ho}호, 안지름 ${mm.toFixed(1)}mm`} />
           <div className="rt-btns">
             {asking ? demo.options.map((n) => <button key={n} type="button" className="btn ghost num" onClick={() => setGuess(n)}>{n}호</button>) : <>{held
-              ? <button key="done" ref={doneBtn} type="button" className="btn" disabled={busy} onClick={(e) => { if (e.detail && performance.now() - letGo.current < 500) return; onDone(mm, { demo: demo ? demo.mm : null, guess: demo ? guess ?? null : null, fitted, scale }); }}>{doneLabel}</button>
-              : <Hold key="hold" mm={mm} onGrow={change} onEnd={release} disabled={busy} />}
+              ? <button key="done" ref={doneBtn} type="button" className="btn" disabled={busy || zoomed} onClick={(e) => { if (e.detail && performance.now() - letGo.current < 500) return; setLock(false); onDone(mm, { demo: demo ? demo.mm : null, guess: demo ? guess ?? null : null, fitted, scale }); }}>{doneLabel}</button>
+              : <Hold key="hold" mm={mm} onGrow={change} onEnd={release} disabled={busy || zoomed} />}
             {onHide ? <button type="button" className="btn ghost" onClick={onHide}>가리기</button> : null}</>}
           </div>
           <div className="rt-links">

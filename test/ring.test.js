@@ -1,6 +1,6 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { BRANDS, BULGARI, HO_PAGES, MAX_MM, MIN_MM, RULER_MM, TIFFANY, cartierSpan, growBy, idOfHo, memoText, middle, okPxPerMm, refit, rulerOf, sampleRing, scaleAt, sizesOf } from '../lib/ring.js';
 import { brandNums, brandPageBlock, askedAIs, freshLine, keptLine, orderBlock, orderNote, orderRings, priceUrl, ringSource, rowSaid, saysBlock, shareQuatre, shareTry, quatreBlock, questionBlock, pairBlock, rulerBlock, sizesBlock, tableGaps, talkBlock, talkTitle, weekLine } from '../lib/ring-html.js';
@@ -504,4 +504,19 @@ test('이번 주에 달라진 것: 지난주 수와 견주고, 새로 나온 반
   assert.equal(line, '이번 주 답 12편에서는 까르띠에 러브가 10편으로 가장 많았어요(지난주는 12편 중 8편). 지난주에 없다가 나온 반지는 불가리 세르펜티예요.');
   assert.equal(weekLine(s, null), '');
   assert.ok(!weekLine(s, { rings: { answers: 12, n: { love: 10 } } }).includes('지난주'));
+});
+
+test('화면 코드에 iOS 16.3 이하가 못 읽는 정규식이 없다: 하나만 있어도 화면이 아예 뜨지 않는다', () => {
+  const seen = new Set();
+  const visit = (url) => {
+    if (seen.has(url.href)) return;
+    seen.add(url.href);
+    const code = readFileSync(url, 'utf8');
+    assert.ok(!/\(\?<[!=]/.test(code), url.pathname);
+    for (const [, to] of code.matchAll(/(?:from|import\()\s*'(\.[^']+\.jsx?)'/g)) visit(new URL(to, url));
+  };
+  visit(new URL('../src/main.jsx', import.meta.url));
+  assert.ok(seen.size > 30);
+  assert.deepEqual(['티파니 T 트루', '티파니T1', '티파니의 (T) 와이어'].map((x) => readRings(x).includes('t')), [true, true, false]);
+  assert.ok(!readRings('티파니 gift 투').includes('t'));
 });

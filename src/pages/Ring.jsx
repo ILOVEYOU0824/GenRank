@@ -12,7 +12,7 @@ import RingTool from '../components/RingTool.jsx';
 import Cover from '../components/Cover.jsx';
 import AskStart from '../components/AskStart.jsx';
 import { shareLink, useToast } from '../components/Share.jsx';
-import { addRing, clearAsks, clearRings, myAsks, saveDay, savedDay, savedRings, savedRough, savedScale, saveRough } from '../ring-store.js';
+import { addRing, clearAsks, clearRings, myAsks, saveDay, savedDay, savedRings, savedLast, savedRough, savedScale, saveLast, saveRough } from '../ring-store.js';
 
 export const RING_TITLE = '빼 둔 반지 | 상대 몰래 반지 호수 재기';
 const START_HO = sizesOf(START_MM).ho;
@@ -195,12 +195,12 @@ export default function Ring() {
   const [pick, setPick] = useState(START_HO); // 재기 전에 밀어 보는 호수
   const [ai, setAi] = useState(''); // 이미 물어본 AI. 재기 전에 고르면 결과까지 이어진다
   const last = runs.at(-1);
-  useEffect(() => { const old = savedRough(); if (old.length && new URLSearchParams(window.location.search).get('demo') !== 'ring') setRuns(old); }, []);
+  useEffect(() => { const rest = savedRough(), old = rest.length ? rest : savedLast(); if (old.length && new URLSearchParams(window.location.search).get('demo') !== 'ring') setRuns(old); }, []);
   const rough = !!last && !last.demo && !last.fitted; // 화면 크기를 안 맞춘 값은 주문에 쓰지 않게
   const missed = isMissed(runs);
   const measured = runs.length > 0 && !rough;
-  useEffect(() => { if (last && !last.demo) saveRough(rough ? runs : []); }, [runs]); // eslint-disable-line react-hooks/exhaustive-deps
-  const drop = () => { saveRough([]); setTry(false); setRuns([]); setRound(0); setWiped((n) => n + 1); window.scrollTo(0, 0); };
+  useEffect(() => { if (last && !last.demo) { saveRough(rough ? runs : []); saveLast(rough ? [] : runs); } }, [runs]); // eslint-disable-line react-hooks/exhaustive-deps
+  const drop = () => { saveRough([]); saveLast([]); setTry(false); setRuns([]); setRound(0); setWiped((n) => n + 1); window.scrollTo(0, 0); };
   const s = sizesOf(measured ? sizeOf(runs) : pick === START_HO ? START_MM : idOfHo(pick));
 
   function done(mm, info) {
@@ -220,7 +220,7 @@ export default function Ring() {
     if (!runs.length) { setRound(0); if (px) toast('화면 크기를 맞췄어요'); return; } // 반지 없이 미리 맞추러 왔다
     if (!px) { showResult(); return; }
     const next = runs.map((r) => refit(r, px));
-    if (next.every(Boolean)) { setRuns(next); showResult(); } else { saveRough([]); setRuns([]); toast('화면 크기를 맞췄어요. 반지를 한 번만 다시 재 주세요'); }
+    if (next.every(Boolean)) { setRuns(next); showResult(); } else { saveRough([]); saveLast([]); setRuns([]); toast('화면 크기를 맞췄어요. 반지를 한 번만 다시 재 주세요'); }
   }
   function again(demo = false) {
     if (runs.at(-1)?.demo) setRuns([]);
@@ -285,7 +285,7 @@ export default function Ring() {
         <RingTool key={`${wiped}-${round}`} quiz intro={round === 0} autoDemo={round === 0} startDemo={tryDemo && !fix} onFit={fix ? fixed : null} fitWith={fix || 'card'} onDone={done} onHide={() => setCover(true)}>
           <div className="rt-copy">
             <h1>상대 몰래, 반지 호수 재기.</h1>
-            {rough ? <p>{sizesOf(middle(runs.map((r) => r.mm))).ho}호쯤으로 잰 값이 남아 있어요. <a href="#result">바로잡기</a></p> : mine.rings.length ? <p>지난번에 잰 {sizesOf(mine.rings[0].id).ho}호가 있어요.{mine.day ? ` 우리 기념일까지 ${daysLeft(mine.day)}일 남았어요.` : ''} <a href="#keep">다시 보기</a></p> : mine.day ? <p>우리 기념일까지 {daysLeft(mine.day)}일 남았어요. 반지가 보이면 지금 재세요.</p> : <p><span>빼 둔 반지를 폰에 올려 재면,</span> <span>AI가 말한 반지를 몇으로 주문할지 나와요.</span></p>}
+            {rough ? <p>{sizesOf(middle(runs.map((r) => r.mm))).ho}호쯤으로 잰 값이 남아 있어요. <a href="#result">바로잡기</a></p> : last && !last.demo ? <p>{s.ho}호로 잰 값이 남아 있어요. <a href="#result">다시 보기</a> <button type="button" className="linkish" onClick={drop}>지우기</button></p> : mine.rings.length ? <p>지난번에 잰 {sizesOf(mine.rings[0].id).ho}호가 있어요.{mine.day ? ` 우리 기념일까지 ${daysLeft(mine.day)}일 남았어요.` : ''} <a href="#keep">다시 보기</a></p> : mine.day ? <p>우리 기념일까지 {daysLeft(mine.day)}일 남았어요. 반지가 보이면 지금 재세요.</p> : <p><span>빼 둔 반지를 폰에 올려 재면,</span> <span>AI가 말한 반지를 몇으로 주문할지 나와요.</span></p>}
           </div>
         </RingTool>
         <figure className="r-qr"><img src="/img/qr.svg" width="132" height="132" alt="이 주소를 폰으로 여는 QR 코드" loading="lazy" /><figcaption>반지는 폰 화면에 올려 재세요.</figcaption></figure>

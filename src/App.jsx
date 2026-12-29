@@ -1,16 +1,11 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { usePath, onLinkClick } from './lib.js';
 import { catalogBySlug } from '../lib/catalog.js';
-import Home from './pages/Home.jsx';
+import { loadPage, ready } from './pages.js';
 import Ring, { RingBrand, RingQuestion, RingSize } from './pages/Ring.jsx';
 import Ask from './pages/Ask.jsx';
 import { BRANDS, HO_PAGES } from '../lib/ring.js';
 import { QUESTIONS } from '../lib/ring-question.js';
-import Result from './pages/Result.jsx';
-import How from './pages/How.jsx';
-import { LocalIndex, LocalResult } from './pages/Local.jsx';
-import Seollal from './pages/Seollal.jsx';
-import Room from './pages/Room.jsx';
 import { LogoRing } from './icons.jsx';
 
 function NotFound() {
@@ -24,10 +19,22 @@ function NotFound() {
   );
 }
 
-export default function App({ initialPath }) {
-  const path = usePath(initialPath);
-  let page;
+/** 열 때 받는 화면 (pages.js). 배포가 바뀌어 예전 파일이 없으면 다시 열게 한다 */
+function Page({ name, ...props }) {
+  const [state, set] = useState(null);
+  useEffect(() => { if (!ready[name]) loadPage(name).then(() => set('ok'), () => set('fail')); }, [name]);
+  useEffect(() => { if (state === 'ok') document.getElementById(window.location.hash.slice(1))?.scrollIntoView(); }, [state]); // '/gifts#pick'처럼 자리까지 적힌 링크로 왔을 때
+  const C = ready[name];
+  if (C) return <C {...props} />;
+  if (state !== 'fail') return <section className="page-oops" aria-busy="true"><span className="sr-only" role="status">불러오는 중</span></section>;
+  return <section className="oops page-oops" role="alert"><h1>화면을 받지 못했어요.</h1><p>인터넷 연결을 확인하고 다시 열어 주세요.</p><div className="btns"><button type="button" className="btn" onClick={() => window.location.reload()}>다시 열기</button></div></section>;
+}
+
+/** 주소 → 화면. lazy는 먼저 받아야 하는 화면의 이름 */
+export function routeOf(path) {
+  let page, lazy = null;
   let kind = 'other';
+  const later = (name, props = {}) => { lazy = name; return <Page key={props.k ?? name} name={name} {...props} />; };
   const m = path.match(/^\/c\/([a-z-]+)\/?$/);
   const ho = path.match(/^\/ring\/(\d{1,2})\/?$/);
   const brand = path.match(/^\/ring\/([a-z]+)\/?$/)?.[1];
@@ -37,14 +44,20 @@ export default function App({ initialPath }) {
   else if (Object.hasOwn(BRANDS, brand ?? '')) { page = <RingBrand key={brand} table={brand} />; kind = 'ring'; }
   else if (Object.hasOwn(QUESTIONS, question ?? '')) { page = <RingQuestion key={question} slug={question} />; kind = 'ring'; }
   else if (/^\/ask\/[a-z2-9]{10}\/?$/.test(path)) { const a = path.split('/')[2]; page = <Ask key={a} id={a} />; kind = 'ring'; }
-  else if (/^\/gifts\/?$/.test(path)) { page = <Home />; kind = 'home'; }
-  else if (m && catalogBySlug(m[1])) { page = <Result key={m[1]} entry={catalogBySlug(m[1])} />; kind = 'result'; }
-  else if (path === '/how' || path === '/how/') { page = <How />; kind = 'how'; }
-  else if (/^\/local\/?$/.test(path)) { page = <LocalIndex />; kind = 'local'; }
-  else if (/^\/local\/[a-z0-9-]{1,60}\/?$/.test(path)) { const s = path.split('/')[2]; page = <LocalResult key={s} slug={s} />; kind = 'result'; }
-  else if (/^\/seollal\/?$/.test(path)) { page = <Seollal />; kind = 'seollal'; }
-  else if (/^\/room\/[a-z2-9]{10}\/?$/.test(path)) { const r = path.split('/')[2]; page = <Room key={r} id={r} />; kind = 'room'; }
+  else if (/^\/gifts\/?$/.test(path)) { page = later('Home'); kind = 'home'; }
+  else if (m && catalogBySlug(m[1])) { page = later('Result', { k: m[1], entry: catalogBySlug(m[1]) }); kind = 'result'; }
+  else if (path === '/how' || path === '/how/') { page = later('How'); kind = 'how'; }
+  else if (/^\/local\/?$/.test(path)) { page = later('LocalIndex'); kind = 'local'; }
+  else if (/^\/local\/[a-z0-9-]{1,60}\/?$/.test(path)) { const s = path.split('/')[2]; page = later('LocalResult', { k: s, slug: s }); kind = 'result'; }
+  else if (/^\/seollal\/?$/.test(path)) { page = later('Seollal'); kind = 'seollal'; }
+  else if (/^\/room\/[a-z2-9]{10}\/?$/.test(path)) { const r = path.split('/')[2]; page = later('Room', { k: r, id: r }); kind = 'room'; }
   else page = <NotFound />;
+  return { page, kind, lazy };
+}
+
+export default function App({ initialPath }) {
+  const path = usePath(initialPath);
+  const { page, kind } = routeOf(path);
 
   const ring = kind === 'ring' || kind === 'how'; // 계산 방법도 반지 이야기가 먼저다
   return (

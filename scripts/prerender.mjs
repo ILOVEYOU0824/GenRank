@@ -9,7 +9,7 @@ try {
   const mark = '<div id="root"></div>';
   if (shell.split(mark).length !== 2) throw new Error('dist/index.html에 빈 #root가 하나 있어야 해요');
   for (const [path, file] of [['/', 'dist/index.html'], ['/gifts', 'dist/gifts.html'], ['/how', 'dist/how.html']]) {
-    const html = render(path);
+    const html = await render(path);
     if (!html.includes('id="main"')) throw new Error(`${path}: 본문이 비었어요`);
     writeFileSync(file, shell.replace(mark, () => `<div id="root">${html}</div>`));
     console.log('prerender', path, `${Math.round(html.length / 1024)}KB`);
