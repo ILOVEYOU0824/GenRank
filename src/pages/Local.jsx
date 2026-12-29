@@ -116,7 +116,7 @@ export function LocalResult({ slug }) {
       {status === 'done' && data ? (
         <>
           {data.state === 'stale' ? <p className="notice" role="status">새 주 결과를 아직 준비하지 못해 <b>{weekLabel(data.week_start)}</b> 결과를 보여 드려요.</p> : null}
-          <section className="verdict" aria-label="이번 주 결론">
+          <section className="verdict" aria-label="결론">
             {top ? (
               <>
                 <p className="v-line">
@@ -131,6 +131,7 @@ export function LocalResult({ slug }) {
                 </p>
               </>
             ) : <p className="v-line"><span className="v-name">아직 AI 답변에 나온 꽃집이 없어요.</span></p>}
+            <p className="v-src">출처: <a href={data.attribution.url} target="_blank" rel="noopener">GenRank.com {region.name} 꽃집</a>, {weekLabel(data.week_start)} 측정</p>
             {entry ? <ShareBar entry={entry} toast={toast} /> : null}
           </section>
 
@@ -140,6 +141,7 @@ export function LocalResult({ slug }) {
                 <span className="badge-ico"><IconFlower /></span>
                 <h2 id="shops-h">AI들이 꼽은 꽃집.</h2>
                 <p>최근 4주 동안 AI {S}곳 중 몇 곳의 답에 한 번 이상 나왔는지 순서예요. 같으면 언급 수가 많은 순이에요.{cut ? ` ${data.shops_total}곳 중 앞 ${data.shops.length}곳만 보여 드려요.` : ''}</p>
+                <p className="v-src">출처: <a href={data.attribution.url} target="_blank" rel="noopener">GenRank.com {region.name} 꽃집</a>, {weekLabel(data.week_start)}까지 4주</p>
               </Reveal>
               <ol className="lshops">
                 {data.shops.map((s) => {
@@ -153,7 +155,7 @@ export function LocalResult({ slug }) {
                       <div className="meter-bar" role="img" aria-label={`AI ${S}곳 중 ${s.surfaces_on}곳 답변에 나옴`}>
                         {data.surfaces.map((m) => <i key={m.model_id} className={s.models.includes(m.model_id) ? 'on' : ''} title={m.name} />)}
                       </div>
-                      <p className="lshop-note"><b className="num">AI {s.surfaces_on}곳</b> 답변에 나옴 · 답변 <b className="num">{s.trials}</b>번 중 <b className="num">{s.mentions}</b>번 언급{s.this_week ? ` · 이번 주 AI ${s.this_week}곳` : ''}</p>
+                      <p className="lshop-note"><b className="num">AI {s.surfaces_on}곳</b> 답변에 나옴 · 답변 <b className="num">{s.trials}</b>번 중 <b className="num">{s.mentions}</b>번 언급{s.this_week ? ` · 마지막 주 AI ${s.this_week}곳` : ''}</p>
                       <a className="lshop-map" href={mapUrl(s.name, region.name)} target="_blank" rel="noopener">네이버 지도에서 찾기<IconOut /></a>
                     </li>
                   );
@@ -165,7 +167,7 @@ export function LocalResult({ slug }) {
           <section className="group asked" id="answers" aria-labelledby="answers-h">
             <Reveal className="group-head">
               <span className="badge-ico"><IconPin /></span>
-              <h2 id="answers-h">이번 주 AI별 답.</h2>
+              <h2 id="answers-h">AI별 답.</h2>
               <p>GenRank.com이 AI {S}곳에 똑같이 물어본 &ldquo;{data.question.text}&rdquo;의 {shortDate(data.week_start)} 주 답이에요. AI가 꼽은 순서 그대로예요.</p>
             </Reveal>
             <div className="asked-body">

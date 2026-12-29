@@ -59,7 +59,7 @@ export default function App({ initialPath }) {
   const path = usePath(initialPath);
   const { page, kind } = routeOf(path);
 
-  const ring = kind === 'ring' || kind === 'how'; // 계산 방법도 반지 이야기가 먼저다
+  const ring = ['ring', 'how', 'other'].includes(kind); // 계산 방법과 없는 주소도 반지 이야기가 먼저다
   return (
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events
     <div className={`app is-${kind}`} onClick={onLinkClick}>
@@ -79,7 +79,7 @@ export default function App({ initialPath }) {
       <footer className="footer">
         <div className="footer-in">
           <p className="footer-src">
-            출처: <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a>. 숫자는 AI 답변 속 언급 횟수이며, 품질이나 판매 순위가 아닙니다.
+            출처: <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a>. 숫자는 AI 답변 속 언급 횟수이며, 품질이나 판매 순위가 아니에요.
             GenRank.com이 특정 브랜드를 보증하지 않아요.
           </p>
           <div className="footer-row">

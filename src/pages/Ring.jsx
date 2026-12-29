@@ -310,6 +310,7 @@ export default function Ring() {
           <ul>
             <li><div><b>화면 크기</b><span>{tuned ? '맞춰 뒀어요. 바로 재면 돼요.' : '폰마다 달라서 한 번만 맞추면 돼요.'}</span></div><button type="button" className="btn ghost" onClick={() => openFix()}>{tuned ? '다시 맞추기' : '카드로 맞추기'}</button></li>
             <li><div><b>누가 오면</b><span>재다가 가리기를 누르면 장보기 메모로 바뀌어요. 완료를 누르면 돌아와요.</span></div><button type="button" className="btn ghost" onClick={() => setCover(true)}>메모 보기</button></li>
+            <li><div><b>잰 뒤에는</b><span>줄 날을 적어 두세요. 네 주 전에 알려 주는 캘린더 알림을 만들 수 있어요.</span></div></li>
           </ul>
         </section>
       )}

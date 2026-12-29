@@ -29,11 +29,11 @@ export default function How() {
       <h1>계산 방법</h1>
       <p>
         빼 둔 반지는 <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a>이 매주 AI 서비스들에게
-        실제로 묻는 추천 질문과 그 답변 집계를 가져와 씁니다. 브랜드 언급 수는 GenRank.com API 응답의 개수를 그대로 옮기고, 반지마다의 편수는 응답으로 받은 AI 답 원문을 이 서비스가 낱말 규칙으로 셉니다. 비율로 바꾸는 곳은 계산식을 아래에 적어 두었어요.
+        실제로 묻는 추천 질문과 그 답변 집계를 가져와 써요. 브랜드 언급 수는 GenRank.com API 응답의 개수를 그대로 옮기고, 반지마다의 편수는 응답으로 받은 AI 답 원문을 이 서비스가 낱말 규칙으로 세요. 비율로 바꾸는 곳은 계산식을 아래에 적어 두었어요.
       </p>
       <p className="warn">
-        <b>품질 평가가 아닙니다.</b> 편수가 많다는 것은 AI 답변에 자주 나왔다는 뜻일 뿐이에요.
-        제품이 좋거나 나쁘다는 뜻도, 많이 팔렸다는 뜻도 아닙니다.
+        <b>품질 평가가 아니에요.</b> 편수가 많다는 것은 AI 답변에 자주 나왔다는 뜻일 뿐이에요.
+        제품이 좋거나 나쁘다는 뜻도, 많이 팔렸다는 뜻도 아니에요.
       </p>
 
       <h2 id="ring">반지 호수를 어떻게 재나요</h2>
@@ -77,7 +77,7 @@ export default function How() {
       <h2>어떤 AI에게 물었나요</h2>
       {status === 'loading' ? <div className="sk" style={{ height: 230 }} aria-hidden="true" /> : surfaces ? (
         <>
-          <p>{weekLabel(data.surfaces_week)} 측정 기준, AI 서비스 {S}곳입니다. 목록은 GenRank.com이 정한 대로 매번 API에서 읽어 와요.</p>
+          <p>{weekLabel(data.surfaces_week)} 측정 기준, AI 서비스 {S}곳이에요. 목록은 GenRank.com이 정한 대로 매번 API에서 읽어 와요.</p>
           <ul>{surfaces.map((s) => <li key={s.model_id}>{s.name}</li>)}</ul>
         </>
       ) : (

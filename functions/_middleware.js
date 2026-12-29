@@ -24,8 +24,8 @@ export async function onRequest(context) {
   const kv = context.env.CACHE ? kvStore(context.env.CACHE) : null;
   const photo = m.hero && kv ? soon(heroPhoto(kv, m.hero)) : null;
   const [res, hero, first] = await Promise.all([
-    // 다른 선물 쪽 화면은 그쪽 머리말이 든 틀을 쓴다
-    own || ringPath || !context.env.ASSETS ? context.next() : context.env.ASSETS.fetch(new URL('/gifts', url)),
+    // 다른 선물 쪽 화면은 그쪽 머리말이 든 틀을 쓴다(없는 주소는 첫 화면 틀)
+    own || ringPath || m.status === 404 || !context.env.ASSETS ? context.next() : context.env.ASSETS.fetch(new URL('/gifts', url)),
     photo,
     m.status === 200 && kv ? soon(firstPage(kv, url, Date.now(), photo), FIRST_WAIT) : null,
   ]);

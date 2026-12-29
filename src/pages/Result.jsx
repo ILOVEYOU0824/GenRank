@@ -180,7 +180,7 @@ export default function Result({ entry }) {
 
           <aside className="source" aria-label="데이터 출처">
             <p className="src">출처: <a href={data.attribution.url} target="_blank" rel="noopener">GenRank.com<IconOut /></a></p>
-            <p>{weekLabel(data.week_start)} 측정. AI 답변 속 언급 횟수 기준이며 품질 평가가 아닙니다. 판매 순위나 브랜드에 대한 평가도 아니에요.</p>
+            <p>{weekLabel(data.week_start)} 측정. AI 답변 속 언급 횟수 기준이고 품질 평가가 아니에요. 판매 순위나 브랜드에 대한 평가도 아니에요.</p>
             {notes.has('BRANDS_HIDDEN') ? <p>일부 브랜드는 이 화면의 카드에서 뺐어요. 순위 숫자는 GenRank.com 그대로예요.</p> : null}
             {data.window ? <p>순위는 {shortDate(data.week_start)} 주, AI별 언급 수는 {shortDate(data.window.from_week)}~{shortDate(data.window.to_week)} 주(4주) 합계예요.</p> : null}
             {imgs.status === 'done' ? <p>카드 사진은 GenRank.com 데이터가 아니에요. 카카오 이미지 검색에서 상품 이름이 그 브랜드와 선물 종류에 맞는 쇼핑몰 사진만 쓰고, 없으면 선물 종류 아이콘을 보여 줘요. 사진 아래 사이트 이름을 누르면 원래 페이지가 열려요.</p> : null}
