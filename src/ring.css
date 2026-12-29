@@ -263,7 +263,7 @@ html:has(.rt-dark) { scroll-padding-top: 0; overscroll-behavior: none; }
 .sz-rest li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 14px; align-items: baseline; font-size: 15px; }
 .sz-rest li > a { padding: 11px 0; }
 .sz-rest li > span { color: var(--ink); font-weight: 600; }
-.sz-rest li > a:nth-child(2) { color: var(--ink-2); }
+.sz-rest li > a:nth-child(2) { color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line); }
 @media (max-width: 350px) { .sz-rest li { font-size: 14px; gap: 8px; } }
 .sz-foot { margin-top: 18px; font-size: 13px; line-height: 1.55; color: var(--ink-2); }
 .sz-foot a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }

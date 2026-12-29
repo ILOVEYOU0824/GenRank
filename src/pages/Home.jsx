@@ -58,7 +58,7 @@ export default function Home() {
         <h2 id="dates-title" className="sec-title">다가오는 선물 날.</h2>
         {off ? null : <p className="dates-sub">숫자는 4명이 각자 AI에게 물었을 때 둘 이상이 그 종류에서 가장 많이 나온 브랜드를 추천받을 가능성이에요.</p>}
         <Slot as="ul" name="dates" className="days" html={home || off ? datesList(home, now) : null} />
-        {off ? null : <Slot as="p" name="dates-src" className="odds-src" html={home ? datesSource(home) : null} />}
+        {off ? null : <Slot as="p" name="dates-src" className="odds-src" html={home ? datesSource(home, now) : null} />}
       </section>
 
       {off ? null : (

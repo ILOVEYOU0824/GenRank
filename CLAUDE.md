@@ -89,7 +89,7 @@ GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작. 마감 2027-0
 - 주소: `/ring/{5~25}` 호수별, `/ring/{cartier|tiffany|bulgari|boucheron}` 브랜드별(brandPageBlock). 새 주소는 lib/meta.js·first-html.js·sitemap·App.jsx를 같이 고친다
 - 질문 셋의 합계(lib/ring-facts.js)와 docs/ring-answers.md는 `node scripts/ring-answers.mjs`가 만든다(질문 셋: 주얼리 선물, 커플링, 웨딩 밴드). 세는 규칙은 그 답들을 보며 맞춘 것이라 '검증된 정확도'라고 쓰지 않는다
 - 부탁 링크: lib/ask.js(D1 ring_asks, 30일). 결과에 언제까지 보이는지와 저장 단추를 둔다. 저장이 막힌 브라우저에서 친구는 보낼 수 있고(visitToken), 만드는 것은 막는다. 잘린 주소의 미리보기도 중립. 미리보기·제목에 반지라는 말을 넣지 않는다. 숫자는 부탁한 사람과 잰 사람에게만
-- 디자인(src/ring.css, README의 화면 디자인): 흰색·#f5f5f7 바탕, 기기의 어두운 모드를 따름. 재는 동안만(.rt-dark) 늘 까맣고 무채색. 강조색은 styles.css의 빨강 하나, 단추 알약·타일 28px·입력칸 12px. 정확도는 진짜 반지로 재 보기 전까지 숫자로 자랑하지 않는다
+- 디자인(src/ring.css, docs/design.md): 흰색·#f5f5f7 바탕, 기기의 어두운 모드를 따름. 재는 동안만(.rt-dark) 늘 까맣고 무채색. 강조색은 styles.css의 빨강 하나, 단추 알약·타일 28px·입력칸 12px. 정확도는 진짜 반지로 재 보기 전까지 숫자로 자랑하지 않는다
 
 ## 선물 종류 (lib/catalog.js)
 - 7개 분야(GROUPS) 43개. 첫 화면은 분야 칩 + 분야별 한 줄 타일(GiftPicker). 새로 넣을 땐 실제 응답에서 세 묶음이 채워지는지 먼저 확인, 아이콘(src/icons.jsx CAT)·OG(npm run og)도 함께

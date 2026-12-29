@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { genrankCategoryUrl } from '../../lib/catalog.js';
 import { useApi, weekLabel, shortDate, eun } from '../lib.js';
-import { IconRetry, IconOut, IconSeason, IconShield, IconGem, CatIcon, IconNext } from '../icons.jsx';
+import { IconRetry, IconOut, IconSeason, IconShield, IconGem, CatIcon } from '../icons.jsx';
 import { ShareBar, useToast } from '../components/Share.jsx';
 import Reveal from '../components/Reveal.jsx';
 
@@ -11,16 +11,15 @@ const SHOW = 6;
 function KindRow({ k, S, n }) {
   return (
     <li className="ov-row">
-      <a href={`/c/${k.slug}`}>
+      <a className="ov-go" href={`/c/${k.slug}`}>
         <span className="ov-n num" aria-hidden="true">{n}</span>
         <span className="ov-ico"><CatIcon k={k.slug} /></span>
         <span className="ov-main">
           <strong>{k.label}</strong>
           <span className="ov-sub">{k.top ? k.top.name : `AI ${S - 1}곳 이상이 꼽은 브랜드 ${k.most_on}개`}</span>
         </span>
-        <span className="ov-num"><b className="num">{k.all_on}</b>개</span>
-        <IconNext />
       </a>
+      <a className="ov-num" href={genrankCategoryUrl(k.key)} target="_blank" rel="noopener" aria-label={`${k.label}, AI ${S}곳 모두가 꼽은 브랜드 ${k.all_on}개. GenRank.com에서 보기 (새 창)`}><b className="num">{k.all_on}</b>개</a>
     </li>
   );
 }
@@ -85,7 +84,7 @@ export default function Seollal() {
                 <Reveal className="group-head">
                   <span className="badge-ico"><IconShield /></span>
                   <h2 id="ov-most-h">AI 추천이 몰리는 종류.</h2>
-                  <p>오른쪽 숫자는 AI {S}곳 모두의 답에 나온 브랜드 수예요. 종류 아래 이름은 그 종류에서 가장 많이 나온 브랜드예요.</p>
+                  <p>오른쪽 숫자는 AI {S}곳 모두의 답에 나온 브랜드 수예요. 종류 아래 이름은 그 종류에서 가장 많이 나온 브랜드예요. 숫자를 누르면 GenRank.com의 그 종류가 열려요.</p>
                 </Reveal>
                 <ol className="ov-list">{(kinds.length > SHOW * 2 ? kinds.slice(0, SHOW) : kinds).map((k, i) => <KindRow key={k.slug} k={k} S={S} n={i + 1} />)}</ol>
               </section>

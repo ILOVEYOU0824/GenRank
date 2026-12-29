@@ -62,14 +62,14 @@ function MissedResult({ runs, onDemo, onAgain }) {
     <section className="r-out screen" id="result" aria-labelledby="out-h" tabIndex={-1}>
       <div className="r-top"><h2 id="out-h"><span className="r-ho num">{ho}호</span></h2><div dangerouslySetInnerHTML={{ __html: ringFigure(sizesOf(demo)) }} /></div>
       <p className="r-mm r-demo num">정답은 {ho}호예요. {guess ? `눈으로는 ${guess}호, ` : ''}재서는 {s.ho}호가 나왔어요.</p>
-      <p className="r-sub">{s.ho < ho ? '조금 일찍 뗐어요. 안쪽의 어두운 틈이 다 사라진 순간에 떼세요.' : '조금 늦게 뗐어요. 안쪽의 어두운 틈이 막 사라진 순간에 떼세요.'}</p>
+      <p className="r-sub">{s.ho < ho ? '일찍 뗐어요. 안쪽의 어두운 틈이 다 사라진 순간에 떼세요.' : '늦게 뗐어요. 안쪽의 어두운 틈이 막 사라진 순간에 떼세요.'}</p>
       <div className="btns"><button type="button" className="btn" onClick={onDemo}>한 번 더 해 보기</button><button type="button" className="btn ghost" onClick={onAgain}>진짜 반지 재기</button></div>
     </section>
   );
 }
 
 /** 시범 반지를 맞게 쟀거나 한 호 차이로 쟀을 때 */
-const hitLine = (ho, guess, got) => (got !== ho ? `정답 ${ho}호. ${guess ? `눈으로 ${guess}호, ` : ''}재서 ${got}호였어요.` : !guess ? `정답 ${ho}호. 맞게 쟀어요.` : guess === ho ? `정답 ${ho}호. 눈으로도, 재서도 맞았어요.` : `정답 ${ho}호. 눈으로는 ${guess}호였어요.`);
+const hitLine = (ho, guess, got) => (got !== ho ? `정답 ${ho}호. ${guess ? `눈으로 ${guess}호, ` : ''}재서 ${got}호였어요.` : !guess ? `정답 ${ho}호. 맞게 쟀어요.` : guess === ho ? `정답 ${ho}호. 눈으로도, 재서도 맞았어요.` : `정답 ${ho}호. 눈으로는 ${guess}호였는데, 재니까 맞았어요.`);
 
 function Result({ runs, api, ai, onAi, onAgain, isSaved, onSaved, toast, day }) {
   const id = sizeOf(runs);
