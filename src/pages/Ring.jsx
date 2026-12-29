@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useApi, shortDate } from '../lib.js';
-import { BRANDS, FINGERS, HO_PAGES, START_MM, fingerNote, idOfHo, memoText, middle, refit, sizesOf } from '../../lib/ring.js';
+import { BRANDS, FINGERS, HO_PAGES, START_MM, fingerNote, idOfHo, memoText, middle, refit, scaleAt, sizesOf } from '../../lib/ring.js';
 import { askText, ringsFor } from '../../lib/ring-lines.js';
 import { LEAD_DAYS, remindDate } from '../../lib/remind.js';
 import { brandNums, brandPageBlock, daysBlock, freshLine, keptLine, orderBlock, askedAIs, orderNote, orderRings, pairSource, priceUrl, quatreBlock, quatreTitle, questionBlock, questionTitle, resizeLine, ringFigure, ringSource, saidCells, saidHead, saysBlock, shareQuatre, shareTry, sizesBlock, storesBlock, tableGaps, talkBlock, talkTitle, weekLine, wordLine } from '../../lib/ring-html.js';
@@ -206,7 +206,7 @@ export default function Ring() {
   function done(mm, info) {
     // 시범으로 잰 값, 화면 크기를 다시 맞추기 전에 잰 값은 섞지 않는다
     // 시범은 마지막에 잰 값만 정답과 견준다. 가운데 값을 내는 것은 진짜 반지를 여러 번 쟀을 때뿐
-    setRuns((r) => [...r.filter((x) => !info.demo && !x.demo && x.fitted === info.fitted && x.scale === info.scale), { mm, at: Date.now(), ...info }]);
+    setRuns((r) => [...r.filter((x) => !x.old && !info.demo && !x.demo && x.fitted === info.fitted && x.scale === info.scale), { mm, at: Date.now(), dpr: window.devicePixelRatio, ...info }]);
     if (!info.demo && !info.fitted) setPick(Math.min(HO_PAGES.at(-1), Math.max(HO_PAGES[0], sizesOf(mm).ho)));
     showResult();
   }
@@ -219,7 +219,7 @@ export default function Ring() {
     setRound((n) => n + 1);
     if (!runs.length) { setRound(0); if (px) toast('화면 크기를 맞췄어요'); return; } // 반지 없이 미리 맞추러 왔다
     if (!px) { showResult(); return; }
-    const next = runs.map((r) => refit(r, px));
+    const next = runs.map((r) => refit({ ...r, scale: scaleAt(r.scale, r.dpr, window.devicePixelRatio) }, px)); // 잰 뒤에 브라우저나 폰의 화면 배율이 바뀌었을 수 있다
     if (next.every(Boolean)) { setRuns(next); showResult(); } else { saveRough([]); saveLast([]); setRuns([]); toast('화면 크기를 맞췄어요. 반지를 한 번만 다시 재 주세요'); }
   }
   function again(demo = false) {

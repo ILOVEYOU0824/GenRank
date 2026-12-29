@@ -58,7 +58,7 @@ export default function Ask({ id }) {
     const s = sizesOf(ask.mm);
     return (
       <>
-        <section className="r-out"><div className="r-top"><h1><span className="r-ho num">{s.ho}호</span></h1><div dangerouslySetInnerHTML={{ __html: ringFigure(s) }} /></div><p className="r-mm num">친구가 잰 안지름 {s.id}mm, 둘레 {s.around}mm <button type="button" className="linkish" disabled={kept} onClick={() => { if (addRing({ id: s.id, ho: s.ho, at })) setKept(true); else toast('이 브라우저에는 저장할 수 없어요'); }}>{kept ? '저장했어요' : '이 폰에 저장'}</button></p><p className="r-note">이 링크에서는 {koDay(kstDay(Date.parse(ask.expires_at)))}까지만 보여요.</p><p className="r-note">화면으로 잰 값이라 한 호쯤 다를 수 있어요. 교환되는지 먼저 확인하고 사세요.</p></section>
+        <section className="r-out"><div className="r-top"><h1><span className="r-ho num">{s.ho}호</span></h1><div dangerouslySetInnerHTML={{ __html: ringFigure(s) }} /></div><p className="r-mm num">친구가 잰 안지름 {s.id}mm, 둘레 {s.around}mm <button type="button" className="linkish" disabled={kept} onClick={() => { if (addRing({ id: ask.mm, ho: s.ho, at })) setKept(true); else toast('이 브라우저에는 저장할 수 없어요'); }}>{kept ? '저장했어요' : '이 폰에 저장'}</button></p><p className="r-note">이 링크에서는 {koDay(kstDay(Date.parse(ask.expires_at)))}까지만 보여요.</p><p className="r-note">화면으로 잰 값이라 한 호쯤 다를 수 있어요. 교환되는지 먼저 확인하고 사세요.</p></section>
         <section className="r-sec"><h2 className="sec-title">반지마다 이 숫자로 주문하세요.</h2><DataNote api={ring} /><div dangerouslySetInnerHTML={{ __html: orderBlock(s, ring.data) + storesBlock() + sizesBlock(s, ring.data) }} /></section>
         {toastNode}
       </>

@@ -10,12 +10,13 @@ export const saveScale = (v) => write('gr-ring-scale', v) && write('gr-ring-dpr'
 export const savedRings = () => (Array.isArray(read('gr-ring-saved')) ? read('gr-ring-saved') : []).filter((r) => r?.id >= 13 && r.id <= 23);
 /** 같은 때 잰 값(at)을 다시 저장하면 바꾼 반지와 손가락으로 덮는다 */
 export const addRing = (r) => write('gr-ring-saved', [r, ...savedRings().filter((x) => x.at !== r.at)].slice(0, 5));
+/* 되살린 값에는 old를 붙인다. 그 뒤에 재는 것은 다른 반지일 수 있어 섞지 않는다 */
 /** 화면 크기를 맞추기 전에 잰 값. 카드가 없어 탭을 닫아도 일주일 안에 다시 열면 이어서 바로잡는다 */
 const ROUGH_KEEP = 7 * 86400_000;
-export const savedRough = () => (Array.isArray(read('gr-ring-rough')) ? read('gr-ring-rough') : []).filter((r) => r?.mm >= 13 && r.mm <= 23 && okPxPerMm(r.scale) && r.at > Date.now() - ROUGH_KEEP).map(({ mm, at, scale }) => ({ mm, at, scale, demo: null, fitted: false }));
+export const savedRough = () => (Array.isArray(read('gr-ring-rough')) ? read('gr-ring-rough') : []).filter((r) => r?.mm >= 13 && r.mm <= 23 && okPxPerMm(r.scale) && r.at > Date.now() - ROUGH_KEEP).map(({ mm, at, scale, dpr }) => ({ mm, at, scale, dpr, demo: null, fitted: false, old: true }));
 export const saveRough = (runs) => write('gr-ring-rough', runs);
 /** 맞춘 뒤에 잰 값. 새로고침해도 결과가 남게 이 탭에만 두고, 탭을 닫으면 사라진다 */
-export const savedLast = () => { try { const v = JSON.parse(sessionStorage.getItem('gr-ring-last')); return (Array.isArray(v) ? v : []).filter((r) => r?.mm >= 13 && r.mm <= 23 && r.at > 0).map(({ mm, at, scale }) => ({ mm, at, scale, demo: null, guess: null, fitted: true })); } catch { return []; } };
+export const savedLast = () => { try { const v = JSON.parse(sessionStorage.getItem('gr-ring-last')); return (Array.isArray(v) ? v : []).filter((r) => r?.mm >= 13 && r.mm <= 23 && r.at > 0).map(({ mm, at, scale }) => ({ mm, at, scale, demo: null, guess: null, fitted: true, old: true })); } catch { return []; } };
 export const saveLast = (runs) => { try { sessionStorage.setItem('gr-ring-last', JSON.stringify(runs)); } catch { /* 저장이 막힌 브라우저 */ } };
 export const clearAsks = () => write('gr-ring-asks', []);
 export const clearRings = () => { saveLast([]); return write('gr-ring-rough', []) && write('gr-ring-day', null) && write('gr-ring-saved', []) && clearAsks(); };

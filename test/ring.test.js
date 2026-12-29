@@ -523,6 +523,13 @@ test('첫 화면 목록에는 가격 링크가 없고, 콰트로를 적게 말�
   assert.ok(quatreBlock(null).includes('Naver AI Tab은 커플링 답 10편에서 콰트로뿐 아니라'));
 });
 
+test('어림으로 잰 뒤 화면 배율이 바뀌어도 카드로 바로잡은 호수가 같다', () => {
+  // 진짜 16.5mm 반지. 화면 1mm는 6.3px(dpr 3)인데 어림값 6.04px로 쟀다. 그 뒤 dpr이 3.3이 되면 1mm는 5.727px
+  const run = { mm: 16.5 * 6.3 / 6.04, scale: 6.04, dpr: 3 };
+  const fixed = (now) => refit({ ...run, scale: scaleAt(run.scale, run.dpr, now) }, 6.3 * 3 / now).mm;
+  assert.deepEqual([fixed(3), fixed(3.3), fixed(2)], [16.5, 16.5, 16.5]);
+});
+
 test('화면 코드에 iOS 16.3 이하가 못 읽는 정규식이 없다: 하나만 있어도 화면이 아예 뜨지 않는다', () => {
   const seen = new Set();
   const visit = (url) => {

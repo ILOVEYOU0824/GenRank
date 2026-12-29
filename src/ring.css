@@ -367,6 +367,9 @@ html:has(.rt-dark) { scroll-padding-top: 0; overscroll-behavior: none; }
 .r-nums a[aria-current='page'] { font-weight: 700; color: var(--accent-ink); }
 
 /* 가리기: 진짜 메모 앱처럼 밝은 바탕 */
+/* dialog를 모르는 브라우저(iOS 15.3까지)에서도 닫혀 있으면 숨고 열리면 덮게. old-browsers.js가 showModal을 채운다 */
+dialog:not([open]) { display: none; }
+dialog[open] { position: fixed; z-index: 100; }
 .cover { inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 28px 24px; border: 0; background: #ffffff; color: #1d1d1f; color-scheme: light; }
 .cover h2 { font-size: 24px; }
 .cover ul { margin: 16px 0 0; padding-left: 20px; font-size: 18px; line-height: 2; }

@@ -43,7 +43,7 @@ function Hold({ mm, onGrow, onEnd, disabled }) {
   const key = (e) => e.key === ' ' || e.key === 'Enter';
   return (
     <button type="button" className="btn rt-hold" aria-describedby="rt-how" disabled={disabled}
-      onPointerDown={(e) => { if (e.button || run.current) return; e.currentTarget.setPointerCapture?.(e.pointerId); finger.current = e.pointerId; start(); }} onPointerUp={stop} onPointerCancel={pause} onLostPointerCapture={stop}
+      onPointerDown={(e) => { if (on === 'tap') { if (halt()) onEnd(now.current); return; } if (e.button || run.current) return; e.currentTarget.setPointerCapture?.(e.pointerId); finger.current = e.pointerId; start(); }} onPointerUp={stop} onPointerCancel={pause} onLostPointerCapture={stop}
       onKeyDown={(e) => { if (key(e)) { e.preventDefault(); start(); } }} onKeyUp={(e) => { if (key(e)) { e.preventDefault(); stop(); } }} onBlur={stop} onClick={(e) => { if (e.detail === 0) { if (run.current) stop(); else start('tap'); } }} onContextMenu={(e) => e.preventDefault()}>
       {on === 'tap' ? '사라지면 또 누르세요' : on ? '틈이 사라지면 떼세요' : mm > MIN_MM ? '이어서 누르고 있기' : '누르고 있기'}
     </button>
@@ -162,7 +162,7 @@ export default function RingTool({ children, doneLabel = '결과 보기', onDone
   useEffect(() => { if (held && byHold.current) doneBtn.current?.focus({ preventScroll: true }); byHold.current = false; }, [held]);
   function tell(v) { const mmNow = clampMm(v); setSaid(`${sizesOf(mmNow).ho}호, 안지름 ${mmNow.toFixed(1)}mm`); }
   function release(v) {
-    if (v <= FAST_MM) { change(MIN_MM); setTapped(true); return; } // 반지보다 작을 때 뗐다
+    if (v <= FAST_MM) { change(MIN_MM); setTapped(true); setLock(false); return; } // 반지보다 작을 때 뗐다
     setTapped(false);
     tell(v);
     byHold.current = true;
