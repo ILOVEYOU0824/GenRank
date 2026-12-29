@@ -1,7 +1,7 @@
 // /api/* 공통: GET·HEAD만 받고(선물 방·친구 부탁 쓰기만 POST), 예상 못 한 오류도 키·내부 정보 없이 JSON으로 답한다.
 import { json } from '../../lib/http.js';
 
-const WRITES = /^\/api\/(room(\/[a-z2-9]{10}\/(pick|unpick))?|ask(\/[a-z2-9]{10}\/answer)?)\/?$/;
+const WRITES = /^\/api\/(room(\/[a-z2-9]{10}\/(pick|unpick))?|ask(\/[a-z2-9]{10}\/(answer|delete))?)\/?$/;
 
 export async function onRequest(context) {
   const { request } = context;

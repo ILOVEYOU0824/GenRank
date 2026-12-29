@@ -13,7 +13,7 @@ import { askText, readRings, ringsFor } from '../lib/ring-lines.js';
 import { PAIR_QUESTIONS, QUESTIONS, RING_QUESTION } from '../lib/ring-question.js';
 import { RING_ROWS } from '../lib/ring-rows.js';
 import { remindDate, remindICS } from '../lib/remind.js';
-import { createAsk, getAsk, answerAsk, resetAskSchema } from '../lib/ask.js';
+import { removeAsk, createAsk, getAsk, answerAsk, resetAskSchema } from '../lib/ask.js';
 import { metaFor } from '../lib/meta.js';
 import { firstPage, sitemap } from '../lib/first-html.js';
 import { memoryKV } from '../lib/store.js';
@@ -206,6 +206,12 @@ test('부탁 링크: 숫자는 부탁한 사람과 잰 사람만 보고, 먼저 
   for (const t of [C, null, 'x']) { const r = await getAsk(d, id, t); assert.equal('mm' in r, false); assert.equal(r.answered, true); }
   await assert.rejects(getAsk({ ...d, now: NOW + 31 * 86400_000 }, id, A), { code: 'ASK_GONE' });
   await assert.rejects(getAsk(d, 'zzzzzzzzzz', A), { code: 'ASK_GONE' });
+  await removeAsk(d, id, { token: B });
+  assert.equal((await getAsk(d, id, A)).mm, 16.5); // 부탁한 사람만 지운다
+  await assert.rejects(removeAsk(d, id, {}), { code: 'BAD_TOKEN' });
+  await removeAsk(d, id, { token: A });
+  for (const t of [A, B]) await assert.rejects(getAsk(d, id, t), { code: 'ASK_GONE' });
+  await assert.rejects(answerAsk(d, id, { token: B, mm: 16 }), { code: 'ASK_GONE' });
 });
 
 test('부탁 링크 미리보기에는 반지라는 말이 없고 검색에도 안 나온다', () => {

@@ -18,8 +18,9 @@ export const saveRough = (runs) => write('gr-ring-rough', runs);
 /** 맞춘 뒤에 잰 값. 새로고침해도 결과가 남게 이 탭에만 두고, 탭을 닫으면 사라진다 */
 export const savedLast = () => { try { const v = JSON.parse(sessionStorage.getItem('gr-ring-last')); return (Array.isArray(v) ? v : []).filter((r) => r?.mm >= 13 && r.mm <= 23 && r.at > 0).map(({ mm, at, scale }) => ({ mm, at, scale, demo: null, guess: null, fitted: true, old: true })); } catch { return []; } };
 export const saveLast = (runs) => { try { sessionStorage.setItem('gr-ring-last', JSON.stringify(runs)); } catch { /* 저장이 막힌 브라우저 */ } };
-export const clearAsks = () => write('gr-ring-asks', []);
-export const clearRings = () => { saveLast([]); return write('gr-ring-rough', []) && write('gr-ring-day', null) && write('gr-ring-saved', []) && clearAsks(); };
+/** 지우지 못한 부탁(left)은 남겨 다시 지울 수 있게 한다 */
+export const keepAsks = (left) => write('gr-ring-asks', myAsks().filter((a) => left.includes(a.id)));
+export const clearRings = () => { saveLast([]); return write('gr-ring-rough', []) && write('gr-ring-day', null) && write('gr-ring-saved', []); };
 /** 적어 둔 기념일. 지난 날은 없는 것으로 본다 */
 export const savedDay = (today) => { const v = read('gr-ring-day'); return /^\d{4}-\d{2}-\d{2}$/.test(v) && v >= today ? v : null; };
 export const saveDay = (v) => write('gr-ring-day', v);

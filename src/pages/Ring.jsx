@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
-import { useApi, shortDate } from '../lib.js';
+import { postJSON, roomToken, useApi, shortDate } from '../lib.js';
 import { BRANDS, FINGERS, HO_PAGES, START_MM, fingerNote, idOfHo, memoText, middle, refit, scaleAt, sizesOf } from '../../lib/ring.js';
 import { askText, ringsFor } from '../../lib/ring-lines.js';
 import { LEAD_DAYS, remindDate } from '../../lib/remind.js';
@@ -12,7 +12,7 @@ import RingTool from '../components/RingTool.jsx';
 import Cover from '../components/Cover.jsx';
 import AskStart from '../components/AskStart.jsx';
 import { shareLink, useToast } from '../components/Share.jsx';
-import { addRing, clearAsks, clearRings, myAsks, saveDay, savedDay, savedRings, savedLast, savedRough, savedScale, saveLast, saveRough } from '../ring-store.js';
+import { addRing, clearRings, keepAsks, myAsks, saveDay, savedDay, savedRings, savedLast, savedRough, savedScale, saveLast, saveRough } from '../ring-store.js';
 
 export const RING_TITLE = '빼 둔 반지 | 상대 몰래 반지 호수 재기';
 const START_HO = sizesOf(START_MM).ho;
@@ -214,6 +214,14 @@ export default function Ring() {
     showResult();
   }
   const showResult = () => requestAnimationFrame(() => requestAnimationFrame(() => { const el = document.getElementById('result'); el?.scrollIntoView(); el?.focus({ preventScroll: true }); }));
+  /** 부탁한 링크를 서버에서도 지운다. 목록에서만 빼면 그 주소를 다시 열었을 때 호수가 보인다 */
+  async function dropAsks() {
+    const gone = await Promise.all(mine.asks.map((a) => postJSON(`/api/ask/${a.id}/delete`, { token: roomToken() }).then(() => true, () => false)));
+    const left = mine.asks.filter((_, i) => !gone[i]);
+    keepAsks(left.map((a) => a.id));
+    setMine((m) => ({ ...m, asks: left }));
+    toast(left.length ? '부탁한 링크를 지우지 못했어요. 인터넷 연결을 보고 다시 눌러 주세요' : '지웠어요');
+  }
   function openFix(by = 'card') { setFix(by); setRound((n) => n + 1); window.scrollTo(0, 0); }
   /** 카드로 맞춘 배율로 이미 잰 값을 바로잡는다 */
   function fixed(px) {
@@ -239,7 +247,7 @@ export default function Ring() {
       <ul className="r-saved">{mine.rings.map((r) => <li key={r.at}><a className="num" href={`/ring/${Math.min(25, Math.max(5, sizesOf(r.id).ho))}`}>{sizesOf(r.id).ho}호</a><span>{FINGERS[r.finger] && r.finger !== 'unknown' ? `${FINGERS[r.finger]} ` : ''}반지{ringName(r) ? `, ${ringName(r)}` : ''}, {shortDate(kstDay(r.at))}에 잼</span></li>)}</ul>
       {mine.rings.length && api.data?.rings ? <p className="r-note" dangerouslySetInnerHTML={{ __html: `${keptLine(mine.rings[0], api.data) || weekLine(s, api.data)} ${pairSource(api.data)}` }} /> : null}
       {mine.rings.length ? <div className="r-says" dangerouslySetInnerHTML={{ __html: saysBlock({ id: mine.rings[0].ring }, api.data) }} /> : null}
-      <p className="r-note">{mine.rings.length ? '호수를 누르면 반지마다 몇인지 보여요. ' : ''}이 폰에만 있어요. 오래 안 열면 브라우저가 지울 수 있으니 숫자를 따로 적어 두세요. <button type="button" className="linkish" onClick={() => { clearRings(); setMine((m) => ({ ...m, rings: [], asks: [], day: null })); toast('지웠어요'); setTimeout(() => document.getElementById('sz-h')?.focus(), 60); }}>{mine.asks.length ? '부탁한 링크까지 모두 지우기' : '모두 지우기'}</button></p>
+      <p className="r-note">{mine.rings.length ? '호수를 누르면 반지마다 몇인지 보여요. ' : ''}이 폰에만 있어요. 오래 안 열면 브라우저가 지울 수 있으니 숫자를 따로 적어 두세요. <button type="button" className="linkish" onClick={() => { clearRings(); setMine((m) => ({ ...m, rings: [], day: null })); dropAsks(); setTimeout(() => document.getElementById('sz-h')?.focus(), 60); }}>{mine.asks.length ? '부탁한 링크까지 모두 지우기' : '모두 지우기'}</button></p>
     </section>
   ) : null;
 
@@ -332,7 +340,7 @@ export default function Ring() {
         <h2 id="ask-h" className="sec-title">직접 못 재면, 친구에게.</h2>
         <p className="r-sub">같이 사는 가족이나 친한 친구에게 링크를 보내세요. 잰 호수는 나와 그 친구만 볼 수 있어요.</p>
         <AskStart toast={toast} />
-        {mine.asks.length ? <p className="r-note">{mine.asks.map((a, i) => <a key={a.id} href={`/ask/${a.id}`}>{mine.asks.length > 1 ? `부탁 ${i + 1} ` : '지난 부탁 '}확인하기</a>)}<button type="button" className="linkish" onClick={() => { clearAsks(); setMine((m) => ({ ...m, asks: [] })); }}>이 폰에서 지우기</button></p> : null}
+        {mine.asks.length ? <p className="r-note">{mine.asks.map((a, i) => <a key={a.id} href={`/ask/${a.id}`}>{mine.asks.length > 1 ? `부탁 ${i + 1} ` : '지난 부탁 '}확인하기</a>)}<button type="button" className="linkish" onClick={dropAsks}>링크와 호수 지우기</button></p> : null}
         <img src="/img/dish.webp" width="1200" height="960" alt="하얀 접시에 빼 둔 금반지" loading="lazy" decoding="async" />
       </section>
       {runs.length ? talk : null}

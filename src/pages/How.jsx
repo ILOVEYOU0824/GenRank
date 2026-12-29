@@ -72,7 +72,7 @@ export default function How() {
         <li>반지 이름 11개(까르띠에 러브, 티파니 T 등)는 브랜드까지 맞을 때만 셌고, 잰 결과의 순서로 써요. 표를 확인한 네 브랜드만 숫자를 적어요.</li>
         <li>산 뒤에 고칠 수 있는지는 <a href={RESIZE.quatre.url} target="_blank" rel="noopener">부쉐론</a>, <a href={RESIZE.cartier.url} target="_blank" rel="noopener">까르띠에</a>, <a href={RESIZE.bulgari.url} target="_blank" rel="noopener">불가리</a>, <a href={RESIZE.tiffany.url} target="_blank" rel="noopener">티파니(미국)</a> 공식 안내에서 확인했어요.</li>
       </ul>
-      <p>친구 부탁 링크에는 잰 숫자와 만들고 잰 때, 부탁한 사람과 잰 사람의 기기를 알아보는 해시를 저장해요. 너무 많이 만들지 못하게 접속 주소도 그날 날짜와 섞은 해시로만 남겨요. 숫자는 부탁한 사람과 잰 사람에게만 보여요. 30일이 지나면 아무도 볼 수 없고, 그 뒤 새 링크가 만들어질 때 지워져요.</p>
+      <p>친구 부탁 링크에는 잰 숫자와 만들고 잰 때, 부탁한 사람과 잰 사람의 기기를 알아보는 해시를 저장해요. 너무 많이 만들지 못하게 접속 주소도 그날 날짜와 섞은 해시로만 남겨요. 숫자는 부탁한 사람과 잰 사람에게만 보여요. 부탁한 사람이 첫 화면에서 지우면 바로 지워지고, 30일이 지나면 아무도 볼 수 없고, 그 뒤 새 링크가 만들어질 때 지워져요.</p>
 
       <h2>어떤 AI에게 물었나요</h2>
       {status === 'loading' ? <div className="sk" style={{ height: 230 }} aria-hidden="true" /> : surfaces ? (
