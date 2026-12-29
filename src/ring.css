@@ -30,6 +30,7 @@
 .rt-intro .rt-copy h1 { font-size: clamp(38px, 10.6vw, 72px); line-height: 1.1; text-wrap: balance; }
 .rt-intro .rt-copy h1 span, .rt-intro .rt-copy p span { display: inline-block; }
 .rt-intro .rt-copy p { margin: 12px auto 0; font-size: clamp(18px, 4.8vw, 26px); line-height: 1.38; color: var(--ink); text-wrap: balance; }
+.rt-intro .rt-copy .rt-src { margin-top: 8px; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
 .rt-intro .btns { margin-top: 20px; }
 .rt-photo { position: relative; flex: 1 1 0; width: 100%; min-height: 250px; margin-top: 8px; }
 /* 폰 아래쪽은 화면 밖으로 흘려보낸다. 그래야 반지가 크게 보인다 */
@@ -98,7 +99,7 @@
 
 .linkish[aria-disabled="true"] { color: var(--ink-2); text-decoration: none; cursor: default; }
 
-@media (max-height: 600px) { .rt-dark { padding-top: 8px; } .rt-copy h1, .rt-copy h2 { font-size: 23px; } .rt-dark .rt-copy p { font-size: 14px; margin-top: 4px; } .rt-stage { min-height: 172px; } .rt-ctl { gap: 4px; } .rt-now b { font-size: 40px; } .rt-intro { padding-top: 20px; } .rt-intro .rt-copy h1 { font-size: 34px; } .rt-intro .btns { margin-top: 14px; } }
+@media (max-height: 600px) { .rt-dark { padding-top: 8px; } .rt-copy h1, .rt-copy h2 { font-size: 23px; } .rt-dark .rt-copy p { font-size: 14px; margin-top: 4px; } .rt-stage { min-height: 172px; } .rt-ctl { gap: 4px; } .rt-now b { font-size: 40px; } .rt-intro { padding-top: 20px; } .rt-intro .rt-copy h1 { font-size: 34px; } .rt-intro .btns { margin-top: 14px; } .rt-photo { min-height: 190px; } }
 /* 브라우저를 크게 확대한 화면: 반지와 단추가 한 화면에 남게 글자를 줄인다 */
 @media (max-height: 430px) and (max-width: 300px) { .rt-dark .rt-copy h1 { font-size: 17px; } .rt-dark .rt-copy p { font-size: 12px; } .rt-stage { min-height: 96px; } .rt-now b { font-size: 24px; } .rt-now span { font-size: 13px; } .rt-range button, .rt-range input { height: 40px; } .rt-btns .btn { min-height: 44px; font-size: 15px; } }
 
@@ -221,6 +222,7 @@ html:has(.rt-dark) { scroll-padding-top: 0; overscroll-behavior: none; }
 .r-sec .btns { justify-content: center; margin-top: 18px; }
 .r-sub { margin: 12px auto 0; max-width: 33em; font-size: 17px; line-height: 1.5; color: var(--ink-2); text-align: center; text-wrap: pretty; }
 .r-out .r-sub { margin-left: 0; text-align: left; }
+.r-miss { max-width: 33em; margin-top: 36px; font-size: 17px; line-height: 1.5; text-wrap: pretty; }
 .r-sec .r-note { margin-top: 12px; }
 .r-owner { padding: 20px var(--gutter); text-align: center; }
 .r-hero:has(.rt-dark) ~ .r-owner { display: none; }

@@ -3,7 +3,7 @@ import { useApi, shortDate } from '../lib.js';
 import { BRANDS, FINGERS, HO_PAGES, START_MM, fingerNote, idOfHo, memoText, middle, refit, scaleAt, sizesOf } from '../../lib/ring.js';
 import { askText, ringsFor } from '../../lib/ring-lines.js';
 import { LEAD_DAYS, remindDate } from '../../lib/remind.js';
-import { brandNums, brandPageBlock, daysBlock, freshLine, keptLine, orderBlock, askedAIs, orderNote, orderRings, pairSource, priceUrl, quatreBlock, quatreTitle, questionBlock, questionTitle, resizeLine, ringFigure, ringSource, saidCells, saidHead, saysBlock, shareQuatre, shareTry, sizesBlock, storesBlock, tableGaps, talkBlock, talkTitle, weekLine, wordLine } from '../../lib/ring-html.js';
+import { brandNums, brandPageBlock, daysBlock, freshLine, heroLine, keptLine, missLine, orderBlock, askedAIs, orderNote, orderRings, pairSource, priceUrl, quatreBlock, quatreSource, quatreTitle, questionBlock, questionTitle, resizeLine, ringFigure, ringSource, saidCells, saidHead, saysBlock, shareQuatre, shareTry, sizesBlock, storesBlock, tableGaps, talkBlock, talkTitle, weekLine, wordLine } from '../../lib/ring-html.js';
 import { ringDays } from '../../lib/dates.js';
 import { weekLabel } from '../../lib/ko.js';
 import { RING_FACTS } from '../../lib/ring-facts.js';
@@ -55,7 +55,7 @@ const isMissed = (runs) => { const { demo } = runs.at(-1) ?? {}; return Boolean(
 /** 결과에 쓰는 안지름: 시범은 정답 크기, 진짜 반지는 잰 값의 가운데 */
 const sizeOf = (runs) => runs.at(-1).demo ?? middle(runs.map((r) => r.mm));
 
-function MissedResult({ runs, onDemo, onAgain }) {
+function MissedResult({ runs, data, onDemo, onAgain }) {
   const s = sizesOf(middle(runs.map((r) => r.mm)));
   const { demo, guess } = runs.at(-1), { ho } = sizesOf(demo);
   return (
@@ -64,6 +64,7 @@ function MissedResult({ runs, onDemo, onAgain }) {
       <p className="r-mm r-demo num">정답은 {ho}호예요. {guess ? `눈으로는 ${guess}호, ` : ''}재서는 {s.ho}호가 나왔어요.</p>
       <p className="r-sub">{s.ho < ho ? '일찍 뗐어요. 안쪽의 어두운 틈이 다 사라진 순간에 떼세요.' : '늦게 뗐어요. 안쪽의 어두운 틈이 막 사라진 순간에 떼세요.'}</p>
       <div className="btns"><button type="button" className="btn" onClick={onDemo}>한 번 더 해 보기</button><button type="button" className="btn ghost" onClick={onAgain}>진짜 반지 재기</button></div>
+      <div className="r-miss num" dangerouslySetInnerHTML={{ __html: missLine(data) }} />
     </section>
   );
 }
@@ -81,7 +82,8 @@ function Result({ runs, api, ai, onAi, onAgain, isSaved, onSaved, toast, day }) 
   const by = own.length ? ai : '';
   const rings = by ? own : orderRings(s, data);
   const [pick, setPick] = useState(null);
-  const ring = rings.find((r) => r.id === pick) ?? rings[0]; // 살 반지. 아래 단추 둘이 이 반지로 움직인다
+  // 살 반지. 아래 단추 둘이 이 반지로 움직인다. 시범에서는 사고 나면 못 고치는 콰트로를 먼저 보여 준다
+  const ring = rings.find((r) => r.id === pick) ?? (demo && rings.find((r) => r.id === 'quatre')) ?? rings[0];
   const [finger, setFinger] = useState(null); // 고르기 전에는 넘겨짚지 않는다
   const [last, setKept] = useState(null); // 저장한 반지와 손가락. 저장한 뒤에 바꾸면 다시 저장할 수 있다
   const kept = isSaved ? last : null; // '모두 지우기'를 누르면 다시 저장할 수 있다
@@ -286,7 +288,7 @@ export default function Ring() {
         <RingTool key={`${wiped}-${round}`} quiz intro={round === 0} autoDemo={round === 0} startDemo={tryDemo && !fix} onFit={fix ? fixed : null} fitWith={fix || 'card'} onDone={done} onHide={() => setCover(true)}>
           <div className="rt-copy">
             <h1>상대 몰래, 반지 호수 재기.</h1>
-            {rough ? <p>{sizesOf(middle(runs.map((r) => r.mm))).ho}호쯤으로 잰 값이 남아 있어요. <a href="#result">바로잡기</a></p> : last && !last.demo ? <p>{s.ho}호로 잰 값이 남아 있어요. <a href="#result">다시 보기</a> <button type="button" className="linkish" onClick={drop}>지우기</button></p> : mine.rings.length ? <p>지난번에 잰 {sizesOf(mine.rings[0].id).ho}호가 있어요.{mine.day ? ` 우리 기념일까지 ${daysLeft(mine.day)}일 남았어요.` : ''} <a href="#keep">다시 보기</a></p> : mine.day ? <p>우리 기념일까지 {daysLeft(mine.day)}일 남았어요. 반지가 보이면 지금 재세요.</p> : <p><span>빼 둔 반지를 폰에 올려 재면,</span> <span>AI가 말한 반지를 몇으로 주문할지 나와요.</span></p>}
+            {rough ? <p>{sizesOf(middle(runs.map((r) => r.mm))).ho}호쯤으로 잰 값이 남아 있어요. <a href="#result">바로잡기</a></p> : last && !last.demo ? <p>{s.ho}호로 잰 값이 남아 있어요. <a href="#result">다시 보기</a> <button type="button" className="linkish" onClick={drop}>지우기</button></p> : mine.rings.length ? <p>지난번에 잰 {sizesOf(mine.rings[0].id).ho}호가 있어요.{mine.day ? ` 우리 기념일까지 ${daysLeft(mine.day)}일 남았어요.` : ''} <a href="#keep">다시 보기</a></p> : mine.day ? <p>우리 기념일까지 {daysLeft(mine.day)}일 남았어요. 반지가 보이면 지금 재세요.</p> : <><p className="num" data-slot="hero" dangerouslySetInnerHTML={{ __html: heroLine(api.data) }} /><p className="rt-src num" data-slot="hero-src" dangerouslySetInnerHTML={{ __html: quatreSource(api.data) }} /></>}
           </div>
         </RingTool>
         <figure className="r-qr"><img src="/img/qr.svg" width="132" height="132" alt="이 주소를 폰으로 여는 QR 코드" loading="lazy" /><figcaption>반지는 폰 화면에 올려 재세요.</figcaption></figure>
@@ -294,7 +296,7 @@ export default function Ring() {
       {cover ? <Cover onBack={() => setCover(false)} /> : null}
 
       {rough ? <RoughResult runs={runs} onFit={openFix} onDrop={drop} /> : null}
-      {missed ? <MissedResult runs={runs} onDemo={() => again(true)} onAgain={() => again()} /> : measured ? <Result key={last.at} runs={runs} api={api} ai={ai} onAi={setAi} onAgain={() => again()} isSaved={mine.rings.some((r) => r.at === last.at)} onSaved={() => setMine((m) => ({ ...m, rings: savedRings() }))} toast={toast} day={dayTile} /> : null}
+      {missed ? <MissedResult runs={runs} data={api.data} onDemo={() => again(true)} onAgain={() => again()} /> : measured ? <Result key={last.at} runs={runs} api={api} ai={ai} onAi={setAi} onAgain={() => again()} isSaved={mine.rings.some((r) => r.at === last.at)} onSaved={() => setMine((m) => ({ ...m, rings: savedRings() }))} toast={toast} day={dayTile} /> : null}
 
       {saved}
 
