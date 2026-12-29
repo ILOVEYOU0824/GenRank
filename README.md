@@ -10,7 +10,7 @@
 |---|---|---|---|
 | ![첫 화면](docs/screenshots/ring-home.png) | ![시범 반지가 몇 호인지 눈으로 먼저 맞혀 보는 화면](docs/screenshots/ring-demo.png) | ![잰 결과](docs/screenshots/ring-result.png) | ![브랜드별 눈금자](docs/screenshots/ring-ruler.png) |
 
-360 × 740 휴대폰 크기에서 찍은 화면이에요. 320px 폭까지 가로로 넘치지 않고, 반지 올릴 자리와 재는 단추가 한 화면 안에 있어요. 결과도 호수, 반지 다섯 줄, 단추까지 한 화면이에요. 잰 값은 [docs/phone-check.md](docs/phone-check.md)에 있어요.
+360 × 740 휴대폰 크기에서 찍은 화면이에요. 320px 폭까지 가로로 넘치지 않고, 반지 올릴 자리와 재는 단추가 한 화면 안에 있어요. 결과도 호수, 반지 다섯 줄, 단추까지 한 화면이에요(320 × 568처럼 작은 폰에서는 단추까지 조금 내려야 해요). 잰 값은 [docs/phone-check.md](docs/phone-check.md)에 있어요.
 
 **두 번 여는 도구예요.** 반지를 빼 두기 전에 한 번 열어 카드로 화면 크기를 맞춰 둬요. 상대가 씻으러 가면 다시 열어 바로 재고, 줄 날을 적어 둬요. 그 뒤에 열면 저장한 호수, 기념일까지 남은 날, 그 반지를 이번 주 AI가 몇 편에서 말했는지가 먼저 보여요. 저장하지 않은 사람에게도 첫 화면에서 이번 주 AI 답에 새로 나온 반지를 매주 다시 세어 보여 줘요. 카드가 없어 화면 크기를 못 맞춘 값도 이 폰에 일주일 남아, 나중에 열어 바로잡을 수 있어요.
 
@@ -145,4 +145,4 @@ http://localhost:8788 에서 열려요. 테스트는 `npm test`예요. 카드 �
 
 순위, 언급 수, 질문, AI 답, 인용 출처, 지역 데이터는 모두 [GenRank.com](https://www.genrank.com) API에서 나와요. AI 답변에 얼마나 자주 나왔는지를 센 것이고, 제품의 품질이나 판매 순위가 아니에요.
 
-GenRank.com 데이터가 아닌 것: 반지 사이즈표([불가리](https://www.bulgari.com/ko-kr/others/ring), [티파니](https://www.tiffany.kr/client-services/size-guide.html), 까르띠에, [부쉐론](https://www.boucheron.com/ko/size-guide) 한국 공식 안내), 사이즈 조절 안내(네 브랜드 공식 페이지), 동전 크기([한국은행](https://www.bok.or.kr/portal/main/contents.do?menuNo=200367)), 카드 크기(ISO/IEC 7810), 카드 사진(카카오 이미지 검색, 사진마다 원문 링크), 네이버 쇼핑 검색 링크. 광고나 제휴는 없어요.
+GenRank.com 데이터가 아닌 것: 반지 사이즈표([불가리](https://www.bulgari.com/ko-kr/others/ring), [티파니](https://www.tiffany.kr/client-services/size-guide.html), 까르띠에, [부쉐론](https://www.boucheron.com/ko/size-guide) 한국 공식 안내), 사이즈 조절 안내(네 브랜드 공식 페이지, 티파니만 미국 안내), 동전 크기([한국은행](https://www.bok.or.kr/portal/main/contents.do?menuNo=200367)), 카드 크기(ISO/IEC 7810), 카드 사진(카카오 이미지 검색, 사진마다 원문 링크), 네이버 쇼핑 검색 링크. 광고나 제휴는 없어요.

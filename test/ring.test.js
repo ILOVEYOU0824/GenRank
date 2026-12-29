@@ -412,6 +412,9 @@ test('눈금자: 숫자 자리는 공식 표의 둘레 그대로이고, 줄마�
   // 작은 글씨 숫자와 큰 숫자가 겹치지 않게 순서가 지켜진다
   for (const id of [13, 14.2, 17.3, 20, 22.4]) for (const r of rulerOf(id)) assert.deepEqual(r.marks.map((m) => m.at), r.marks.map((m) => m.at).toSorted((x, y) => x - y));
   assert.ok(rulerBlock(sizesOf(16.3)).includes('까르띠에 러브'));
+  // 공식 표에서 온 숫자 옆에 GenRank.com을 달지 않는다. 네 브랜드 모두 그 표로 가는 링크가 있다
+  assert.ok(!rulerBlock(sizesOf(16.3)).includes('GenRank'));
+  assert.equal(rulerBlock(sizesOf(16.3)).match(/ 공식 표/g).length, 4);
 });
 
 test('주문 메모: 잰 값과 브랜드 숫자가 들어가고 손가락을 모르면 적지 않는다', () => {
