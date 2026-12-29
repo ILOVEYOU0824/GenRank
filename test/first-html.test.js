@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bootJSON, firstPage, sitemap } from '../lib/first-html.js';
+import { bootJSON, firstPage, plainPage, sitemap } from '../lib/first-html.js';
 import { getGroups, weekStartMs } from '../lib/service.js';
 import { getPicks } from '../lib/picks.js';
 import { getOverview } from '../lib/overview.js';
@@ -59,6 +59,7 @@ test('첫 HTML: 브랜드 주소는 순위 안 브랜드만 제목이 바뀌고,
 test('저장된 데이터가 없어도 제목은 나오고, 데이터 JSON은 태그를 닫을 수 없다', async () => {
   const p = await firstPage(memoryKV(), new URL(`${O}/c/coffee`), Date.now());
   assert.match(p.html, /커피 선물, 겹칠까\?/);
+  assert.match(p.html, /genrank\.com\/ko-kr\/c\/products-food-coffee/);
   assert.deepEqual(p.boot, {});
   assert.ok(!bootJSON({ a: '</script><b>' }).includes('<'));
   assert.equal((await firstPage(memoryKV(), new URL(`${O}/room/aaaaaaaaaa`), Date.now())).html, '');
@@ -95,4 +96,17 @@ test('첫 HTML: 1위 브랜드 사진이 있을 때만 사진 자리를 만들�
   const on = await firstPage(kv, url, now, Promise.resolve('https://x/a.jpg'));
   const off = await firstPage(kv, url, now, Promise.resolve(null));
   assert.deepEqual([on.html.includes('has-photo'), on.boot.hero, off.html.includes('has-photo'), off.boot.hero], [true, 'photo', false, 'none']);
+});
+
+test('저장소를 못 읽어도 반지 화면은 호수표와 출처가 있는 본문을 준다', async () => {
+  const at = (p) => plainPage(new URL(`${O}${p}`), Date.now());
+  for (const p of ['/ring/11', '/ring/cartier', '/q/jewelry-pieces-make-gifts-ko']) {
+    const r = await at(p);
+    assert.equal(r.kind, 'ring', p);
+    assert.match(r.html, /<h1/, p);
+    assert.match(r.html, /genrank\.com/, p);
+    assert.deepEqual(r.boot, {}, p); // 화면은 데이터를 직접 새로 받는다
+  }
+  assert.equal((await at('/local/seoul-gangnam')).missing, undefined); // 목록을 못 읽은 것을 없는 주소로 보지 않는다
+  assert.doesNotMatch((await at('/ask/aaaaaaaaaa')).html, /반지/);
 });
