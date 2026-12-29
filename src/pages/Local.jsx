@@ -61,7 +61,7 @@ export function LocalIndex() {
       <section className="lwrap" aria-label="지역 고르기"><RegionPicker /></section>
       <aside className="source" aria-label="데이터 출처">
         <p className="src">출처: <a href="https://www.genrank.com/ko-kr/c/services-events-florists" target="_blank" rel="noopener">GenRank.com<IconOut /></a></p>
-        <p>GenRank.com 지역 지수에서 지역마다 따로 물어본 꽃집 질문의 답을 그대로 세요. 꽃집의 품질이나 가격을 평가한 게 아니에요.</p>
+        <p>GenRank.com 지역 지수에서 지역마다 따로 물어본 꽃집 질문의 답을 그대로 센 결과예요. 꽃집의 품질이나 가격을 평가한 게 아니에요.</p>
       </aside>
     </>
   );
@@ -102,7 +102,7 @@ export function LocalResult({ slug }) {
         <span className="r-ico"><IconFlower /></span>
         <p className="eyebrow">우리 동네 꽃집</p>
         <h1>{region ? `${region.label} 꽃집, 겹칠까?` : '동네 꽃집, 겹칠까?'}</h1>
-        {data ? <p className="meta">{weekLabel(data.week_start)} 측정 · AI 서비스 {S}곳 · 4주 동안 나온 꽃집 {data.shops_total}곳</p> : null}
+        {data ? <p className="meta">{weekLabel(data.week_start)} 측정 · AI 서비스 {S}곳 · 4주 동안 나온 꽃집 이름 {data.shops_total}개</p> : null}
       </header>
 
       {status === 'loading' ? (
@@ -126,7 +126,7 @@ export function LocalResult({ slug }) {
                   <span className="v-tail">답변에 나왔어요.</span>
                 </p>
                 <p className="v-body">
-                  AI {S}곳이 4주 동안 꼽은 {region.name} 꽃집은 모두 {data.shops_total}곳이에요.
+                  AI {S}곳이 4주 동안 꼽은 {region.name} 꽃집 이름은 모두 {data.shops_total}개예요.
                   {crowded ? ` 그중 AI ${half}곳 이상이 함께 꼽은 곳은 ${crowded}곳${atLeast}이에요. 이런 곳은 남들도 AI 추천을 보고 갈 가능성이 커요.` : ` AI ${half}곳 이상이 함께 꼽은 꽃집은 없어서, 겹칠 걱정이 덜한 지역이에요.`}
                 </p>
               </>
@@ -140,7 +140,7 @@ export function LocalResult({ slug }) {
               <Reveal className="group-head">
                 <span className="badge-ico"><IconFlower /></span>
                 <h2 id="shops-h">AI들이 꼽은 꽃집.</h2>
-                <p>최근 4주 동안 AI {S}곳 중 몇 곳의 답에 한 번 이상 나왔는지 순서예요. 같으면 언급 수가 많은 순이에요.{cut ? ` ${data.shops_total}곳 중 앞 ${data.shops.length}곳만 보여 드려요.` : ''}</p>
+                <p>최근 4주 동안 AI {S}곳 중 몇 곳의 답에 한 번 이상 나왔는지 순서예요. 같으면 언급 수가 많은 순이에요.{cut ? ` ${data.shops_total}개 중 앞 ${data.shops.length}개만 보여 드려요.` : ''}</p>
                 <p className="v-src">출처: <a href={data.attribution.url} target="_blank" rel="noopener">GenRank.com {region.name} 꽃집</a>, {weekLabel(data.week_start)}까지 4주</p>
               </Reveal>
               <ol className="lshops">

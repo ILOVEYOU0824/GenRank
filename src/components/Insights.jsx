@@ -60,7 +60,7 @@ export function AskedQuestions({ ins, data }) {
         <p className="q-text">&ldquo;{q.text}&rdquo;</p>
         {head ? (
           <p className="q-head"><b>{head.name}</b>{eun(head.name)} AI {q.asked}곳 중 <b className="num">{head.n}곳</b> 답에 나왔어요.</p>
-        ) : <p className="q-head">이 질문의 답에는 아래 결과 카드 브랜드가 나오지 않았어요.</p>}
+        ) : <p className="q-head">이 질문의 답에는 위 결과 카드 브랜드가 나오지 않았어요.</p>}
         <ul className="q-rows">
           {q.answers.map((a) => (
             <li key={a.model_id} className="q-row">

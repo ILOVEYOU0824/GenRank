@@ -73,7 +73,7 @@ export default function Home() {
 
       <section className="kinds screen" aria-labelledby="kinds-title">
         <Reveal as="h2" id="kinds-title" className="sec-title">결과는 세 묶음으로 보여 드려요.</Reveal>
-        <p className="dates-sub">{S ? `AI ${S}곳에` : '여러 AI에'} 매주 같은 질문을 한 답을 그대로 세요. 좋다 나쁘다는 판단하지 않아요.</p>
+        <p className="dates-sub">{S ? `AI ${S}곳에` : '여러 AI에'} 매주 같은 질문을 하고 받은 답을 그대로 센 결과예요. 좋다 나쁘다는 판단하지 않아요.</p>
         <ul className="gallery">
           {KINDS.map((k, i) => (
             <Reveal as="li" key={k.title} className={`kind ${k.cls}`} delay={i * 80}>

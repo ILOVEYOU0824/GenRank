@@ -29,7 +29,7 @@ export default function How() {
       <h1>계산 방법</h1>
       <p>
         빼 둔 반지는 <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a>이 매주 AI 서비스들에게
-        실제로 묻는 추천 질문과 그 답변 집계를 가져와 써요. 브랜드 언급 수는 GenRank.com API 응답의 개수를 그대로 옮기고, 반지마다의 편수는 응답으로 받은 AI 답 원문을 이 서비스가 낱말 규칙으로 세요. 비율로 바꾸는 곳은 계산식을 아래에 적어 두었어요.
+        실제로 묻는 추천 질문과 그 답변 집계를 가져와 써요. 브랜드 언급 수는 GenRank.com API 응답의 개수를 그대로 옮기고, 반지마다의 편수는 응답으로 받은 AI 답 원문을 이 서비스가 낱말 규칙으로 센 수예요. 비율로 바꾸는 곳은 계산식을 아래에 적어 두었어요.
       </p>
       <p className="warn">
         <b>품질 평가가 아니에요.</b> 편수가 많다는 것은 AI 답변에 자주 나왔다는 뜻일 뿐이에요.
@@ -46,7 +46,7 @@ export default function How() {
         <li>화면 1mm가 몇 픽셀인지는 폰마다 달라요. 카드 짧은 쪽({CARD_MM}mm)이나 500원 동전({COIN_MM}mm)에 한 번 맞추면 그 값을 이 폰에 저장해요. 맞추기 전에는 어림값이라 호수가 틀릴 수 있어요.</li>
         <li>호수는 불가리 한국 공식 표에서 둘레가 가장 가까운 줄이에요. 불가리 표의 둘레는 손가락에 줄자를 감아 잰 값이고 티파니 표는 반지 안쪽 값이라, 두 표의 호수가 다르게 나오는 곳이 있어요.</li>
         <li>까르띠에는 라인마다 권하는 사이즈가 달라요. 공식 표에 적힌 만큼 더하거나 뺐어요.</li>
-        <li>사이즈표 확인일 {CHECKED}: <a href={SOURCES.bulgari} target="_blank" rel="noopener">불가리</a>, <a href={SOURCES.tiffany} target="_blank" rel="noopener">티파니</a>, <a href={SOURCES.cartier} target="_blank" rel="noopener">까르띠에</a>. 부쉐론은 {checkedOn('boucheron')}에 확인했어요: <a href={SOURCES.boucheron} target="_blank" rel="noopener">부쉐론</a>. 동전 크기: <a href={SOURCES.coin} target="_blank" rel="noopener">한국은행</a>. 카드 크기: <a href={SOURCES.card} target="_blank" rel="noopener">ISO/IEC 7810</a>.</li>
+        <li>사이즈표 확인일 {CHECKED}: <a href={SOURCES.bulgari} target="_blank" rel="noopener">불가리</a>, <a href={SOURCES.tiffany} target="_blank" rel="noopener">티파니</a>, <a href={SOURCES.cartier} target="_blank" rel="noopener">까르띠에</a>. 부쉐론은 {checkedOn('boucheron')}에 <a href={SOURCES.boucheron} target="_blank" rel="noopener">공식 안내</a>에서 확인했어요. 동전 크기: <a href={SOURCES.coin} target="_blank" rel="noopener">한국은행</a>. 카드 크기: <a href={SOURCES.card} target="_blank" rel="noopener">ISO/IEC 7810</a>.</li>
       </ul>
       <h2 id="count">AI 답을 어떻게 셌나요</h2>
       <p>GenRank.com에 있는 질문 셋의 AI 답을 {weekLabel(F.from)}부터 {weekLabel(F.to)}까지 {F.weeks}주치 읽고, 낱말 규칙으로 한 편씩 셌어요. 새 주가 측정되면 서버가 같은 규칙으로 세어 첫 화면의 합계에 더해요.</p>
@@ -104,7 +104,7 @@ export default function How() {
 
       {/* 반지로 들어온 사람에게는 다른 화면 이야기라 접어 둔다. 주소에 #…가 있으면 위의 effect가 펼친다 */}
       <details className="sz-more how-more"><summary>다른 선물, 선물 방, 설 특집, 꽃집은 어떻게 계산하나요</summary>
-      <h2>겹침 주의 · 안전빵</h2>
+      <h2>겹침 주의</h2>
       <p className="formula">
         이번 주 <b>{RULES.safe.maxRank}위 안</b> 이고, 최근 4주 동안 AI {Sx}곳 중 <b>{S ? S - RULES.safe.missAllowed : 'S − 1'}곳 이상</b>의 답변에 한 번 이상 나온 브랜드.
         나온 곳 수 → 언급 수 → 순위 순으로 최대 {RULES.safe.max}개.

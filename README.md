@@ -49,8 +49,8 @@ http://localhost:8788 에서 열려요. 테스트는 `npm test`예요. 카드 �
 
 | 엔드포인트 | 화면에서 쓰는 곳 |
 |---|---|
-| `/questions/results` | 커플링·웨딩 밴드·주얼리 선물 질문의 AI 답 원문. **잰 결과에 어떤 반지를 어떤 순서로 보여 줄지**를 이번 주 응답에서 세요(`lib/ring-count.js`). 질문 셋을 주 1번 받아요 |
-| `/questions/{slug}/results?week=` | 지난 주들의 답. 서버가 한 번에 한 주씩, 주마다 한 번만 받아 같은 규칙으로 세요(`lib/ring-data.js`의 `fillPast()`). 아직 받지 못한 주에만 저장소에 적어 둔 기록(`lib/ring-rows.js`, `scripts/ring-answers.mjs`로 만듦)을 써요 |
+| `/questions/results` | 커플링·웨딩 밴드·주얼리 선물 질문의 AI 답 원문. **잰 결과에 어떤 반지를 어떤 순서로 보여 줄지**를 이번 주 응답에서 세어 정해요(`lib/ring-count.js`). 질문 셋을 주 1번 받아요 |
+| `/questions/{slug}/results?week=` | 지난 주들의 답. 서버가 한 번에 한 주씩, 주마다 한 번만 받아 같은 규칙으로 세어 둬요(`lib/ring-data.js`의 `fillPast()`). 아직 받지 못한 주에만 저장소에 적어 둔 기록(`lib/ring-rows.js`, `scripts/ring-answers.mjs`로 만듦)을 써요 |
 | `/categories/{key}/matrix` | 최근 4주 브랜드 언급 수. 까르띠에는 답 192번 중 78번(12월 27일 주까지) |
 | `/runs` | 측정이 끝난 최신 주 확인 |
 | `/categories/{key}/rankings`, `/history`, `/graph` | `/gifts`: 순위 변화, 함께 나온 덜 흔한 브랜드 |

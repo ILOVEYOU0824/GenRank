@@ -152,7 +152,7 @@ export function RisingCard({ c, surfaces, outside, onStory, shop, imgs }) {
       <Photo c={c} imgs={imgs} />
       <Top c={c} />
       <div className="climb">
-        <span className="gain num">+{c.gain}<small>계단</small></span>
+        <span className="gain num">+{c.gain}<small>계단{c.base_outside ? ' 이상' : ''}</small></span>
         <span className="from">{c.is_new ? <>새로 등장해 <b className="num">{c.rank}위</b></> : <>{from}에서 <b className="num">{c.rank}위</b>로</>}</span>
       </div>
       <Sparkline trend={c.trend} outside={outside} />
