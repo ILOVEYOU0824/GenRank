@@ -102,6 +102,13 @@ test('429면 쉬고, 전에 받은 주가 있으면 그걸 stale로', async () =
   assert.equal(r.week, WEEK);
 });
 
+test('측정 중인 다음 주의 답이 먼저 와도 이번 주 것으로 저장하지 않는다', async () => {
+  const late = { results: ['a', 'b', 'c', 'd'].map((x) => ({ ...RESULT(x, x), week_start: '2099-01-04' })), missing: [] };
+  const s = setup({ responses: { results: late, citations: { ...CITATIONS, week_start: '2099-01-04' } } });
+  assert.equal((await getInsights(s.deps(), CAT)).available, false);
+  assert.equal(await s.kv.getJSON(`ins1:${CAT}:${WEEK}`), null);
+});
+
 test('없는 선물 종류는 404', async () => {
   const s = setup();
   await assert.rejects(getInsights(s.deps(), 'nope'), (e) => e.status === 404);

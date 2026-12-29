@@ -1,7 +1,7 @@
 // 실제 질문(AI마다 답에 나온 이름)과 답이 인용한 출처. 둘 다 GenRank.com 데이터, 개수만 그대로 보여 준다
 import { useState } from 'react';
 import { genrankCategoryUrl, genrankQuestionUrl } from '../../lib/catalog.js';
-import { shortDate, eun } from '../lib.js';
+import { shortDate, weekLabel, eun } from '../lib.js';
 import { IconAsk, IconGlobe } from '../icons.jsx';
 import Reveal from './Reveal.jsx';
 
@@ -65,7 +65,7 @@ export function AskedQuestions({ ins, data }) {
           {q.answers.map((a) => (
             <li key={a.model_id} className="q-row">
               <span className="q-ai"><span className="q-ai-n">{a.name}</span>{a.status === 'ok' && a.brands.length > TOP_BRANDS ? <span className="q-n"><span className="sr-only">, 이름 </span>{a.brands.length}개 중</span> : null}</span>
-              {a.status !== 'ok' ? <span className="q-none">이번 주 답 없음</span>
+              {a.status !== 'ok' ? <span className="q-none">답 없음</span>
                 : a.brands.length === 0 ? <span className="q-none">브랜드 이름 없이 답함</span>
                 : (
                   <ol className="q-brands">
@@ -129,7 +129,7 @@ export function CitedSources({ ins, data }) {
                 </li>
               ))}
             </ol>
-            <p className="q-note">이번 주 이 선물 종류 질문에 나온 답 {c.answers_total}개 중에서 센 수예요. 출처: <a href={genrankCategoryUrl(data.category.key)} target="_blank" rel="noopener">GenRank.com</a></p>
+            <p className="q-note">{weekLabel(c.week_start)}에 이 선물 종류 질문에 나온 답 {c.answers_total}개 중에서 센 수예요. 출처: <a href={genrankCategoryUrl(data.category.key)} target="_blank" rel="noopener">GenRank.com</a></p>
           </div>
         ) : null}
         <div className={`src-card${tab === 'ai' || !c.domains.length ? '' : ' is-off'}`}>

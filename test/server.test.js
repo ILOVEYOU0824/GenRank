@@ -256,3 +256,15 @@ test('빼기로 한 브랜드는 세 묶음에서 빠지고, 나머지는 순서
   assert.equal(withoutHidden('other', g, { k: new Set(['a']) }), g);
   assert.equal(Object.values(HIDDEN_BRANDS).reduce((n, s) => n + s.size, 0), 15);
 });
+
+test('예전에 계산된 답이 와도 지난 결과를 가리지 않고, 알던 주보다 뒤로 가지 않는다', async () => {
+  const s = setup();
+  await getGroups(s.deps(), CAT);
+  await s.kv.putJSON('runs:state', { week_start: '2026-12-27', checked_at: s.now });
+  s.state.stale = { rankings: '2026-12-20T10:00:00Z' };
+  const r = await getGroups(s.deps(), CAT);
+  assert.deepEqual([r.week_start, r.cache.state, r.cache.reason], [WEEK, 'stale', 'GENRANK_STALE']);
+  assert.equal(await s.kv.getJSON(`groups:${CAT}:2026-12-27`), null);
+  await s.kv.putJSON('runs:state', { week_start: '2027-01-03', checked_at: 0 }); // /runs는 아직 예전 주만 안다
+  assert.equal(await latestWeek(s.deps()), '2027-01-03');
+});

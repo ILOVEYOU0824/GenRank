@@ -63,7 +63,7 @@ export default function Seollal() {
         <>
           {data.state === 'stale' ? <p className="notice" role="status">새 주 데이터를 아직 모으지 못해 <b>{weekLabel(data.week_start)}</b> 결과를 보여 드려요.</p> : null}
           {most ? (
-            <section className="verdict" aria-label="이번 주 결론">
+            <section className="verdict" aria-label="결론">
               <p className="v-line">
                 <span className="v-name">가장 몰리는 종류는 {most.label}.</span>{' '}
                 <span className="v-of">AI {S}곳 모두가 꼽은 브랜드</span>{' '}

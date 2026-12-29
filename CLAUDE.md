@@ -35,18 +35,18 @@ GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작. 마감 2027-0
   - `/categories/{key}/citations` : 주별 인용 출처 도메인 . `answers[]`(AI별 답 수), `types[].by_model`, `domains[]`
   - `/categories/{key}/questions`, `/questions/results?slugs=` (질문 하나 = 1건) : 실제 질문과 AI별 답에 나온 브랜드
 - 실제 질문·인용 출처 (lib/insights.js, /api/insights/{key}): 카테고리 × 주 한 번, 최대 6건(질문 목록 1 + 질문 4 + 출처 1)
-  - `ins1:{key}:{week}` KV 8일 보관, 하루 상한 `cap:ins:{day}` 평일 300·일요일 12 (세 묶음 몫을 남김)
+  - `ins1:{key}:{week}` KV 30일 보관, 하루 상한 `cap:ins:{day}` 평일 300·일요일 12 (세 묶음 몫을 남김)
   - 실패해도 결과 화면은 그대로, 두 섹션만 안 보임
 - 동네 꽃집 (lib/local.js, /api/local, /api/local/{slug}, 화면 /local): GenRank.com 지역 지수 중 선물과 맞는 건 `services-events-florists`(꽃집)뿐
   - 지역 데이터는 질문 경로로만 읽힘(순위·matrix는 전국만). 질문 slug `{leaf}--{지역 slug}`, `/questions/results`의 `cells_4w`로 4주 AI별 언급
-  - `/regions` 주 1번(`reg1:{week}`), 지역 결과 `loc1:{slug}:{week}` 8일, 하루 상한 `cap:loc:{day}` 평일 150·일요일 10. 목록에 없는 지역은 GenRank.com을 부르지 않음
+  - `/regions` 주 1번(`reg1:{week}`), 지역 결과 `loc1:{slug}:{week}` 30일, 하루 상한 `cap:loc:{day}` 평일 150·일요일 10. 목록에 없는 지역은 GenRank.com을 부르지 않음
   - 출처 링크 `/ko-kr/c/services-events-florists/r/{지역 slug}`. '네이버 지도에서 찾기'는 검색 링크만(GenRank.com 데이터 아님)
 - 내가 고른 브랜드·지난주보다 (lib/picks.js, /api/picks/{key}, 결과 화면 #check): API를 새로 부르지 않음. `raw:{key}:{week}`의 rankings·matrix·graph·history만 읽음
   - 50위 안 브랜드마다 overlapLevel(세 묶음과 같은 식), 위험 높음 이상이면 graph로 대안(함께 2번+, AI S-2곳 이하, 흔한 브랜드 변형 제외) 최대 3개. HIDDEN_BRANDS·NOT_A_GIFT 제외(지난주 비교는 NOT_A_GIFT만)
   - 지난주 비교는 10위 안만(1위 변화·들어옴·나감), 메이저 버전 끊기면 비교 안 함(이유는 why: METHOD·NO_RECORD, 화면 문구도 다름). 이번 주 순위는 있는데 history가 지난주에서 끝난 종류가 있어 withThisWeek(groups.js)가 이번 주 순위를 기록 끝에 붙인다. 공유 링크 `/c/{slug}?b={brand slug}`
 - 첫 HTML·검색 노출 (lib/first-html.js, functions/_middleware.js, functions/sitemap.xml.js, scripts/prerender.mjs): 심사 기준 '검색 노출'. 첫 화면·계산 방법은 빌드 때 HTML로, 나머지는 KV만 읽어 본문과 `#boot` JSON을 넣음(useApi가 바로 이어받고 뒤에서 새로 받음). GenRank.com 호출 없음. 화면 문구를 바꾸면 여기 문구도 같이. sitemap엔 카드 브랜드만(순위 전체 금지). 선물 방은 noindex
 - 사실 규칙: '1위', '가장 많이', '가장 흔한'이라고 말하는 곳(by_ai, weekly, 설 특집 top)은 HIDDEN_BRANDS를 빼지 않는다. 카드·고르기 목록에서만 뺀다
-- 첫 화면 결과 (lib/home.js, home-html.js, odds.js, dates.js, /api/home): API를 새로 부르지 않음. `groups:`·`raw:`만 읽어 `home2:{week}`(43개 다 모이면 8일, 모자라면 10분)와 `home2:latest`에 저장. 새 주가 덜 모였으면 다 모인 지난 주를 보여 줌
+- 첫 화면 결과 (lib/home.js, home-html.js, odds.js, dates.js, /api/home): API를 새로 부르지 않음. `groups:`·`raw:`만 읽어 `home3:{week}`(43개 다 모이면 30일, 모자라면 10분)와 `home3:latest`에 저장. 새 주가 덜 모였으면 다 모인 지난 주를 보여 줌
   - 몇 명이면 겹칠까: p = mentions/trials, `1−(1−p)^N−N·p·(1−p)^(N−1)`. 실제 구매가 아니라 '추천받을 가능성'이라고만 말한다. 계산식은 /how#odds
   - 문구는 home-html.js 한곳(첫 HTML의 [data-slot]과 React가 같이 씀). 음력 명절 날짜는 dates.js LUNAR 표(2029년까지)
 - AI마다 1순위 (lib/picks.js topByAI, 결과 화면 #ai): picks 응답의 by_ai. matrix cells 그대로(mentions/trials), 같은 수면 최대 3개
@@ -56,7 +56,7 @@ GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작. 마감 2027-0
   - 방 이름·별명·브랜드만 30일. 하루 방 만들기 IP 해시(날짜 섞음)당 10개·전체 2000개, 고르기는 바꾸기까지 IP당 시간 120번(lib/tries.js가 횟수를 셈, 부탁 링크 답은 20번), 방당 30명
 - 설 특집 (lib/overview.js, /api/overview, 화면 /seollal): API를 새로 부르지 않음. 결과 화면이 저장한 `groups:{key}:{week}`·`raw:{key}:{week}`의 matrix만 읽음
   - 종류별 "AI 모두의 답에 나온 브랜드 수" → 같으면 "S-1곳 이상" 순. 종류끼리 score 비교 금지. 이번 주 데이터 없는 종류는 빼고 화면에 적음
-  - `ov3:{week}`: 43개 다 모이면 8일, 모자라면 10분. 키 버전을 올려 배포한 뒤에는 `/api/overview`를 한 번 연다(그 전까지 /seollal 첫 HTML에 본문이 없다)
+  - `ov4:{week}`: 43개 다 모이면 30일, 모자라면 10분. 키 버전을 올려 배포한 뒤에는 `/api/overview`를 한 번 연다(그 전까지 /seollal 첫 HTML에 본문이 없다)
 - 비교 규칙
   - score는 같은 카테고리·같은 주 안에서만 비교
   - methodology 메이저 버전이 바뀐 주끼리는 순위 비교 금지(그래프·변화 계산을 거기서 끊음).
@@ -124,6 +124,7 @@ GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작. 마감 2027-0
 - 응답 ETag → `If-None-Match`로 304 받기 가능
 - KV 캐시 키에 week_start 포함. `/runs`로 최신 완료 주를 보고 주가 바뀐 경우에만 새로 받기
 - 일요일에는 지난 결과가 있는 종류를 새로 받지 않는다(getGroups·getInsights). `/runs`는 `lock:runs`로 한 번만, 실패하면 30분 쉼. 잠금을 KV에 못 쓰면 GenRank.com을 부르지 않고 지난 결과를 보여 준다
+- 저장 기간은 가리키는 `:latest` 키와 같은 30일로 둔다. 짧으면 새 주가 늦을 때 지난 결과까지 사라져 화면이 빈다. 측정 중인 다음 주의 답(`week_start`가 더 큰 것)과 예전에 계산된 답(stale)은 지난 결과를 덮지 않는다
 - 세 묶음 계산 결과도 "카테고리 × 주" 단위로 KV 저장 → 방문자가 늘어도 API 호출은 늘지 않음
 - 캐시가 있으면 오래된 캐시라도 보여 주고 측정 주 표시
 - 미리 채우기: `scripts/warm.mjs`(GitHub Actions `.github/workflows/warm.yml`, 월~토 00:20 KST, 월요일은 06:20에 한 번 더). 배포 주소의 /api를 종류마다 차례로 불러 KV를 채움. 새로 받은 종류 뒤에만 25초 쉼, 503이면 멈춤. 일요일은 한도가 작아 돌리지 않음

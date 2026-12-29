@@ -47,7 +47,7 @@ export function WeeklyLine({ picks, label }) {
 }
 
 function Panel({ b, S, surfaces, entry, toast, onStory, onPick, week, shop }) {
-  const mv = moveLabel(b.previous_rank, b.rank);
+  const mv = moveLabel(b.previous_rank, b.rank, b.no_prev);
   const share = {
     ...entry,
     path: `/c/${entry.slug}?b=${encodeURIComponent(b.slug)}`,
@@ -55,12 +55,12 @@ function Panel({ b, S, surfaces, entry, toast, onStory, onPick, week, shop }) {
     shareText: `${entry.label} 선물로 ${b.name} 어때? AI ${S}곳 중 ${b.coverage?.surfaces_on ?? 0}곳 답변에 나왔대. 남들도 살 선물인지 확인해 봐`,
     shareDesc: b.coverage
       ? `${b.name}, AI ${S}곳 중 ${b.coverage.surfaces_on}곳 답변에 나왔어요. ${RISK_TEXT[b.level] ?? ''}. 출처: GenRank.com${week ? ` ${shortDate(week)} 주` : ''}`
-      : `${b.name}, 이번 주 ${entry.label} ${b.rank}위. 출처: GenRank.com`,
+      : `${b.name}, ${entry.label} 순위 ${b.rank}위. 출처: GenRank.com${week ? ` ${shortDate(week)} 주` : ''}`,
   };
   return (
     <div className="pick-panel g-safe" aria-live="polite">
       <div className="card-top">
-        <span className="rank">이번 주 <b className="num">{b.rank}위</b></span>
+        <span className="rank">순위 <b className="num">{b.rank}위</b></span>
         <span className={`move ${mv.cls}`} aria-label={mv.aria} title={mv.aria}>{mv.text}</span>
       </div>
       <h3>
@@ -141,7 +141,7 @@ export function BrandCheck({ picks, entry, toast, onStory, initialSlug, shop }) 
       <div className="group-head">
         <span className="badge-ico"><IconFind /></span>
         <h2 id="check-h">내가 고른 브랜드는?</h2>
-        <p>사려던 브랜드를 누르면, AI {S}곳 중 몇 곳 답변에 나왔는지 보여 드려요. 이번 주 순위 안 브랜드 {brands.length}개.</p>
+        <p>사려던 브랜드를 누르면, AI {S}곳 중 몇 곳 답변에 나왔는지 보여 드려요. 순위 안 브랜드 {brands.length}개.</p>
         <p className="v-src">출처: <a href={picks.attribution.url} target="_blank" rel="noopener">GenRank.com {entry.label}</a>, {weekLabel(picks.week_start)} 측정</p>
       </div>
       <div className="pick-body">

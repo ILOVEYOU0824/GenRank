@@ -59,9 +59,9 @@ test('새 주가 덜 모였으면 다 모인 지난 주를 보여 주고, 다 �
   const next = '2026-12-27';
   await kv.putJSON('runs:state', { week_start: next, checked_at: deps.now });
   assert.deepEqual([(await peekHome(kv)).week_start, (await peekHome(kv)).state], [WEEK, 'stale']);
-  await kv.putJSON(`home2:${next}`, { week_start: next, kinds: [], waiting: 5 });
+  await kv.putJSON(`home3:${next}`, { week_start: next, kinds: [], waiting: 5 });
   assert.equal((await getHome(deps)).week_start, WEEK);
-  await kv.putJSON(`home2:${next}`, { week_start: next, kinds: [], waiting: 0 });
+  await kv.putJSON(`home3:${next}`, { week_start: next, kinds: [], waiting: 0 });
   assert.equal((await getHome(deps)).week_start, next);
 });
 

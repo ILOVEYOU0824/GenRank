@@ -80,6 +80,12 @@ test('지역 결과는 지역 × 주로 저장: 두 번째부터는 GenRank.com�
   assert.deepEqual([s.count('regions'), s.count('results')], [1, 1]);
 });
 
+test('측정 중인 다음 주의 덜 모인 답은 쓰지 않는다', async () => {
+  const s = setup({ responses: { results: { results: [{ ...RESULT, week_start: '2099-01-04' }], missing: [] } } });
+  await assert.rejects(getLocal(s.deps(), 'seoul-gangnam'), { code: 'MEASURING' });
+  assert.equal(await s.kv.getJSON(`loc1:seoul-gangnam:${WEEK}`), null);
+});
+
 test('목록에 없는 지역·비공개 지역·이상한 주소는 404, GenRank.com 질문은 부르지 않음', async () => {
   const s = setup();
   for (const slug of ['seoul-hidden', 'seoul-cafe', 'nowhere', '../x', 'a--b']) {

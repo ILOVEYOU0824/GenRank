@@ -28,11 +28,11 @@ test('새 주가 덜 모였으면 다 모인 지난 결과를 보여 준다', as
   const kv = memoryKV(() => now);
   const fetch = fakeFetch({ responses: makeResponses() });
   const deps = { kv, apiKey: 'k', fetch, now };
-  await kv.putJSON('ov3:latest', { week: past });
-  await kv.putJSON(`ov3:${past}`, { available: true, week_start: past, kinds: [{ slug: 'x' }], waiting: [] });
+  await kv.putJSON('ov4:latest', { week: past });
+  await kv.putJSON(`ov4:${past}`, { available: true, week_start: past, kinds: [{ slug: 'x' }], waiting: [] });
   assert.deepEqual(await getOverview(deps).then((o) => [o.week_start, o.state]), [past, 'stale']);
   await getGroups(deps, CATALOG[0].key);
-  assert.equal(await kv.getJSON(`ov3:${WEEK}`), null, '덜 모인 결과를 저장해 새 결과를 막지 않는다');
+  assert.equal(await kv.getJSON(`ov4:${WEEK}`), null, '덜 모인 결과를 저장해 새 결과를 막지 않는다');
   for (const o of [await getOverview(deps), await getOverview(deps), await peekOverview(kv)]) assert.deepEqual([o.week_start, o.state], [past, 'stale']);
 });
 

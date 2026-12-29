@@ -9,15 +9,16 @@ import { IconShield, IconTrend, IconGem, IconBack, IconRetry, CatIcon, IconOut }
 import { ShareBar, StoryDialog, useToast } from '../components/Share.jsx';
 import Reveal from '../components/Reveal.jsx';
 import { AskedQuestions, CitedSources } from '../components/Insights.jsx';
+import Safe from '../components/Safe.jsx';
 import { BrandCheck, WeeklyLine } from '../components/Picks.jsx';
 
 const EMPTY = {
-  safe: '이번 주에는 겹침 주의로 보여 줄 브랜드가 없어요.',
+  safe: '이 주에는 겹침 주의로 보여 줄 브랜드가 없어요.',
   safe_missing: 'AI별 언급 수를 받지 못해 이번에는 판단하지 못했어요.',
-  rising: '이번 주에는 4주 전보다 크게 오른 브랜드가 없어요.',
+  rising: '이 주에는 4주 전보다 크게 오른 브랜드가 없어요.',
   rising_nohist: '4주 전과 비교할 순위 기록이 모자라 이번 주에는 보여 드리지 못해요.',
-  hidden: '이번 주에는 겹침 주의 브랜드와 함께 나오면서 덜 흔한 브랜드를 찾지 못했어요.',
-  hidden_missing: '이번 주에는 함께 언급된 브랜드 정보를 받지 못했어요.',
+  hidden: '이 주에는 겹침 주의 브랜드와 함께 나오면서 덜 흔한 브랜드를 찾지 못했어요.',
+  hidden_missing: '이 주에는 함께 언급된 브랜드 정보를 받지 못했어요.',
 };
 
 function Group({ id, cls, icon, title, desc, children, empty }) {
@@ -119,7 +120,7 @@ export default function Result({ entry }) {
             <div className="oops"><h2>아직 AI 답변에 나온 브랜드가 적어요.</h2><p>이 선물 종류는 다음 주에 다시 확인해 주세요.</p><div className="btns"><a className="btn ghost" href="/gifts#pick">다른 선물 보기</a></div></div>
           ) : (
             <>
-              <section className={`verdict${heroPhoto ? ' has-photo' : ''}`} aria-label="이번 주 결론">
+              <section className={`verdict${heroPhoto ? ' has-photo' : ''}`} aria-label="결론">
                 {heroPhoto ? <Photo c={top} imgs={imgs} bare eager /> : null}
                 <div className="v-main">
                 {top ? (
@@ -134,7 +135,7 @@ export default function Result({ entry }) {
                     <p className="v-src">출처: <a href={genrankBrandUrl(top.slug)} target="_blank" rel="noopener">GenRank.com {top.name}</a>, {weekLabel(data.week_start)} 측정</p>
                   </>
                 ) : (
-                  <p className="v-line"><span className="v-name">이번 주 {entry.label}{eun(entry.label)}</span> <span className="v-tail">{notes.has('NO_SURFACES') ? '얼마나 겹칠지 판단하지 못했어요. AI별 언급 수를 받지 못했어요.' : '겹침 주의로 보여 줄 브랜드가 없어요.'}</span></p>
+                  <p className="v-line"><span className="v-name">{entry.label}{eun(entry.label)}</span> <span className="v-tail">{notes.has('NO_SURFACES') ? '얼마나 겹칠지 판단하지 못했어요. AI별 언급 수를 받지 못했어요.' : '겹침 주의로 보여 줄 브랜드가 없어요.'}</span></p>
                 )}
                 <ShareBar entry={entry} onStory={onStory} toast={toast} top={top} surfaces={S} week={data.week_start}><RoomStart entry={entry} /></ShareBar>
                 </div>
@@ -160,7 +161,7 @@ export default function Result({ entry }) {
               </Group>
 
               <Group id="rising" cls="g-rising" icon={<IconTrend />} title="요즘 뜨는 중."
-                desc={`${data.rising_base_week ? `${shortDate(data.rising_base_week)} 주(4주 전)` : '4주 전'}보다 ${data.rules.rising.minGain}계단 이상 오른 ${data.rules.rising.maxRank}위 안 브랜드.`}
+                desc={`${data.rising_base_week ? `${shortDate(data.rising_base_week)} 주(${Math.round((Date.parse(data.week_start) - Date.parse(data.rising_base_week)) / 604_800_000)}주 전)` : '4주 전'}보다 ${data.rules.rising.minGain}계단 이상 오른 ${data.rules.rising.maxRank}위 안 브랜드.`}
                 empty={notes.has('NO_COMPARABLE_HISTORY') ? EMPTY.rising_nohist : EMPTY.rising}>
                 {data.rising.length ? <CardRail label="요즘 뜨는 중 브랜드">{data.rising.map((c) => <RisingCard key={c.id} c={c} surfaces={data.surfaces} outside={data.rules.rising.outside} onStory={onStory} shop={entry.shop} imgs={imgs} />)}</CardRail> : null}
               </Group>
@@ -172,8 +173,8 @@ export default function Result({ entry }) {
               </Group>
 
               {picks.status === 'done' ? <AiTops picks={picks} imgs={imgs} label={entry.label} /> : null}
-              {ins.status === 'done' ? <AskedQuestions ins={ins} data={data} /> : null}
-              {ins.status === 'done' ? <CitedSources ins={ins} data={data} /> : null}
+              {ins.status === 'done' ? <Safe quiet><AskedQuestions ins={ins} data={data} /></Safe> : null}
+              {ins.status === 'done' ? <Safe quiet><CitedSources ins={ins} data={data} /></Safe> : null}
             </>
           ) : null}
 

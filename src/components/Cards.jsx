@@ -45,11 +45,11 @@ function Mine({ c, onStory }) {
 }
 
 function Top({ c }) {
-  const mv = moveLabel(c.previous_rank, c.rank);
+  const mv = moveLabel(c.previous_rank, c.rank, c.no_prev);
   return (
     <>
       <div className="card-top">
-        <span className="rank">이번 주 <b className="num">{c.rank}위</b></span>
+        <span className="rank">순위 <b className="num">{c.rank}위</b></span>
         <span className={`move ${mv.cls}`} aria-label={mv.aria} title={mv.aria}>{mv.text}</span>
       </div>
       <h3>

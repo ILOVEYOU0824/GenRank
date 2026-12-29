@@ -216,7 +216,8 @@ export function useManyPicks(keys) {
   return map;
 }
 
-export function moveLabel(prev, now) {
+export function moveLabel(prev, now, unknown = false) {
+  if (prev == null && unknown) return { cls: 'same', text: '비교 못 함', aria: '지난주 순위와 비교할 수 없음' }; // 측정 방법이 바뀐 주
   if (prev == null) return { cls: 'new', text: 'NEW', aria: '지난주엔 순위 없음' };
   const d = prev - now;
   if (d > 0) return { cls: 'up', text: `▲${d}`, aria: `지난주 ${prev}위에서 ${d}계단 오름` };

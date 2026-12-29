@@ -189,7 +189,7 @@ export default function Room({ id }) {
           {picks.status === 'done' ? (
             <>
               <div className="rc-field">
-                <label htmlFor="room-q"><IconFind />브랜드 찾기 <span className="opt">이번 주 순위 안 {brands.length}개</span></label>
+                <label htmlFor="room-q"><IconFind />브랜드 찾기 <span className="opt">순위 안 {brands.length}개</span></label>
                 <input id="room-q" className="pick-q" type="search" placeholder="브랜드 이름" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" />
               </div>
               {shown.length ? (
@@ -214,7 +214,7 @@ export default function Room({ id }) {
               ) : null}
               {chosen ? (
                 <div className="rc-confirm" aria-live="polite">
-                  <p className="rc-name"><b>{chosen.name}</b> <span className="rc-rank">이번 주 {chosen.rank}위</span></p>
+                  <p className="rc-name"><b>{chosen.name}</b> <span className="rc-rank">순위 {chosen.rank}위</span></p>
                   {chosen.coverage ? <p className="rc-say">AI {S}곳 중 <b className="num">{chosen.coverage.surfaces_on}곳</b> 답변에 나왔어요. {chosen.level ? <span className={`risk ${chosen.level}`}>{RISK_TEXT[chosen.level]}</span> : null}</p> : null}
                   {chosen.alternatives?.length ? <p className="rc-alt">덜 흔한 대안: {chosen.alternatives.map((a) => a.name).join(', ')}</p> : null}
                   <button type="button" className="btn" onClick={confirm} disabled={busy}>{busy ? '고르는 중' : '이걸로 할게요'}</button>
