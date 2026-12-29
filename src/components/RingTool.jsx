@@ -173,7 +173,7 @@ export default function RingTool({ children, doneLabel = '결과 보기', onDone
             <button type="button" className="btn" onClick={saveFit}>크기가 같아요</button>
             <button type="button" className="btn ghost" onClick={() => setMode(mode === 'card' ? 'coin' : 'card')}>{mode === 'card' ? '500원으로' : '카드로'}</button>
           </div>
-          {cardFirst && !fitted ? <p className="rt-later">카드도 500원도 없으면 나중에 이 링크를 다시 여세요. 맞추지 않고 재면 몇 호씩 틀려요.</p> : null}
+          {cardFirst && !fitted ? <p className="rt-later">카드도 500원도 없으면 나중에 이 링크를 다시 여세요. 맞추지 않고 재면 몇 호씩 틀릴 수 있어요.</p> : null}
           {fitted || cardFirst ? null : <div className="rt-links"><button type="button" onClick={() => { setDraft(null); if (onFit) onFit(null); else setMode('measure'); }}>나중에 맞추기</button></div>}
         </div>
       ) : (

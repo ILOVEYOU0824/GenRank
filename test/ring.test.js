@@ -6,7 +6,8 @@ import { BRANDS, BULGARI, HO_PAGES, MAX_MM, MIN_MM, RULER_MM, TIFFANY, cartierSp
 import { brandNums, brandPageBlock, askedAIs, freshLine, keptLine, orderBlock, orderNote, orderRings, priceUrl, ringSource, rowSaid, saysBlock, shareQuatre, shareTry, quatreBlock, questionBlock, pairBlock, rulerBlock, sizesBlock, tableGaps, talkBlock, talkTitle, weekLine } from '../lib/ring-html.js';
 import { RING_FACTS } from '../lib/ring-facts.js';
 import { readAnswer, readFix, readPair } from '../lib/ring-answers.js';
-import { getQuestion, getRing, ringBrands } from '../lib/ring-data.js';
+import { buildUrl } from '../lib/genrank.js';
+import { fillPast, getQuestion, getRing, ringBrands } from '../lib/ring-data.js';
 import { readWeek, sumFacts, sumWeek } from '../lib/ring-count.js';
 import { askText, readRings, ringsFor } from '../lib/ring-lines.js';
 import { PAIR_QUESTIONS, QUESTIONS, RING_QUESTION } from '../lib/ring-question.js';
@@ -40,6 +41,39 @@ test('안지름 → 사이즈: 공식 표의 줄 그대로', () => {
   for (const t of TIFFANY) assert.equal(sizesOf(t.mm / Math.PI).tiffany.size, t.size);
   for (const n of HO_PAGES) assert.equal(sizesOf(idOfHo(n)).ho, n);
   assert.deepEqual(cartierSpan(sizesOf(52 / Math.PI)), { min: 50, max: 53 });
+});
+
+test('지난 주 답도 응답에서 센다: 한 번에 한 주, 한 번만. 못 받은 주는 기록으로', async () => {
+  let at = Date.parse('2026-12-29T03:00:00Z'), short = null, down = false;
+  const kv = memoryKV(() => at), week = RING_FACTS.to, asked = [];
+  const fetch = async (u) => {
+    const url = new URL(u), w = url.searchParams.get('week');
+    asked.push([url.pathname.split('/').at(-2), w]);
+    if (down) return new Response('{}', { status: 500 });
+    return Response.json({ week_start: w, models: [{ model_id: 'a', name: 'AI' }], responses: w === short ? [] : [{ model_id: 'a', response_text: '까르띠에 러브가 좋아요.' }] });
+  };
+  const go = () => fillPast({ kv, apiKey: 'k', fetch, now: at });
+  assert.equal(await go(), null); // 측정이 끝난 주를 아직 모른다
+  await kv.putJSON('runs:state', { week_start: week, checked_at: at });
+  const back = (n) => new Date(Date.parse(week) - n * 7 * 86400_000).toISOString().slice(0, 10);
+  assert.equal(await go(), back(1));
+  assert.deepEqual(asked, Object.keys(QUESTIONS).map((slug) => [slug, back(1)]));
+  assert.equal(await go(), null); // 1분 안에는 다시 부르지 않는다
+  assert.equal(asked.length, 3);
+  const d = await getQuestion(kv, RING_QUESTION);
+  assert.deepEqual([d.weeks.length, d.weeks[1].rows.length, d.weeks[2].rows.length], [RING_FACTS.weeks, 1, RING_ROWS[RING_QUESTION].filter((r) => r.week === back(2)).length]);
+
+  short = back(2); at += 61_000;
+  assert.ok(!(await go())); // 답이 모자란 주는 건너뛰고 기록을 쓴다
+  down = true; at += 61_000; await go();
+  const n = asked.length; at += 61_000; await go();
+  assert.equal(asked.length, n, '실패하면 한 시간 쉰다');
+  down = false;
+  for (let i = 0; i < 30; i++) { at += 3600_000; if (new Date(at + 9 * 3600_000).getUTCDay() !== 0) await go(); }
+  for (let i = 1; i < RING_FACTS.weeks; i++) assert.equal(!!(await kv.getJSON(`ringw1:${back(i)}`)), i !== 2);
+  const all = asked.length; at += 25 * 3600_000; await go();
+  assert.equal(asked.length, all, '다 받은 뒤에는 부르지 않는다');
+  assert.throws(() => buildUrl('qweek', { key: 'other-question', params: { week } }), /허용되지 않은 질문/);
 });
 
 test('공식 표끼리 다른 곳은 둘레가 똑같이 적힌 줄에서만 말한다', () => {

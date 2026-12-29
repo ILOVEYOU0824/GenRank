@@ -231,7 +231,7 @@ export default function Room({ id }) {
         <p className="src">출처: <a href={genrankCategoryUrl(key)} target="_blank" rel="noopener">GenRank.com<IconOut /></a></p>
         {others.length ? <p>고른 다른 종류의 출처: {others.map((c, i) => <span key={c.key}>{i ? ', ' : ''}<a href={genrankCategoryUrl(c.key)} target="_blank" rel="noopener">GenRank.com {c.label}</a></span>)}</p> : null}
         <p>{picks.status === 'done' ? `${shortDate(picks.week_start)} 주 측정. ` : ''}순위와 겹침 위험도는 AI 답변 속 언급 횟수 기준이며 품질 평가가 아니에요.</p>
-        <p>선물 방에는 방 이름, 별명, 고른 브랜드만 저장하고 30일 뒤 지워요. 링크를 아는 사람은 누구나 볼 수 있어요.</p>
+        <p>선물 방에는 방 이름, 별명, 고른 브랜드를 저장하고, 30일이 지나면 아무도 볼 수 없어요. 링크를 아는 사람은 누구나 볼 수 있어요.</p>
         <p><a href={`/c/${entry.slug}`}>{entry.label} 겹침 결과 보기</a> · <a href="/how#room">선물 방 규칙</a></p>
       </aside>
       {toastNode}

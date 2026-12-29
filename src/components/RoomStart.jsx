@@ -48,7 +48,7 @@ export default function RoomStart({ entry, className = 'btn ghost', children }) 
         </div>
         <p className="rs-sub">여럿이 각자 선물한다면, 방을 만들어 단톡방에 보내세요. 누가 뭘 골랐는지 보여서 같은 선물을 두 번 사지 않아요. 친구마다 {entry.label} 말고 다른 종류를 골라도 돼요.</p>
         <RoomForm entry={entry} id="rs-title" onMade={() => setOpen(false)} />
-        <p className="sheet-note">방에는 방 이름, 별명, 고른 브랜드만 저장하고 30일 뒤 지워요.</p>
+        <p className="sheet-note">방에는 방 이름, 별명, 고른 브랜드를 저장하고, 30일이 지나면 아무도 볼 수 없어요.</p>
       </dialog>
     </>
   );

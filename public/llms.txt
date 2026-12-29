@@ -1,12 +1,13 @@
 # 빼 둔 반지
 
-> 상대가 빼 둔 반지를 폰 화면에 올려 반지 호수를 재고, 까르띠에·티파니·불가리에서는 몇으로 주문하는지 알려 주는 한국어 도구. AI 답변 데이터 출처: GenRank.com
+> 상대가 빼 둔 반지를 폰 화면에 올려 반지 호수를 재고, 까르띠에·부쉐론·티파니·불가리에서는 몇으로 주문하는지 알려 주는 한국어 도구. AI 답변 데이터 출처: GenRank.com
 
 ## 반지
 - [반지 호수 재기](https://gift-overlap.pages.dev/)
 - [까르띠에 반지 사이즈](https://gift-overlap.pages.dev/ring/cartier)
 - [티파니 반지 사이즈](https://gift-overlap.pages.dev/ring/tiffany)
 - [불가리 반지 사이즈](https://gift-overlap.pages.dev/ring/bulgari)
+- [부쉐론 반지 사이즈](https://gift-overlap.pages.dev/ring/boucheron)
 - [11호 반지](https://gift-overlap.pages.dev/ring/11): 5호부터 25호까지 /ring/{호수}
 
 ## 다른 선물

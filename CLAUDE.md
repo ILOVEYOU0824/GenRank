@@ -73,7 +73,7 @@ GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작. 마감 2027-0
 - 첫 화면 순서: 재기 → (저장한 호수) → 호수 밀기(AI가 말한 반지의 숫자와 이번 주 새로 나온 반지 freshLine, 눈금자·다른 브랜드는 접어 둠) → 반지를 빼 두기 전에(화면 크기 미리 맞추기) → 왜 재야 하나(talk, 72편 중 42편) → 콰트로 사실 → 친구 부탁. 시범을 두 호 이상 다르게 쟀으면(MissedResult) 주문 숫자를 보여 주지 않는다. 잰 뒤에는 talk가 맨 끝. 줄 날(기념일 적는 칸)은 잰 뒤에만, 적어 두면 첫 장면과 #keep에 남은 날
 - 표: lib/ring.js. 불가리·티파니·까르띠에·부쉐론 한국 공식 표를 옮긴 값만. 식으로 지어낸 호수를 넣지 않는다. 표를 확인하지 못한 브랜드는 그렇게 적는다
 - 데이터: lib/ring-data.js(`/api/ring`, `ring7:{week}`, 배포 직후엔 예전 `ring6`을 보여 줌). 브랜드는 `raw:` matrix만, 질문 셋(주얼리·커플링·웨딩 밴드)만 주 1번 3건 새로 받음. 읽은 답은 `ringw1:{week}`(400일)에 두고 다시 받지 않음(`says`가 없는 예전 형식만 한 번 새로 받음).
-  - `/questions/results`는 일요일에 측정 중인 다음 주 답을 먼저 준다. `/runs`의 측정이 끝난 주와 셋 다 같을 때만 쓴다(readWeek, lib/ring-count.js). 다르면 한 시간 쉼. 이번 주 수는 늘 응답에서 세고, ring-rows.js 기록은 지난 주와 응답을 못 받았을 때(rings.live=false, 1시간)만 쓴다
+  - `/questions/results`는 일요일에 측정 중인 다음 주 답을 먼저 준다. `/runs`의 측정이 끝난 주와 셋 다 같을 때만 쓴다(readWeek, lib/ring-count.js). 다르면 한 시간 쉼. 모든 주를 응답에서 세고(지난 주는 fillPast가 /questions/{slug}/results?week=로 한 번에 한 주, 주마다 한 번, 일요일 제외), ring-rows.js 기록은 아직 못 받은 주와 이번 주 응답을 못 받았을 때(rings.live=false, 1시간)만 쓴다
   - 새 주는 ring-facts.js 합계에 더함(sumFacts, 빠진 주는 화면에 적음). 편수마다 그 질문의 링크를 따로 단다(ringSource). AI마다 센 수는 facts.ai, 첫 화면과 잰 결과의 AI 고르기(askedAIs, 고른 값이 결과까지 이어짐)에 씀. 그 AI가 표 있는 반지를 말하지 않았으면 모든 AI로 보여 준다. talkTitle은 센 결과에 따라 바뀜. 화면 조각은 lib/ring-html.js 한곳(첫 HTML의 data-slot과 React가 같이 씀)
 - 반지 이름: lib/ring-lines.js(11개, 브랜드까지 맞을 때만 셈). 잰 결과(orderList·orderBlock)는 이 편수 순서, 최대 5개. 공식 표가 없는 반지는 숫자 없이 이름만
 - 질문 주소 `/q/{slug}` 3개(questionBlock, /api/ringq): 센 답을 하나씩. lib/ring-rows.js는 서버에서만 import(화면 번들에 넣지 않음)

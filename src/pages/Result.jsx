@@ -12,7 +12,8 @@ import { AskedQuestions, CitedSources } from '../components/Insights.jsx';
 import { BrandCheck, WeeklyLine } from '../components/Picks.jsx';
 
 const EMPTY = {
-  safe: '이번 주에는 AI 대부분이 같이 꼽은 브랜드가 없어요.',
+  safe: '이번 주에는 겹침 주의로 보여 줄 브랜드가 없어요.',
+  safe_missing: 'AI별 언급 수를 받지 못해 이번에는 판단하지 못했어요.',
   rising: '이번 주에는 4주 전보다 크게 오른 브랜드가 없어요.',
   rising_nohist: '4주 전과 비교할 순위 기록이 모자라 이번 주에는 보여 드리지 못해요.',
   hidden: '이번 주에는 겹침 주의 브랜드와 함께 나오면서 덜 흔한 브랜드를 찾지 못했어요.',
@@ -44,7 +45,7 @@ function Loading({ slow, label }) {
 
 function ErrorBox({ error, retry }) {
   const cooling = ['RATE_LIMITED', 'COOLDOWN', 'QUOTA_EXCEEDED', 'QUOTA_RESERVE', 'UNAVAILABLE'].includes(error.code);
-  const title = error.code === 'OFFLINE' ? '인터넷 연결이 끊겼어요.' : cooling ? 'GenRank.com이 잠시 쉬는 중이에요.' : '데이터를 불러오지 못했어요.';
+  const title = error.code === 'OFFLINE' ? '인터넷 연결이 끊겼어요.' : cooling ? '지금은 새 결과를 받을 수 없어요.' : '데이터를 불러오지 못했어요.';
   const mins = error.retryAfter ? Math.max(1, Math.ceil(error.retryAfter / 60)) : null;
   return (
     <div className="oops" role="alert">
@@ -105,7 +106,7 @@ export default function Result({ entry }) {
       {status === 'done' && data ? (
         <>
           {data.cache.state === 'stale' ? (
-            <p className="notice" role="status">{data.cache.reason === 'SUNDAY' ? '새 주 결과는 월요일에 받아요. 지금은' : 'GenRank.com에서 새 데이터를 받지 못해'} <b>{weekLabel(data.week_start)}</b> 결과를 보여 드려요.</p>
+            <p className="notice" role="status">{data.cache.reason === 'SUNDAY' ? '새 주 결과는 월요일에 받아요. 지금은' : '새 주 결과를 아직 준비하지 못해'} <b>{weekLabel(data.week_start)}</b> 결과를 보여 드려요.</p>
           ) : null}
           {data.cache.genrank_stale ? <p className="notice" role="status">GenRank.com이 미리 계산해 둔 답을 보여 드려요. 숫자는 {weekLabel(data.week_start)} 측정이에요.</p> : null}
           {data.cache.state === 'partial' && missing.size ? <p className="notice" role="status">일부 데이터를 받지 못해 비어 있는 묶음이 있어요. 잠시 뒤 다시 확인해 주세요.</p> : null}
@@ -128,7 +129,7 @@ export default function Result({ entry }) {
                     <p className="v-body">{verdictBody(entry.label, top)}</p>
                   </>
                 ) : (
-                  <p className="v-line"><span className="v-name">이번 주 {entry.label}{eun(entry.label)}</span> <span className="v-tail">AI들이 한 브랜드로 몰리지 않았어요.</span></p>
+                  <p className="v-line"><span className="v-name">이번 주 {entry.label}{eun(entry.label)}</span> <span className="v-tail">{notes.has('NO_SURFACES') ? '얼마나 겹칠지 판단하지 못했어요. AI별 언급 수를 받지 못했어요.' : '겹침 주의로 보여 줄 브랜드가 없어요.'}</span></p>
                 )}
                 <ShareBar entry={entry} onStory={onStory} toast={toast} top={top} surfaces={S} week={data.week_start}><RoomStart entry={entry} /></ShareBar>
                 </div>
@@ -149,7 +150,7 @@ export default function Result({ entry }) {
 
               <Group id="safe" cls="g-safe" icon={<IconShield />} title="겹침 주의."
                 desc={`AI ${S}곳 중 ${Math.max(1, S - data.rules.safe.missAllowed)}곳 이상이 답변에 꺼낸 ${data.rules.safe.maxRank}위 안 브랜드. 무난하지만 받는 사람도 이미 받았을 수 있어요.`}
-                empty={EMPTY.safe}>
+                empty={notes.has('NO_SURFACES') ? EMPTY.safe_missing : EMPTY.safe}>
                 {data.safe.length ? <CardRail label="겹침 주의 브랜드">{data.safe.map((c) => <SafeCard key={c.id} c={c} surfaces={data.surfaces} onStory={onStory} shop={entry.shop} imgs={imgs} />)}</CardRail> : null}
               </Group>
 
@@ -176,7 +177,7 @@ export default function Result({ entry }) {
             <p>{weekLabel(data.week_start)} 측정. AI 답변 속 언급 횟수 기준이며 품질 평가가 아닙니다. 판매 순위나 브랜드에 대한 평가도 아니에요.</p>
             {notes.has('BRANDS_HIDDEN') ? <p>일부 브랜드는 이 화면의 카드에서 뺐어요. 순위 숫자는 GenRank.com 그대로예요.</p> : null}
             {data.window ? <p>순위는 {shortDate(data.week_start)} 주, AI별 언급 수는 {shortDate(data.window.from_week)}~{shortDate(data.window.to_week)} 주(4주) 합계예요.</p> : null}
-            {imgs.status === 'done' ? <p>카드 사진은 GenRank.com 데이터가 아니에요. 카카오 이미지 검색에서 상품 이름에 그 브랜드와 선물 종류가 들어 있는 쇼핑몰 사진만 쓰고, 없으면 선물 종류 아이콘을 보여 줘요. 사진 아래 사이트 이름을 누르면 원래 페이지가 열려요.</p> : null}
+            {imgs.status === 'done' ? <p>카드 사진은 GenRank.com 데이터가 아니에요. 카카오 이미지 검색에서 상품 이름이 그 브랜드와 선물 종류에 맞는 쇼핑몰 사진만 쓰고, 없으면 선물 종류 아이콘을 보여 줘요. 사진 아래 사이트 이름을 누르면 원래 페이지가 열려요.</p> : null}
             <p>&lsquo;네이버 쇼핑&rsquo; 버튼은 브랜드 이름으로 네이버 쇼핑을 검색한 화면으로 연결돼요. GenRank.com 데이터가 아니고, 광고나 제휴 링크도 아니에요.</p>
             <p><a href="/how">계산 방법 보기</a></p>
           </aside>

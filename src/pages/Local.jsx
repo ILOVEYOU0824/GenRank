@@ -115,7 +115,7 @@ export function LocalResult({ slug }) {
 
       {status === 'done' && data ? (
         <>
-          {data.state === 'stale' ? <p className="notice" role="status">GenRank.com에서 새 데이터를 받지 못해 <b>{weekLabel(data.week_start)}</b> 결과를 보여 드려요.</p> : null}
+          {data.state === 'stale' ? <p className="notice" role="status">새 주 결과를 아직 준비하지 못해 <b>{weekLabel(data.week_start)}</b> 결과를 보여 드려요.</p> : null}
           <section className="verdict" aria-label="이번 주 결론">
             {top ? (
               <>
@@ -178,7 +178,7 @@ export function LocalResult({ slug }) {
                         {a.brands.slice(0, TOP_IN_ANSWER).map((b) => <li key={b.id} className={leaders.has(b.id) ? 'on g-safe' : ''}>{b.name}</li>)}
                         {a.brands.length > TOP_IN_ANSWER ? <li className="more">외 {a.brands.length - TOP_IN_ANSWER}곳</li> : null}
                       </ol>
-                    ) : <p className="q-none">이번 주 답에 꽃집 이름이 없었어요.</p>}
+                    ) : <p className="q-none">{a.status === 'ok' ? '이번 주 답에 꽃집 이름이 없었어요.' : '이번 주에는 답을 주지 않았어요.'}</p>}
                   </li>
                 ))}
               </ul>
