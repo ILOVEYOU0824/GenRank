@@ -179,7 +179,7 @@ test('기록이 있는 주라도 이번 주 수는 응답에서 센다', async (
   assert.deepEqual([first.id, first.said], ['bzero', '이번 주 1편']);
   const src = ringSource(first, got);
   for (const q of PAIR_QUESTIONS) assert.ok(src.includes(`/ko-kr/q/${q.slug}"`)); // 편수마다 그 질문으로
-  assert.ok(rowSaid(first, got).includes('커플링 0편') && rowSaid(first, got).includes('웨딩 밴드 1편') && saysBlock(first, got).includes(`/ko-kr/q/${PAIR_QUESTIONS[1].slug}`));
+  assert.ok(rowSaid(first, got).includes('커플링 0편') && rowSaid(first, got).includes('웨딩 1편') && saysBlock(first, got).includes(`/ko-kr/q/${PAIR_QUESTIONS[1].slug}`));
   assert.deepEqual(askedAIs(got), ['새 AI']);
   await getRing(deps);
   assert.equal(calls, 1);
@@ -474,7 +474,7 @@ test('반지 줄: AI가 말한 이름 그대로 적고, 모델과 숫자를 나�
   const by = Object.fromEntries(PAIR_QUESTIONS.map((q) => [q.slug, { answers: 6, rings: { love: 3 } }]));
   const week = orderBlock(s, { week_start: NEXT, facts: RING_FACTS, rings: { answers: 12, n: { love: 6 }, by } });
   for (const li of week.match(/<li>.*?<\/li>/g)) assert.ok(PAIR_QUESTIONS.every((q) => li.includes(`https://www.genrank.com/ko-kr/q/${q.slug}"`)) && li.includes('가격 보기'));
-  assert.ok(week.includes('(질문마다 6편)') && week.includes('커플링 3편') && week.includes('웨딩 밴드 3편'));
+  assert.ok(week.includes('(질문마다 6편)') && week.includes('커플링 3편') && week.includes('웨딩 3편'));
   assert.ok(decodeURIComponent(priceUrl(rows[0])).includes('까르띠에 러브 반지 52'));
   assert.ok(decodeURIComponent(priceUrl(rows.find((r) => r.id === 'trinity'))).endsWith('까르띠에 트리니티 반지'));
 });

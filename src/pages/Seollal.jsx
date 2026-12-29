@@ -16,7 +16,7 @@ function KindRow({ k, S, n }) {
         <span className="ov-ico"><CatIcon k={k.slug} /></span>
         <span className="ov-main">
           <strong>{k.label}</strong>
-          <span className="ov-sub">{k.top ? `가장 많이 나온 브랜드 ${k.top.name}` : `AI ${S - 1}곳 이상이 꼽은 브랜드 ${k.most_on}개`}</span>
+          <span className="ov-sub">{k.top ? k.top.name : `AI ${S - 1}곳 이상이 꼽은 브랜드 ${k.most_on}개`}</span>
         </span>
         <span className="ov-num"><b className="num">{k.all_on}</b>개</span>
         <IconNext />
@@ -85,7 +85,7 @@ export default function Seollal() {
                 <Reveal className="group-head">
                   <span className="badge-ico"><IconShield /></span>
                   <h2 id="ov-most-h">AI 추천이 몰리는 종류.</h2>
-                  <p>오른쪽 숫자는 AI {S}곳 모두의 답에 나온 브랜드 수예요. 종류를 누르면 어떤 브랜드인지 나와요.</p>
+                  <p>오른쪽 숫자는 AI {S}곳 모두의 답에 나온 브랜드 수예요. 종류 아래 이름은 그 종류에서 가장 많이 나온 브랜드예요.</p>
                 </Reveal>
                 <ol className="ov-list">{(kinds.length > SHOW * 2 ? kinds.slice(0, SHOW) : kinds).map((k, i) => <KindRow key={k.slug} k={k} S={S} n={i + 1} />)}</ol>
               </section>
@@ -96,7 +96,7 @@ export default function Seollal() {
                 <Reveal className="group-head">
                   <span className="badge-ico"><IconGem /></span>
                   <h2 id="ov-least-h">덜 몰리는 종류.</h2>
-                  <p>AI {S}곳 모두가 같이 꼽은 브랜드가 없거나 적은 종류예요. 그래도 한 브랜드가 답에 자주 나올 수는 있어서, 겹칠 가능성은 <a href="/gifts#pick">종류마다 따로 계산해요</a>.</p>
+                  <p>AI {S}곳 모두가 같이 꼽은 브랜드가 없거나 적은 종류예요. 그래도 한 브랜드가 답에 자주 나올 수는 있어서, 겹칠 가능성은 <a href="/gifts#pick">종류마다 따로 계산해요</a>. 종류 아래 이름은 그 종류에서 가장 많이 나온 브랜드예요.</p>
                 </Reveal>
                 <ol className="ov-list">{least.slice(0, SHOW).map((k) => <KindRow key={k.slug} k={k} S={S} n={kinds.indexOf(k) + 1} />)}</ol>
               </section>

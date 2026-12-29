@@ -41,7 +41,7 @@ function RoughResult({ runs, onFit, onDrop }) {
   const s = sizesOf(middle(runs.map((r) => r.mm)));
   return (
     <section className="r-out screen" id="result" aria-labelledby="out-h" tabIndex={-1}>
-      <h2 id="out-h"><span className="r-ho num">{s.ho}호<small>쯤</small></span></h2>
+      <div className="r-top"><h2 id="out-h"><span className="r-ho num">{s.ho}호<small>쯤</small></span></h2><div><div className="fig" aria-hidden="true"><img src="/img/ring.webp" width="720" height="720" alt="" /></div></div></div>
       <p className="r-mm">반지는 제자리에 두세요.</p>
       <p className="r-sub">폰마다 화면 크기가 달라서 아직 몇 호 틀릴 수 있어요. 카드나 500원 동전을 한 번 대면 잰 값이 바로잡혀요. 반지를 다시 올리지 않아도 돼요.</p>
       <div className="btns"><button type="button" className="btn" onClick={() => onFit('card')}>카드로 바로잡기</button><button type="button" className="btn ghost" onClick={() => onFit('coin')}>500원으로</button></div>
@@ -60,7 +60,7 @@ function MissedResult({ runs, onDemo, onAgain }) {
   const { demo, guess } = runs.at(-1), { ho } = sizesOf(demo);
   return (
     <section className="r-out screen" id="result" aria-labelledby="out-h" tabIndex={-1}>
-      <h2 id="out-h"><span className="r-ho num">{ho}호</span></h2>
+      <div className="r-top"><h2 id="out-h"><span className="r-ho num">{ho}호</span></h2><div dangerouslySetInnerHTML={{ __html: ringFigure(sizesOf(demo)) }} /></div>
       <p className="r-mm r-demo num">정답은 {ho}호예요. {guess ? `눈으로는 ${guess}호, ` : ''}재서는 {s.ho}호가 나왔어요.</p>
       <p className="r-sub">{s.ho < ho ? '조금 일찍 뗐어요. 안쪽의 어두운 틈이 다 사라진 순간에 떼세요.' : '조금 늦게 뗐어요. 안쪽의 어두운 틈이 막 사라진 순간에 떼세요.'}</p>
       <div className="btns"><button type="button" className="btn" onClick={onDemo}>한 번 더 해 보기</button><button type="button" className="btn ghost" onClick={onAgain}>진짜 반지 재기</button></div>
@@ -246,10 +246,10 @@ export default function Ring() {
       <h2 id="sz-h" className="sec-title" tabIndex={-1}>{measured ? `${s.ho}호 반지, 브랜드마다 숫자가 달라요.` : `${s.ho}호라면, AI가 말한 반지는 이 숫자예요.`}</h2>
       {measured ? <p className="r-sub">빨간 줄에 걸린 숫자가 그 브랜드에서 부르는 사이즈예요.</p> : (
         <>
-          <p className="r-sub">호수를 밀어 보세요. 같은 호수도 브랜드마다 부르는 숫자가 달라요. 표마다 재는 기준이 달라 한 호쯤 다를 수 있어요.</p>
+          <p className="r-sub">호수를 밀어 보세요. 같은 호수도 브랜드마다 숫자가 달라요.</p>
           <div className="r-pick"><label htmlFor="ho-pick" className="sr-only">호수</label><input id="ho-pick" type="range" min={HO_PAGES[0]} max={HO_PAGES.at(-1)} step="1" value={pick} aria-valuetext={`${pick}호`} onChange={(e) => setPick(Number(e.target.value))} /></div>
-          <AskedAI id="ho-ai" label="어느 AI에게 물어봤나요?" data={api.data} ai={ai} onAi={setAi} />
           <div data-slot="order" dangerouslySetInnerHTML={{ __html: orderBlock(s, api.data, ai, true) }} />
+          <AskedAI id="ho-ai" label="물어본 AI만 보기" data={api.data} ai={ai} onAi={setAi} />
           <p className="r-fresh" data-slot="fresh" dangerouslySetInnerHTML={{ __html: freshLine(api.data) }} />
         </>
       )}
@@ -285,7 +285,7 @@ export default function Ring() {
         <RingTool key={`${wiped}-${round}`} quiz intro={round === 0} autoDemo={round === 0} startDemo={tryDemo && !fix} onFit={fix ? fixed : null} fitWith={fix || 'card'} onDone={done} onHide={() => setCover(true)}>
           <div className="rt-copy">
             <h1>상대 몰래, 반지 호수 재기.</h1>
-            {rough ? <p>{sizesOf(middle(runs.map((r) => r.mm))).ho}호쯤으로 잰 값이 남아 있어요. <a href="#result">바로잡기</a></p> : mine.rings.length ? <p>지난번에 잰 {sizesOf(mine.rings[0].id).ho}호가 있어요.{mine.day ? ` 우리 기념일까지 ${daysLeft(mine.day)}일 남았어요.` : ''} <a href="#keep">다시 보기</a></p> : mine.day ? <p>우리 기념일까지 {daysLeft(mine.day)}일 남았어요. 반지가 보이면 지금 재세요.</p> : <p>빼 둔 반지를 폰에 올려 재면, AI가 말한 반지를 몇으로 주문할지 나와요.</p>}
+            {rough ? <p>{sizesOf(middle(runs.map((r) => r.mm))).ho}호쯤으로 잰 값이 남아 있어요. <a href="#result">바로잡기</a></p> : mine.rings.length ? <p>지난번에 잰 {sizesOf(mine.rings[0].id).ho}호가 있어요.{mine.day ? ` 우리 기념일까지 ${daysLeft(mine.day)}일 남았어요.` : ''} <a href="#keep">다시 보기</a></p> : mine.day ? <p>우리 기념일까지 {daysLeft(mine.day)}일 남았어요. 반지가 보이면 지금 재세요.</p> : <p><span>빼 둔 반지를 폰에 올려 재면,</span> <span>AI가 말한 반지를 몇으로 주문할지 나와요.</span></p>}
           </div>
         </RingTool>
         <figure className="r-qr"><img src="/img/qr.svg" width="132" height="132" alt="이 주소를 폰으로 여는 QR 코드" loading="lazy" /><figcaption>반지는 폰 화면에 올려 재세요.</figcaption></figure>
