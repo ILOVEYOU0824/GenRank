@@ -53,7 +53,7 @@ export function ShareBar({ entry, onStory, toast, top, surfaces, week, storyId =
 }
 
 /** 브랜드 하나를 골라 "내 선물 겹침 위험도" 이미지 만들기 */
-export function StoryDialog({ open, initialId, onClose, entry, data, toast, extra = [] }) {
+export function StoryDialog({ open, initialId, onClose, entry, data, toast, brands = [] }) {
   const ref = useRef(null);
   const all = [
     ...data.safe.map((c) => ({ c, group: 'safe' })),
@@ -61,7 +61,8 @@ export function StoryDialog({ open, initialId, onClose, entry, data, toast, extr
     ...data.hidden.map((c) => ({ c, group: 'hidden' })),
   ];
   // '내가 고른 브랜드'에서 고른 것: 세 묶음에 없으면 따로 넣는다
-  for (const c of extra) if (!all.some((x) => x.c.id === c.id)) all.push({ c, group: 'pick' });
+  const mine = brands.find((b) => b.id === initialId);
+  if (mine && !all.some((x) => x.c.id === mine.id)) all.push({ c: mine, group: 'pick' });
   all.splice(0, all.length, ...all.filter((x) => x.c.coverage));
   const [pick, setPick] = useState(initialId ?? all[0]?.c.id);
   const [img, setImg] = useState({ url: null, blob: null, busy: false, error: null });
@@ -75,6 +76,9 @@ export function StoryDialog({ open, initialId, onClose, entry, data, toast, extr
   }, [open]);
 
   const chosen = all.find((x) => x.c.id === pick);
+  // 화면의 '대신 이건 어때요?'와 같은 대안. 없으면 아는 사람만 아는 브랜드
+  const same = brands.find((b) => b.id === pick)?.alternatives;
+  const alts = (same?.length ? same : data.hidden.filter((h) => h.id !== pick)).slice(0, 2).map((h) => h.name);
   useEffect(() => {
     if (!open || !chosen) return undefined;
     let alive = true;
@@ -82,7 +86,7 @@ export function StoryDialog({ open, initialId, onClose, entry, data, toast, extr
     setImg((s) => ({ ...s, busy: true, error: null }));
     makeStory({
       label: entry.label, card: chosen.c, group: chosen.group, surfaces: data.surfaces, week: data.week_start,
-      alternatives: (chosen.c.alternatives?.length ? chosen.c.alternatives : data.hidden.filter((h) => h.id !== chosen.c.id)).slice(0, 2).map((h) => h.name),
+      alternatives: alts,
       host: window.location.host,
     }).then((blob) => {
       if (!alive) return;
@@ -90,7 +94,7 @@ export function StoryDialog({ open, initialId, onClose, entry, data, toast, extr
       setImg({ url: made, blob, busy: false, error: null });
     }).catch(() => alive && setImg({ url: null, blob: null, busy: false, error: '이미지를 만들지 못했어요' }));
     return () => { alive = false; if (made) URL.revokeObjectURL(made); };
-  }, [open, pick]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open, pick, alts.join('|')]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const fileName = `선물겹침-${entry.slug}-${chosen?.c.slug ?? 'story'}.png`;
   const file = img.blob ? new File([img.blob], fileName, { type: 'image/png' }) : null;

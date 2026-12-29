@@ -82,7 +82,6 @@ export default function Result({ entry }) {
   const ins = useInsights(entry.key, ok);
   const picks = usePicks(entry.key, ok);
   const [initialSlug] = useState(() => new URLSearchParams(window.location.search).get('b'));
-  const storyExtra = picks.status === 'done' && story.id ? picks.brands.filter((b) => b.id === story.id) : [];
 
   return (
     <>
@@ -187,7 +186,7 @@ export default function Result({ entry }) {
             <p>&lsquo;네이버 쇼핑&rsquo; 버튼은 브랜드 이름으로 네이버 쇼핑을 검색한 화면으로 연결돼요. GenRank.com 데이터가 아니고, 광고나 제휴 링크도 아니에요.</p>
             <p><a href="/how">계산 방법 보기</a></p>
           </aside>
-          <StoryDialog open={story.open} initialId={story.id} onClose={() => setStory({ open: false, id: null })} entry={entry} data={data} toast={toast} extra={storyExtra} />
+          <StoryDialog open={story.open} initialId={story.id} onClose={() => setStory({ open: false, id: null })} entry={entry} data={data} toast={toast} brands={picks.status === 'done' ? picks.brands : undefined} />
         </>
       ) : null}
 
