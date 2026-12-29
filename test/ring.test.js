@@ -411,6 +411,12 @@ test('브랜드 주소: 표를 확인한 세 곳만, 제목·첫 HTML·sitemap�
 });
 
 test('눈금자: 숫자 자리는 공식 표의 둘레 그대로이고, 줄마다 하나만 걸린다', () => {
+  // 눈금자에 걸린 숫자는 목록의 숫자와 같아야 한다 (반올림한 안지름으로 그리면 하나씩 어긋난다)
+  for (let i = 1300; i <= 2230; i++) {
+    const s = sizesOf(i / 100), on = Object.fromEntries(rulerOf(s.mm).map((r) => [r.name, r.marks.find((m) => m.on)?.n]));
+    assert.deepEqual([on['국내 호수'], on['티파니'], on['불가리'], on['부쉐론 콰트로']], [s.ho, s.tiffany.inTable ? s.tiffany.size : undefined, s.bulgari, s.boucheron?.quatre], `안지름 ${s.mm}`);
+    for (const line of ['러브 스몰', '트리니티 라지']) assert.equal(on[`까르띠에 ${line}`], s.cartier.find((c) => c.line === line)?.size, `${line} ${s.mm}`);
+  }
   const rows = rulerOf(16.3);
   assert.deepEqual(rows.map((r) => r.marks.filter((m) => m.on).map((m) => m.n)), [[11], [5.5], [51], [52], [49], [52]]);
   const b = rows[0].marks.find((m) => m.n === 14);

@@ -174,7 +174,6 @@ function dayLine(day) {
   return `우리 기념일까지 ${left}일 남았어요. ${left > LEAD_DAYS ? `${koDay(by)}까지 주문하면 안 맞을 때 교환할 시간이 있어요.` : '안 맞으면 교환할 시간이 짧으니 지금 주문하세요.'}`;
 }
 /** 저장할 때 고른 반지 → '까르띠에 러브 52' */
-const pageHo = (id) => Math.min(HO_PAGES.at(-1), Math.max(HO_PAGES[0], sizesOf(id).ho));
 const ringName = (r) => { const x = ringsFor(sizesOf(r.id), { [r.ring]: 1 })[0]; return x ? `${x.name}${x.num ? ` ${x.num}` : ''}` : ''; };
 
 export default function Ring() {
@@ -194,7 +193,7 @@ export default function Ring() {
     setMine({ rings: savedRings(), asks: myAsks(), days: ringDays(Date.now()), day: savedDay(kstDay(Date.now())) });
     setTuned(!!savedScale());
     const kept = savedRings()[0];
-    if (kept) setPick(pageHo(kept.id)); // 저장한 호수에서 이어서
+    if (kept && HO_PAGES.includes(sizesOf(kept.id).ho)) setPick(sizesOf(kept.id).ho); // 저장한 호수에서 이어서
   }, [runs, round]);
   const [pick, setPick] = useState(START_HO); // 재기 전에 밀어 보는 호수
   const [look, setLook] = useState(null); // 저장한 호수 중 숫자를 펼쳐 본 것
@@ -207,7 +206,7 @@ export default function Ring() {
   useEffect(() => { if (last && !last.demo) { saveRough(rough ? runs : []); saveLast(rough ? [] : runs); } }, [runs]); // eslint-disable-line react-hooks/exhaustive-deps
   const drop = () => { saveRough([]); saveLast([]); setTry(false); setRuns([]); setRound(0); setWiped((n) => n + 1); window.scrollTo(0, 0); focusOn('rt-copy'); };
   // 저장한 호수에 맞춰져 있는 동안은 그때 잰 안지름으로. 호수의 대표값으로 하면 저장한 숫자와 하나 어긋날 수 있다
-  const keptId = mine.rings.length && pageHo(mine.rings[0].id) === pick ? mine.rings[0].id : 0;
+  const keptId = mine.rings.length && sizesOf(mine.rings[0].id).ho === pick ? mine.rings[0].id : 0;
   const s = sizesOf(measured ? sizeOf(runs) : keptId || (pick === START_HO ? START_MM : idOfHo(pick)));
 
   function done(mm, info) {
