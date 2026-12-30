@@ -3,7 +3,7 @@ import { focusOn, postJSON, roomToken, useApi, shortDate } from '../lib.js';
 import { BRANDS, FINGERS, HO_PAGES, START_MM, fingerNote, idOfHo, memoText, middle, refit, scaleAt, sizesOf } from '../../lib/ring.js';
 import { askText, ringsFor } from '../../lib/ring-lines.js';
 import { LEAD_DAYS, remindDate } from '../../lib/remind.js';
-import { brandNums, brandPageBlock, daysBlock, freshLine, heroLine, keptLine, missLine, orderBlock, askedAIs, orderNote, orderRings, pairLine, pairNums, pairSource, priceUrl, quatreBlock, quatreFixTitle, quatreSource, questionBlock, questionTitle, resizeLine, ringFigure, ringSource, saidCells, saidHead, saysBlock, shareQuatre, shareTry, sizesBlock, storeUrl, storesBlock, tableGaps, talkBlock, talkTitle, weekLine } from '../../lib/ring-html.js';
+import { brandNums, brandPageBlock, daysBlock, freshLine, heroLine, keptLine, missLine, orderBlock, askedAIs, orderNote, orderRings, pairLine, pairNums, pairSource, priceUrl, quatreBlock, quatreFixTitle, wordBlock, quatreSource, questionBlock, questionTitle, resizeLine, ringFigure, ringSource, saidCells, saidHead, saysBlock, shareQuatre, shareTry, sizesBlock, storeUrl, storesBlock, tableGaps, talkBlock, talkTitle, weekLine } from '../../lib/ring-html.js';
 import { ringDays } from '../../lib/dates.js';
 import { weekLabel } from '../../lib/ko.js';
 import { RING_FACTS } from '../../lib/ring-facts.js';
@@ -288,6 +288,7 @@ export default function Ring() {
           <div data-slot="order" dangerouslySetInnerHTML={{ __html: orderBlock(s, api.data, ai, 'first') }} />
           <AskedAI id="ho-ai" label="물어본 AI만 보기" data={api.data} ai={ai} onAi={setAi} />
           <p className="r-fresh" data-slot="fresh" dangerouslySetInnerHTML={{ __html: freshLine(api.data) }} />
+          <div data-slot="word" dangerouslySetInnerHTML={{ __html: wordBlock(api.data) }} />
           <p className="r-note"><a href={`/ring/${HO_PAGES.includes(s.ho) ? s.ho : START_HO}`}>{s.ho}호를 눈금자와 다른 브랜드로 보기</a></p>
         </>
       )}
@@ -303,7 +304,7 @@ export default function Ring() {
   const talk = (
     <section className="r-sec r-talk" aria-labelledby="tk-h">
       <h2 id="tk-h" className="sec-title" data-slot="talk-h">{talkTitle(api.data)}</h2>
-      <div data-slot="talk" dangerouslySetInnerHTML={{ __html: talkBlock(api.data) }} />
+      <div data-slot="talk" dangerouslySetInnerHTML={{ __html: talkBlock(api.data, !runs.length) }} />
     </section>
   );
 

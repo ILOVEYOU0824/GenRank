@@ -336,7 +336,8 @@ html:has(.rt-dark), html:has(.is-ring #result) { scroll-padding-top: 0; }
 .tk-lines q { quotes: '“' '”'; font-size: clamp(18px, 4.8vw, 22px); line-height: 1.5; }
 .tk-lines span { display: block; margin-top: 6px; font-size: 14px; color: var(--ink-2); }
 
-.tk-all { margin-top: 28px; }
+.tk-go { margin-top: 24px; }
+.tk-all { margin-top: 16px; }
 .tk-all a { display: inline-flex; align-items: center; min-height: 44px; font-size: 17px; }
 
 /* ── 질문 주소: 센 답을 하나씩 ── */

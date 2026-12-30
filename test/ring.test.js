@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { BRANDS, BULGARI, HO_PAGES, MAX_MM, MIN_MM, RULER_MM, TIFFANY, cartierSpan, growBy, idOfHo, memoText, middle, okPxPerMm, refit, rulerOf, sampleRing, scaleAt, sizesOf } from '../lib/ring.js';
-import { brandNums, brandPageBlock, askedAIs, freshLine, heroLine, keptLine, missLine, orderBlock, orderNote, orderRings, priceUrl, ringSource, rowSaid, saysBlock, shareQuatre, shareTry, quatreBlock, quatreFixTitle, mixedLine, pairLine, questionBlock, pairBlock, rulerBlock, sizesBlock, tableGaps, talkBlock, talkTitle, weekLine, wordLine } from '../lib/ring-html.js';
+import { wordBlock, brandNums, brandPageBlock, askedAIs, freshLine, heroLine, keptLine, missLine, orderBlock, orderNote, orderRings, priceUrl, ringSource, rowSaid, saysBlock, shareQuatre, shareTry, quatreBlock, quatreFixTitle, mixedLine, pairLine, questionBlock, pairBlock, rulerBlock, sizesBlock, tableGaps, talkBlock, talkTitle, weekLine, wordLine } from '../lib/ring-html.js';
 import { RING_FACTS } from '../lib/ring-facts.js';
 import { readAnswer, readFix, readPair } from '../lib/ring-answers.js';
 import { buildUrl } from '../lib/genrank.js';
@@ -63,6 +63,7 @@ test('지난 주 답도 응답에서 센다: 한 번에 한 주, 한 번만. 못
   assert.equal(await go(), back(1));
   const shown = (await kv.getJSON(`ring8:${week}`)).facts, wasRows = RING_ROWS[RING_QUESTION].filter((r) => r.week === back(1)).length;
   assert.equal(shown.answers, RING_FACTS.answers - wasRows + 1, '받은 주는 화면의 합계에도 바로 들어간다');
+  assert.equal(shown.noted, RING_FACTS.weeks - 1); // 방금 받은 한 주만 응답에서, 나머지는 기록으로 셌다
   assert.deepEqual(asked, Object.keys(QUESTIONS).map((slug) => [slug, back(1)]));
   assert.equal(await go(), null); // 1분 안에는 다시 부르지 않는다
   assert.equal(asked.length, 3);
@@ -236,7 +237,7 @@ test('첫 HTML: 첫 화면과 호수 화면에 이번 주 숫자와 출처가 �
   await kv.putJSON('runs:state', { week_start: '2026-12-20', checked_at: NOW });
   await kv.putJSON('ring8:2026-12-20', { week_start: '2026-12-20', whole: true, window: null, talk: null, brands: [{ name: 'Cartier', slug: 'cartier', mentions: 78, trials: 192, on: 6, surfaces: 6, table: 'cartier' }] });
   const home = await firstPage(kv, new URL('https://x.test/'), NOW);
-  assert.ok(home.slots.both.includes('알려 준 답은 <b class="num">0편</b>') && home.slots.both.includes('genrank.com/ko-kr/q/') && home.slots.both.includes('/ring/cartier') && !home.slots.sizes && /출처: <a [^>]+>GenRank\.com/.test(home.slots.talk) && home.slots.order.includes('까르띠에 러브') && home.slots.hero.includes('못 고쳐요') && home.slots['hero-src'].includes('boucheron.com/ko/') && home.slots['quatre-h'].includes('어렵다는 답 3편') && home.slots.quatre.includes('boucheron.com/ko/'));
+  assert.ok(home.slots.both.includes('알려 준 답은 <b class="num">0편</b>') && home.slots.both.includes('genrank.com/ko-kr/q/') && home.slots.both.includes('/ring/cartier') && !home.slots.sizes && /출처: <a [^>]+>GenRank\.com/.test(home.slots.talk) && home.slots.order.includes('까르띠에 러브') && home.slots.hero.includes('못 고쳐요') && home.slots['hero-src'].includes('boucheron.com/ko/') && home.slots['quatre-h'].includes('적은 답은 3편') && home.slots.hero.includes('폰 화면에 반지를 올리면') && home.slots.word.includes('답 72편 중 <b class="num">52편</b>') && home.slots.talk.includes('href="#rt-copy"') && home.slots.quatre.includes('boucheron.com/ko/'));
   const p = await firstPage(kv, new URL('https://x.test/ring/14'), NOW);
   assert.equal(p.kind, 'ring');
   assert.ok(p.html.includes('14호') && p.html.includes('답 192번 중 78번') && p.html.includes('15호로 적어요'));
@@ -528,10 +529,10 @@ test('첫 화면의 이번 주 한 줄과 저장한 반지: 조사와 링크, �
   // 지난주와 가장 달라진 반지: 두 편 이상 달라졌고 받은 답 수가 같을 때만
   assert.ok(freshLine(d).includes('지난주와 가장 달라진 반지는 <b>까르띠에 러브</b>, 8편에서 10편이 됐어요'));
   assert.ok(!freshLine({ ...d, prev: { answers: 11, n: { love: 2 } } }).includes('달라진') && !freshLine({ ...d, prev: { answers: 12, n: { love: 9, milgrain: 2 } } }).includes('달라진'));
-  assert.ok(quatreFixTitle(null).includes(`${RING_FACTS.rings.quatre}편, 고치기 어렵다는 답 ${RING_FACTS.pair.fix}편`) && quatreBlock(null, true).includes(`답 ${RING_FACTS.pair.answers}편에서 셌어요`));
+  assert.ok(quatreFixTitle(null).includes(`${RING_FACTS.rings.quatre}편 중, 고치기 어렵다고 적은 답은 ${RING_FACTS.pair.fix}편`) && quatreBlock(null, true).includes(`답 ${RING_FACTS.pair.answers}편에서 셌어요`));
   assert.ok(brandPageBlock('boucheron', null).length && !/부쉐론를|불가리을/.test(['boucheron', 'bulgari', 'tiffany', 'cartier'].map((t) => brandPageBlock(t, { week_start: RING_FACTS.to, facts: RING_FACTS, brands: [{ table: t, slug: 'x', name: t, on: 6, surfaces: 6, mentions: 9, trials: 192 }] })).join()));
   assert.ok(!quatreBlock(null, true).split('<details')[0].includes('Gemini')); // AI끼리 견준 수는 접어 둔다
-  assert.ok(!quatreBlock(null, true).includes(`${RING_FACTS.rings.quatre}편`) && /묻지는 않았어요/.test(quatreBlock(null, true))); // 첫 화면에서는 첫 장면의 수를 되풀이하지 않는다
+  assert.ok(!quatreBlock(null, true).split('<details')[0].includes(`${RING_FACTS.rings.quatre}편`) && /묻지는 않았어요/.test(quatreBlock(null, true))); // 첫 화면에서는 첫 장면의 수를 되풀이하지 않는다
   for (const h of [heroLine(null), missLine(null)]) assert.ok(h.includes(`${RING_FACTS.pair.answers}편 중 ${RING_FACTS.rings.quatre}편`), h); // 데이터를 못 받아도 적어 둔 기록으로 말한다
   assert.ok(/묻지는 않았어요/.test(missLine(null)) && (missLine(null).match(/genrank\.com\/ko-kr\/q\//g) ?? []).length === 2);
   assert.ok(keptLine({ ring: 'quatre' }, d).startsWith('저장한 부쉐론 콰트로는 이번 주 답 12편 중 0편이 말했어요(지난주는 12편 중 0편). <b>콰트로는 구매 후'));
@@ -564,11 +565,12 @@ test('이번 주에 달라진 것: 지난주 수와 견주고, 새로 나온 반
 
 test('묻는 말에 따라 달라지는 반지: 두 질문의 답 수와 링크를 같이 적고, 차이가 작으면 말하지 않는다', () => {
   const html = wordLine(null);
-  assert.ok(html.includes('티파니 밀그레인은') && html.includes('답 72편 중 12편') && html.includes('답 72편 중 52편'));
+  assert.ok(html.includes('티파니 밀그레인은') && html.includes('답 72편 중 <b class="num">12편') && html.includes('답 72편 중 <b class="num">52편') && html.includes('12월 27일 주까지'));
   assert.ok(PAIR_QUESTIONS.every((q) => html.includes(`/ko-kr/q/${q.slug}"`) && html.includes(q.text)));
   const [a, b] = PAIR_QUESTIONS.map((q) => q.slug);
-  assert.ok(brandPageBlock('tiffany', null).includes(wordLine(null)) && !brandPageBlock('cartier', null).includes('답 72편 중 52편')); // 그 반지의 브랜드 화면에서만
+  assert.ok(brandPageBlock('tiffany', null).includes(wordLine(null)) && !brandPageBlock('cartier', null).includes('티파니 밀그레인은')); // 그 반지의 브랜드 화면에서만
   assert.equal(wordLine({ facts: { ...RING_FACTS, by: { [a]: RING_FACTS.by[a], [b]: RING_FACTS.by[a] } } }), '');
+  assert.equal(wordBlock({ facts: { ...RING_FACTS, by: { [a]: RING_FACTS.by[a], [b]: RING_FACTS.by[a] } } }), ''); // 차이가 작으면 제목도 없다
 });
 
 test('첫 화면 목록에는 가격 링크가 없고, 콰트로를 적게 말한 AI가 반지 이름을 아예 말하지 않은 질문은 그렇게 적는다', () => {
@@ -597,4 +599,17 @@ test('화면 코드에 iOS 16.3 이하가 못 읽는 정규식이 없다: 하나
   assert.ok(seen.size > 30);
   assert.deepEqual(['티파니 T 트루', '티파니T1', '티파니의 (T) 와이어'].map((x) => readRings(x).includes('t')), [true, true, false]);
   assert.ok(!readRings('티파니 gift 투').includes('t'));
+});
+
+test('합계를 어디서 셌는지: 받은 주와 적어 둔 기록의 주를 실제 수대로 적는다', () => {
+  const s = sizesOf(16.3), of = (facts) => orderNote(s, { week_start: RING_FACTS.to, rings: { live: true, answers: 12, n: {} }, facts: { ...RING_FACTS, ...facts } });
+  assert.ok(of({ noted: 0 }).includes(`${RING_FACTS.weeks}주 모두 GenRank.com에서 받은 답`) && !of({ noted: 0 }).includes('기록'));
+  assert.ok(of({ noted: 3 }).includes(`${RING_FACTS.weeks}주 중 3주는 전에 받아 세어 둔 기록`));
+  assert.ok(of({}).includes('아직 다시 받지 못한 주만')); // noted가 없는 예전 저장본
+});
+
+test('고른 AI가 표 있는 반지를 하나도 말하지 않았으면 빈 목록 대신 모든 AI로 보여 준다', () => {
+  const s = sizesOf(16.3), name = RING_FACTS.ai[0].name;
+  const facts = { ...RING_FACTS, ai: RING_FACTS.ai.map((a) => (a.name === name ? { ...a, rings: {} } : a)) };
+  assert.ok(orderBlock(s, { facts }, name, 'first').includes('<li>'));
 });
