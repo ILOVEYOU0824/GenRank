@@ -74,7 +74,7 @@ ${rows.map((r) => `| ${r.week} | ${r.ai} | ${r.need ? 'O' : ''} | ${r.away ? 'O'
 
 ## 까르띠에 러브와 트리니티를 함께 말한 답
 
-까르띠에 공식 표에서는 같은 손가락이라도 러브 스몰이 트리니티 라지보다 3 큰 숫자입니다([lib/ring.js](../lib/ring.js)).
+까르띠에 공식 표에서는 같은 손가락이라도 러브 스몰이 트리니티 라지보다 3 큰 숫자입니다([lib/ring.js](../lib/ring.js)). 러브 클래식은 표의 '다른 컬렉션' 줄이라 2 큰 숫자입니다.
 ${PAIR_QUESTIONS.map((q) => `[${q.text}](https://www.genrank.com/ko-kr/q/${q.slug})`).join(', ')}에 AI들이 한 답 ${facts.pair.answers}편 중 ${facts.pair.both}편이 두 반지를 함께 말했고,
 라인마다 사이즈가 다르다고 알려 준 답은 ${facts.pair.warn}편입니다.
 

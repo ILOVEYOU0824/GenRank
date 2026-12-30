@@ -115,7 +115,7 @@ function Result({ runs, api, ai, onAi, onAgain, isSaved, onSaved, toast, day, on
   const [finger, setFinger] = useState(null); // 고르기 전에는 넘겨짚지 않는다
   const [last, setKept] = useState(null); // 저장한 반지와 손가락. 저장한 뒤에 바꾸면 다시 저장할 수 있다
   const kept = isSaved ? last : null; // '모두 지우기'를 누르면 다시 저장할 수 있다
-  const now = `${ring?.id} ${finger}`;
+  const now = `${ring?.id} ${finger} ${id}`; // 잰 값을 고쳤거나 바로잡았으면 다시 저장할 수 있다
   const spread = Math.max(...runs.map((r) => r.mm)) - Math.min(...runs.map((r) => r.mm));
   async function copy(text) {
     try { await navigator.clipboard.writeText(text); toast('복사했어요. 문의할 때 붙여 넣으세요'); } catch { window.prompt('아래 글을 복사해 주세요', text); }
@@ -131,7 +131,7 @@ function Result({ runs, api, ai, onAi, onAgain, isSaved, onSaved, toast, day, on
         {!demo && runs.length > 1 && spread > 0.4 ? <p className="r-warn">잴 때마다 {spread.toFixed(1)}mm 차이가 났어요. 반지 바로 위에서 내려다보고 한 번 더 재세요.</p> : null}
         <h3 id="od-h" className="od-h">살 반지를 고르세요.</h3>
         <DataNote api={api} />
-        <p className="od-note">{ai && !by ? `${ai} 답에는 사이즈표를 확인한 반지가 없어서 모든 AI로 보여 드려요. ` : ''}{demo ? '진짜 반지라면 이 숫자로 주문해요.' : '순서는 AI 답에 많이 나온 대로, 주문할 숫자는 브랜드 공식 표대로예요.'} <span>{sideLine(s, ring) || '한 호쯤 다를 수 있어요.'}</span></p>
+        <p className="od-note">{ai && !by ? `${ai} 답에는 사이즈표를 확인한 반지가 없어서 모든 AI로 보여 드려요. ` : ''}{demo ? '진짜 반지라면 이 숫자로 주문해요.' : '순서는 AI 답에 많이 나온 대로, 주문할 숫자는 브랜드 공식 안내대로예요.'} <span>{sideLine(s, ring) || '한 호쯤 다를 수 있어요.'}</span></p>
         <div className="od-pick" role="radiogroup" aria-labelledby="od-h">
           <p className="od-cols num" dangerouslySetInnerHTML={{ __html: saidHead(data, by) }} />
           {rings.map((r) => (
@@ -243,7 +243,11 @@ export default function Ring() {
   function done(mm, info) {
     // 시범으로 잰 값, 화면 크기를 다시 맞추기 전에 잰 값은 섞지 않는다
     // 시범은 마지막에 잰 값만 정답과 견준다. 가운데 값을 내는 것은 진짜 반지를 여러 번 쟀을 때뿐
-    setRuns((r) => [...r.filter((x) => !x.old && !info.demo && !x.demo && x.fitted === info.fitted && x.scale === info.scale), { mm, at: Date.now(), dpr: window.devicePixelRatio, ...info }]);
+    // 같은 화면에서 ±로 고쳐 다시 누른 값(take가 같다)은 앞의 값을 바꾼다. at을 이어 써서 고른 반지와 손가락, 저장한 줄도 그대로 간다
+    setRuns((r) => {
+      const same = info.demo ? null : r.find((x) => x.take === info.take && !x.demo);
+      return [...r.filter((x) => x !== same && !x.old && !info.demo && !x.demo && x.fitted === info.fitted && x.scale === info.scale), { mm, at: same?.at ?? Date.now(), dpr: window.devicePixelRatio, ...info }];
+    });
     if (!info.demo && !info.fitted) setPick(Math.min(HO_PAGES.at(-1), Math.max(HO_PAGES[0], sizesOf(mm).ho)));
     showResult();
   }
@@ -259,6 +263,14 @@ export default function Ring() {
     return !left.length;
   }
   function openFix(by = 'card') { setFix(by); setRound((n) => n + 1); window.scrollTo(0, 0); }
+  // 잰 뒤에 브라우저나 폰의 화면 배율이 바뀌었을 수 있다. 새 배율과 함께 지금의 dpr로 바꿔 두어야 다음에 또 맞출 때 두 번 곱하지 않는다
+  const refitAll = (px) => { const dpr = window.devicePixelRatio; return runs.map((r) => refit({ ...r, dpr, scale: scaleAt(r.scale, r.dpr, dpr) }, px)); };
+  /** 결과가 나와 있는데 재는 화면에서 크기를 다시 맞췄다: 아래 결과도 같이 바로잡는다 */
+  function refitted(px) {
+    if (!runs.length || last.demo) return;
+    const next = refitAll(px);
+    if (next.every(Boolean)) { setRuns(next); toast('아래 결과도 바로잡았어요'); } else drop();
+  }
   /** 카드로 맞춘 배율로 이미 잰 값을 바로잡는다 */
   function fixed(px) {
     setFix(false);
@@ -266,7 +278,7 @@ export default function Ring() {
     setRound((n) => n + 1);
     if (!runs.length) { setRound(0); if (px) toast('화면 크기를 맞췄어요'); focusOn('rt-copy'); return; } // 반지 없이 미리 맞추러 왔다
     if (!px) { showResult(); return; }
-    const next = runs.map((r) => refit({ ...r, scale: scaleAt(r.scale, r.dpr, window.devicePixelRatio) }, px)); // 잰 뒤에 브라우저나 폰의 화면 배율이 바뀌었을 수 있다
+    const next = refitAll(px);
     if (next.every(Boolean)) { setRuns(next); if (!next.at(-1).demo) setRound(0); showResult(); } // 위의 재기 화면이 '아직 재기 전'으로 돌아가지 않고 잰 호수를 말하게
     else { saveRough([]); saveLast([]); setRuns([]); toast('화면 크기를 맞췄어요. 반지를 한 번만 다시 재 주세요'); }
   }
@@ -340,7 +352,7 @@ export default function Ring() {
   return (
     <>
       <section className="r-hero screen" aria-label="반지 재기">
-        <RingTool key={`${wiped}-${round}`} quiz intro={round === 0} autoDemo={round === 0} startDemo={tryDemo && !fix} onFit={fix ? fixed : null} fitWith={fix || 'card'} onDone={done} onHide={() => setCover(true)} foot={runs.length ? null : <><DataNote api={api} />{mine.rings.length || mine.day ? null : <p className="rt-src num" data-slot="hero-src" dangerouslySetInnerHTML={{ __html: heroFrom(api.data) }} />}</>}>
+        <RingTool key={`${wiped}-${round}`} quiz intro={round === 0} autoDemo={round === 0} startDemo={tryDemo && !fix} onFit={fix ? fixed : null} onRefit={refitted} fitWith={fix || 'card'} onDone={done} onHide={() => setCover(true)} foot={runs.length ? null : <><DataNote api={api} />{mine.rings.length || mine.day ? null : <p className="rt-src num" data-slot="hero-src" dangerouslySetInnerHTML={{ __html: heroFrom(api.data) }} />}</>}>
           <div className="rt-copy" id="rt-copy" tabIndex={-1}>
             <h1>상대 몰래, 반지 호수 재기.</h1>
             {rough ? <p>{sizesOf(middle(runs.map((r) => r.mm))).ho}호쯤으로 잰 값이 남아 있어요. <a href="#result">바로잡기</a></p> : last && !last.demo ? <p>{s.ho}호로 잰 값이 남아 있어요. <a href="#result">다시 보기</a> <button type="button" className="linkish" onClick={drop}>지우기</button></p> : mine.rings.length ? <p>{keptHello(mine.rings[0])}{mine.day ? ` ${dday(mine.day)}` : ''} <a href="#keep">다시 보기</a></p> : mine.day ? <p>{dday(mine.day)} 반지가 보이면 지금 재세요.</p> : <><p className="num" data-slot="hero" dangerouslySetInnerHTML={{ __html: heroLine(api.data) }} /></>}

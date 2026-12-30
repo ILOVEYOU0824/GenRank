@@ -77,7 +77,7 @@ function Range({ id, label, value, min, max, step, onChange, text }) {
   );
 }
 
-export default function RingTool({ children, foot = null, doneLabel = '결과 보기', onDone, onHide, busy = false, autoDemo = false, startDemo = false, intro = false, startLabel = '반지 재기', cardFirst = false, quiz = false, onFit = null, fitWith = 'card' }) {
+export default function RingTool({ children, foot = null, doneLabel = '결과 보기', onDone, onHide, busy = false, autoDemo = false, startDemo = false, intro = false, startLabel = '반지 재기', cardFirst = false, quiz = false, onFit = null, onRefit = null, fitWith = 'card' }) {
   const [scale, setScale] = useState(guessPxPerMm()); // 화면 1mm가 몇 px인지
   const [fitted, setFitted] = useState(false);
   const [mode, setMode] = useState(onFit ? fitWith : intro ? 'intro' : 'measure'); // intro | card | coin | measure
@@ -91,6 +91,7 @@ export default function RingTool({ children, foot = null, doneLabel = '결과 �
   const [said, setSaid] = useState(''); // 화면 읽기 프로그램에 알리는 호수
   const [draft, setDraft] = useState(null);
   const lastHo = useRef(null);
+  const [take] = useState(() => Date.now()); // 이 화면에서 잰 한 번. 고쳐서 '결과 보기'를 다시 눌러도 두 번 잰 것으로 세지 않게
   const s = sizesOf(mm);
 
   useEffect(() => {
@@ -186,7 +187,7 @@ export default function RingTool({ children, foot = null, doneLabel = '결과 �
     }
     setScale(px); setFitted(true); saveScale(px);
     setDraft(null);
-    if (onFit) onFit(px); else setMode('measure');
+    if (onFit) onFit(px); else { setMode('measure'); onRefit?.(px); }
   }
 
   // 첫 장면: 폰 위에 올린 반지. 덜 찬 그림이 걷히면서 틈이 사라진 그림이 나온다 (쓰는 법을 한 번 보여 주는 움직임)
@@ -245,7 +246,7 @@ export default function RingTool({ children, foot = null, doneLabel = '결과 �
           <Range id="rt-mm" label="빛의 지름" min={MIN_MM} max={MAX_MM} step={0.1} value={mm} onChange={adjust} text={mm === MIN_MM ? '아직 재기 전이에요' : `${s.ho}호, 안지름 ${s.id.toFixed(1)}mm`} />
           <div className="rt-btns">
             {asking ? demo.options.map((n) => <button key={n} type="button" className="btn ghost num" onClick={() => setGuess(n)}>{n}호</button>) : <>{held
-              ? <button key="done" ref={doneBtn} type="button" className="btn" disabled={busy || zoomed} onClick={(e) => { if (e.detail && performance.now() - letGo.current < 500) return; setLock(false); onDone(mm, { demo: demo ? demo.mm : null, guess: demo ? guess ?? null : null, fitted, scale }); }}>{doneLabel}</button>
+              ? <button key="done" ref={doneBtn} type="button" className="btn" disabled={busy || zoomed} onClick={(e) => { if (e.detail && performance.now() - letGo.current < 500) return; setLock(false); onDone(mm, { demo: demo ? demo.mm : null, guess: demo ? guess ?? null : null, fitted, scale, take }); }}>{doneLabel}</button>
               : <Hold key="hold" mm={mm} onGrow={change} onEnd={release} disabled={busy || zoomed} />}
             {onHide ? <button type="button" className="btn ghost" onClick={onHide}>가리기</button> : null}</>}
           </div>

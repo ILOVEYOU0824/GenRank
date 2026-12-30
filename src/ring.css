@@ -319,7 +319,8 @@ html:has(.rt-dark), html:has(.is-ring #result) { scroll-padding-top: 0; }
 .pr { display: grid; grid-template-columns: repeat(2, auto); justify-content: start; gap: 8px clamp(28px, 9vw, 64px); margin: 22px 0 0; }
 .r-sec .pr { justify-content: center; text-align: left; }
 .pr-for { margin: 22px 0 0; font-size: 15px; color: var(--ink-2); }
-.r-sec .pr-for { text-align: center; }
+.pr-more { margin: 10px 0 0; font-size: 15px; color: var(--ink-2); }
+.r-sec .pr-for, .r-sec .pr-more { text-align: center; }
 .pr-for + .pr { margin-top: 10px; }
 .pr dt { font-size: clamp(14px, 4.2vw, 16px); color: var(--ink-2); }
 .pr dd { margin: 0; font-size: clamp(56px, 19.5vw, 128px); line-height: 1; font-weight: 700; letter-spacing: -0.06em; white-space: nowrap; }

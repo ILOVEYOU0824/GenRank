@@ -16,7 +16,7 @@ const ROUGH_KEEP = 7 * 86400_000;
 export const savedRough = () => (Array.isArray(read('gr-ring-rough')) ? read('gr-ring-rough') : []).filter((r) => r?.mm >= 13 && r.mm <= 23 && okPxPerMm(r.scale) && r.at > Date.now() - ROUGH_KEEP).map(({ mm, at, scale, dpr }) => ({ mm, at, scale, dpr, demo: null, fitted: false, old: true }));
 export const saveRough = (runs) => write('gr-ring-rough', runs);
 /** 맞춘 뒤에 잰 값. 새로고침해도 결과가 남게 이 탭에만 두고, 탭을 닫으면 사라진다 */
-export const savedLast = () => { try { const v = JSON.parse(sessionStorage.getItem('gr-ring-last')); return (Array.isArray(v) ? v : []).filter((r) => r?.mm >= 13 && r.mm <= 23 && r.at > 0).map(({ mm, at, scale }) => ({ mm, at, scale, demo: null, guess: null, fitted: true, old: true })); } catch { return []; } };
+export const savedLast = () => { try { const v = JSON.parse(sessionStorage.getItem('gr-ring-last')); return (Array.isArray(v) ? v : []).filter((r) => r?.mm >= 13 && r.mm <= 23 && r.at > 0).map(({ mm, at, scale, dpr }) => ({ mm, at, scale, dpr, demo: null, guess: null, fitted: true, old: true })); } catch { return []; } };
 export const saveLast = (runs) => { try { sessionStorage.setItem('gr-ring-last', JSON.stringify(runs)); } catch { /* 저장이 막힌 브라우저 */ } };
 /** 서버에서 지운 부탁(gone)만 뺀다. 지우지 못한 것은 남겨 다시 지울 수 있게 한다 */
 export const forgetAsks = (gone) => write('gr-ring-asks', myAsks().filter((a) => !gone.includes(a.id)));
