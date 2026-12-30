@@ -158,7 +158,7 @@ function Result({ runs, api, ai, onAi, onAgain, isSaved, onSaved, toast, day, on
           <legend>어느 손가락에 끼던 반지인가요?</legend>
           <div className="seg">{Object.entries(FINGERS).map(([k, t]) => <button type="button" key={k} aria-pressed={finger === k} onClick={() => setFinger(k)}>{t}</button>)}</div>
         </fieldset>
-        <p className="r-note">{fingerNote[finger ?? 'none']} 폭이 넓은 반지는 더 끼어요.</p>
+        <p className="r-note">{fingerNote[finger ?? 'none']} 폭이 넓은 반지는 같은 호수라도 더 꽉 끼어요.</p>
         <p className="r-note">화면으로 잰 값이라 {Math.max(1, s.ho - 1)}호나 {s.ho + 1}호일 수도 있어요. 교환되는지 먼저 물어보세요. <button type="button" className="linkish" onClick={onAgain}>한 번 더 재기</button> <button type="button" className="linkish" onClick={() => copy(memoText(s, finger))}>모든 브랜드 숫자 복사</button></p></>}
         <div dangerouslySetInnerHTML={{ __html: saysBlock(ring, data) + (demo ? '' : storesBlock()) + naverNote() + orderNote(s, data, demo ? '시범 반지로 잰 숫자예요. ' : '', by) }} />
       </section>
@@ -250,13 +250,15 @@ export default function Ring() {
   const keptId = mine.rings.length && sizesOf(mine.rings[0].id).ho === pick ? mine.rings[0].id : 0;
   const s = sizesOf(measured ? sizeOf(runs) : keptId || (pick === START_HO ? START_MM : idOfHo(pick)));
 
+  const redo = useRef(false); // 어림값을 버리고 다시 재는 중. 보관한 값은 새로 재거나 크기를 맞출 때까지만 둔다
   function done(mm, info) {
+    if (!info.demo) redo.current = false;
     // 시범으로 잰 값, 화면 크기를 다시 맞추기 전에 잰 값은 섞지 않는다
     // 시범은 마지막에 잰 값만 정답과 견준다. 가운데 값을 내는 것은 진짜 반지를 여러 번 쟀을 때뿐
     // 같은 화면에서 ±로 고쳐 다시 누른 값(take가 같다)은 앞의 값을 바꾼다. at을 이어 써서 고른 반지와 손가락, 저장한 줄도 그대로 간다
     setRuns((r) => {
       const same = info.demo ? null : r.find((x) => x.take === info.take && !x.demo);
-      return [...r.filter((x) => x !== same && !x.old && !info.demo && !x.demo && x.fitted === info.fitted && x.scale === info.scale), { mm, at: same?.at ?? Date.now(), dpr: window.devicePixelRatio, ...info }];
+      return [...r.filter((x) => x !== same && !x.old && !info.demo && !x.demo && x.fitted === info.fitted && Math.abs(x.scale - info.scale) < 1e-6), { mm, at: same?.at ?? Date.now(), dpr: window.devicePixelRatio, ...info }];
     });
     showResult();
   }
@@ -276,9 +278,9 @@ export default function Ring() {
   const refitAll = (px, list = runs) => { const dpr = window.devicePixelRatio; return list.map((r) => refit({ ...r, dpr, scale: scaleAt(r.scale, r.dpr, dpr) }, px)); };
   /** 화면에는 시범 결과가 있어도, 그 전에 진짜로 잰 값을 새 배율로 바로잡아 둔다 */
   function refitKept(px) {
-    const next = refitAll(px, measuredBefore());
+    const next = redo.current ? [] : refitAll(px, measuredBefore());
     saveRough([]);
-    saveLast(next.every(Boolean) ? next : []);
+    saveLast(next.filter(Boolean));
   }
   /** 결과가 나와 있는데 재는 화면에서 크기를 다시 맞췄다: 아래 결과도 같이 바로잡는다 */
   function refitted(px) {
@@ -299,7 +301,7 @@ export default function Ring() {
     else { saveRough([]); saveLast([]); setRuns([]); toast('화면 크기를 맞췄어요. 반지를 한 번만 다시 재 주세요'); }
   }
   function again(demo = false) {
-    if (runs.at(-1)?.demo) setRuns(measuredBefore()); // 시범을 해 보기 전에 진짜로 잰 값이 있으면 되돌린다
+    if (runs.at(-1)?.demo) setRuns(redo.current ? [] : measuredBefore()); // 시범을 해 보기 전에 진짜로 잰 값이 있으면 되돌린다
     setTry(demo);
     setRound((n) => n + 1);
     window.scrollTo(0, 0);
@@ -382,7 +384,7 @@ export default function Ring() {
       </section>
       {cover ? <Cover onBack={() => setCover(false)} /> : null}
 
-      {rough ? <RoughResult runs={runs} data={api.data} onFit={openFix} onRedo={() => { setRuns([]); again(); /* 보관한 어림값은 새로 잰 값이 대신할 때까지 둔다 */ }} onDrop={drop} onHide={() => setCover(true)} /> : null}
+      {rough ? <RoughResult runs={runs} data={api.data} onFit={openFix} onRedo={() => { redo.current = true; setFix(false); setRuns([]); again(); }} onDrop={drop} onHide={() => setCover(true)} /> : null}
       {missed ? <MissedResult runs={runs} data={api.data} onDemo={() => again(true)} onAgain={() => again()} onPeek={() => { setPeek(last.at); showResult(); }} /> : measured ? <Result key={last.at} runs={runs} api={api} ai={ai} onAi={setAi} onAgain={() => again()} isSaved={mine.rings.some((r) => r.at === last.at)} onSaved={() => setMine((m) => ({ ...m, rings: savedRings() }))} toast={toast} day={dayTile} onHide={() => setCover(true)} choice={choice} /> : null}
 
       {saved}
