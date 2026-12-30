@@ -14,6 +14,7 @@ import { PAIR_QUESTIONS, QUESTIONS, RING_QUESTION } from '../lib/ring-question.j
 import { RING_ROWS } from '../lib/ring-rows.js';
 import { remindDate, remindICS } from '../lib/remind.js';
 import { removeAsk, createAsk, getAsk, answerAsk, resetAskSchema } from '../lib/ask.js';
+import { ASK_RULES } from '../lib/ask-rules.js';
 import { metaFor } from '../lib/meta.js';
 import { firstPage, sitemap } from '../lib/first-html.js';
 import { memoryKV } from '../lib/store.js';
@@ -216,6 +217,14 @@ test('부탁 링크: 숫자는 부탁한 사람과 잰 사람만 보고, 먼저 
   await removeAsk(d, id, { token: A });
   for (const t of [A, B]) await assert.rejects(getAsk(d, id, t), { code: 'ASK_GONE' });
   await assert.rejects(answerAsk(d, id, { token: B, mm: 16 }), { code: 'ASK_GONE' });
+});
+
+test('부탁 링크: 만들고 지우기를 되풀이해도 하루 한도에 닿고, 다음 날에는 다시 만들 수 있다', async () => {
+  const d = { db: fakeD1(), now: NOW, ip: '1.1.1.9', salt: 's' };
+  for (let i = 0; i < ASK_RULES.perIpDay; i++) await removeAsk(d, (await createAsk(d, { token: A })).id, { token: A });
+  await assert.rejects(createAsk(d, { token: A }), { code: 'ASK_LIMIT' });
+  assert.ok((await createAsk({ ...d, ip: '2.2.2.2' }, { token: B })).id);
+  assert.ok((await createAsk({ ...d, now: NOW + 86400_000 }, { token: A })).id);
 });
 
 test('부탁 링크 미리보기에는 반지라는 말이 없고 검색에도 안 나온다', () => {

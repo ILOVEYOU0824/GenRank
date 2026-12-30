@@ -8,8 +8,8 @@ const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); retu
 export const savedScale = () => { const v = read('gr-ring-scale'); if (!okPxPerMm(v)) return null; const now = scaleAt(v, read('gr-ring-dpr'), window.devicePixelRatio); return okPxPerMm(now) ? now : null; };
 export const saveScale = (v) => write('gr-ring-scale', v) && write('gr-ring-dpr', window.devicePixelRatio);
 export const savedRings = () => (Array.isArray(read('gr-ring-saved')) ? read('gr-ring-saved') : []).filter((r) => r?.id >= 13 && r.id <= 23);
-/** 같은 때 잰 값(at)을 다시 저장하면 바꾼 반지와 손가락으로 덮는다 */
-export const addRing = (r) => write('gr-ring-saved', [r, ...savedRings().filter((x) => x.at !== r.at)].slice(0, 5));
+/** 같은 때 잰 값(at)이나 같은 부탁(ask)의 값을 다시 저장하면 바꾼 것으로 덮는다. 친구가 다시 재서 고치면 at이 달라진다 */
+export const addRing = (r) => write('gr-ring-saved', [r, ...savedRings().filter((x) => x.at !== r.at && !(r.ask && x.ask === r.ask))].slice(0, 5));
 /* 되살린 값에는 old를 붙인다. 그 뒤에 재는 것은 다른 반지일 수 있어 섞지 않는다 */
 /** 화면 크기를 맞추기 전에 잰 값. 카드가 없어 탭을 닫아도 일주일 안에 다시 열면 이어서 바로잡는다 */
 const ROUGH_KEEP = 7 * 86400_000;

@@ -17,7 +17,7 @@ export default function Ask({ id }) {
   const [cover, setCover] = useState(false);
   const [toastNode, toast] = useToast();
   const [sent, setSent] = useState(false); // 방금 보냈다. 화면 읽어 주기가 결과를 읽게 제목으로 초점을 옮긴다
-  const [kept, setKept] = useState(false);
+  const [kept, setKept] = useState(null); // 저장한 반지와 안지름. 반지를 바꾸거나 친구가 다시 재면 다시 저장할 수 있다
   const [buy, setBuy] = useState(''); // 살 반지. 고르기 전에는 AI 답에 가장 많이 나온 것
   const ring = useRing();
   const load = useCallback(() => getJSON(`/api/ask/${id}`, { cache: 'no-store', headers: { 'X-Room-Token': visitToken() } })
@@ -29,7 +29,7 @@ export default function Ask({ id }) {
   }
   useEffect(() => { if (sent) document.getElementById('sent-h')?.focus(); }, [sent]);
   const at = st.ask?.mine && st.ask.answered ? Date.parse(st.ask.answered_at) : null;
-  useEffect(() => { if (at) setKept(savedRings().some((r) => r.at === at)); }, [at]);
+  useEffect(() => { const old = at && savedRings().find((r) => r.at === at || r.ask === id); if (old) { setKept(`${old.ring} ${old.id}`); if (old.ring) setBuy(old.ring); } }, [at, id]);
   useEffect(() => {
     document.title = '잠깐 도와줘';
     load();
@@ -57,10 +57,11 @@ export default function Ask({ id }) {
       return <section className="r-out screen"><h1 className="r-h">아직 재기 전이에요.</h1><p className="r-sub">친구가 재서 보내면 여기에 호수가 떠요.</p><SendAsk id={id} toast={toast} /><p className="r-note"><button type="button" className="linkish" onClick={check}>지금 확인하기</button></p>{toastNode}</section>;
     }
     const s = sizesOf(ask.mm);
-    const rings = orderRings(s, ring.data), want = rings.find((r) => r.id === buy) ?? rings[0];
+    const rings = orderRings(s, ring.data), want = rings.find((r) => r.id === buy) ?? rings[0], now = `${want?.id} ${ask.mm}`;
     return (
       <>
-        <section className="r-out"><div className="r-top"><h1><span className="r-ho num">{s.ho}호</span></h1><div dangerouslySetInnerHTML={{ __html: ringFigure(s) }} /></div><p className="r-mm num">친구가 잰 안지름 {s.id}mm, 둘레 {s.around}mm <button type="button" className="linkish" disabled={kept} onClick={() => { if (addRing({ id: ask.mm, ho: s.ho, at, ring: want?.id })) setKept(true); else toast('이 브라우저에는 저장할 수 없어요'); }}>{kept ? '저장했어요' : '이 폰에 저장'}</button></p><p className="r-note">이 링크에서는 {koDay(kstDay(Date.parse(ask.expires_at)))}까지만 보여요.</p><p className="r-note">화면으로 잰 값이라 한 호쯤 다를 수 있어요. 교환되는지 먼저 확인하고 사세요.</p></section>
+        {cover ? <Cover onBack={() => setCover(false)} /> : null}
+        <section className="r-out"><button type="button" className="linkish r-hide" onClick={() => setCover(true)}>가리기</button><div className="r-top"><h1><span className="r-ho num">{s.ho}호</span></h1><div dangerouslySetInnerHTML={{ __html: ringFigure(s) }} /></div><p className="r-mm num">친구가 잰 안지름 {s.id}mm, 둘레 {s.around}mm <button type="button" className="linkish" aria-disabled={kept === now} onClick={() => { if (kept === now) return; if (addRing({ id: ask.mm, ho: s.ho, at, ask: id, ring: want?.id })) { setKept(now); if (want) setBuy(want.id); } else toast('이 브라우저에는 저장할 수 없어요'); }}>{kept === now ? '저장했어요' : kept ? '바꾼 대로 저장' : '이 폰에 저장'}</button></p><p className="r-note">이 링크에서는 {koDay(kstDay(Date.parse(ask.expires_at)))}까지만 보여요.</p><p className="r-note">화면으로 잰 값이라 한 호쯤 다를 수 있어요. 교환되는지 먼저 확인하고 사세요.</p></section>
         <section className="r-sec"><h2 className="sec-title">반지마다 이 숫자로 주문하세요.</h2><DataNote api={ring} /><div dangerouslySetInnerHTML={{ __html: orderBlock(s, ring.data) }} />
           {want ? <div className="r-kept"><p className="od-ai"><label htmlFor="buy">살 반지</label><select id="buy" value={want.id} onChange={(e) => setBuy(e.target.value)}>{rings.map((r) => <option key={r.id} value={r.id}>{r.name} {r.num}</option>)}</select></p><StoreAsk key={want.id} id="ask-next" s={s} ring={want} /></div> : null}
           <div dangerouslySetInnerHTML={{ __html: storesBlock() + sizesBlock(s, ring.data) }} /></section>

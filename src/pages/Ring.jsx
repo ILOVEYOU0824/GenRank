@@ -3,7 +3,7 @@ import { focusOn, postJSON, roomToken, useApi, shortDate } from '../lib.js';
 import { BRANDS, FINGERS, HO_PAGES, START_MM, fingerNote, idOfHo, memoText, middle, refit, scaleAt, sizesOf } from '../../lib/ring.js';
 import { askText, ringsFor } from '../../lib/ring-lines.js';
 import { LEAD_DAYS, remindDate } from '../../lib/remind.js';
-import { brandNums, brandPageBlock, daysBlock, freshLine, heroLine, keptLine, missLine, orderBlock, askedAIs, orderNote, orderRings, pairLine, pairNums, pairSource, priceUrl, quatreBlock, quatreFixTitle, heroFrom, mixedHome, wordBlock, naverNote, questionBlock, questionTitle, resizeLine, ringFigure, ringSource, saidCells, saidHead, saysBlock, shareQuatre, shareTry, sizesBlock, storeUrl, storesBlock, tableGaps, talkBlock, talkTitle, weekLine } from '../../lib/ring-html.js';
+import { roughLine, brandNums, brandPageBlock, daysBlock, freshLine, heroLine, keptLine, missLine, orderBlock, askedAIs, orderNote, orderRings, pairLine, pairNums, pairSource, priceUrl, quatreBlock, quatreFixTitle, heroFrom, mixedHome, wordBlock, naverNote, questionBlock, questionTitle, resizeLine, ringFigure, ringSource, saidCells, saidHead, saysBlock, shareQuatre, shareTry, sizesBlock, storeUrl, storesBlock, tableGaps, talkBlock, talkTitle, weekLine } from '../../lib/ring-html.js';
 import { ringDays } from '../../lib/dates.js';
 import { weekLabel } from '../../lib/ko.js';
 import { RING_FACTS } from '../../lib/ring-facts.js';
@@ -37,7 +37,7 @@ export function DataNote({ api }) {
 }
 
 /** 화면 크기를 모르고 잰 값: 주문할 숫자는 아직 보여 주지 않고, 카드부터 대게 한다 */
-function RoughResult({ runs, onFit, onDrop, onHide }) {
+function RoughResult({ runs, data, onFit, onDrop, onHide }) {
   const s = sizesOf(middle(runs.map((r) => r.mm)));
   return (
     <section className="r-out screen" id="result" aria-labelledby="out-h" tabIndex={-1}>
@@ -46,6 +46,7 @@ function RoughResult({ runs, onFit, onDrop, onHide }) {
       <p className="r-mm">반지는 제자리에 두세요.</p>
       <p className="r-sub">폰마다 화면 크기가 달라서 아직 몇 호 틀릴 수 있어요. 카드나 500원 동전을 한 번 대면 잰 값이 바로잡혀요. 반지를 다시 올리지 않아도 돼요.</p>
       <div className="btns"><button type="button" className="btn" onClick={() => onFit('card')}>카드로 바로잡기</button><button type="button" className="btn ghost" onClick={() => onFit('coin')}>500원으로</button></div>
+      <p className="sz-foot num" dangerouslySetInnerHTML={{ __html: roughLine(s, data) }} />
       <p className="r-note">지금 카드가 없으면 닫아도 돼요. 잰 값은 이 폰에 일주일 동안 남아 있어요. <button type="button" className="linkish" onClick={onDrop}>지우기</button></p>
     </section>
   );
@@ -109,11 +110,12 @@ function Result({ runs, api, ai, onAi, onAgain, isSaved, onSaved, toast, day, on
   const own = ai ? orderRings(s, data, ai) : [];
   const by = own.length ? ai : '';
   const rings = by ? own : orderRings(s, data);
-  const [pick, setPick] = useState(null);
+  const [saved] = useState(() => (isSaved ? savedRings().find((r) => r.at === runs.at(-1).at) : null)); // 새로고침해도 저장한 반지와 손가락에서 이어 간다. 안 그러면 다시 저장할 때 지워진다
+  const [pick, setPick] = useState(saved?.ring ?? null);
   // 살 반지. 아래 단추 둘이 이 반지로 움직인다. 시범에서는 사고 나면 못 고치는 콰트로를 먼저 보여 준다
   const ring = rings.find((r) => r.id === pick) ?? (demo && rings.find((r) => r.id === 'quatre')) ?? rings[0];
-  const [finger, setFinger] = useState(null); // 고르기 전에는 넘겨짚지 않는다
-  const [last, setKept] = useState(null); // 저장한 반지와 손가락. 저장한 뒤에 바꾸면 다시 저장할 수 있다
+  const [finger, setFinger] = useState(saved?.finger ?? null); // 고르기 전에는 넘겨짚지 않는다
+  const [last, setKept] = useState(saved ? `${saved.ring} ${saved.finger ?? null} ${saved.id}` : null); // 저장한 반지와 손가락. 저장한 뒤에 바꾸면 다시 저장할 수 있다
   const kept = isSaved ? last : null; // '모두 지우기'를 누르면 다시 저장할 수 있다
   const now = `${ring?.id} ${finger} ${id}`; // 잰 값을 고쳤거나 바로잡았으면 다시 저장할 수 있다
   const spread = Math.max(...runs.map((r) => r.mm)) - Math.min(...runs.map((r) => r.mm));
@@ -144,7 +146,7 @@ function Result({ runs, api, ai, onAi, onAgain, isSaved, onSaved, toast, day, on
         <p className="od-fix" aria-live="polite" dangerouslySetInnerHTML={{ __html: resizeLine(ring) }} />
         <p className="od-src" dangerouslySetInnerHTML={{ __html: ringSource(ring, data, by) }} />
         <StoreAsk id="od-next" s={s} ring={ring} finger={finger} demo={!!demo} first={demo ? <button type="button" className="btn" onClick={onAgain}>진짜 반지 재기</button> : null} end={demo ? <button type="button" className="linkish" onClick={() => shareLink(shareTry, toast)}>친구도 맞혀 보기</button> : null} />
-        <AskedAI id="od-ai" label="내가 물어본 AI의 답만 보기" data={data} ai={ai} onAi={onAi} />
+        <AskedAI id="od-ai" label="AI 하나의 답만 골라 보기" data={data} ai={ai} onAi={onAi} />
       </section>
       <section className="r-sec r-before" aria-labelledby="bf-h">
         <h2 id="bf-h" className="sec-title">{demo ? '이 숫자의 근거.' : '주문하기 전에.'}</h2>
@@ -229,7 +231,8 @@ export default function Ring() {
   const [look, setLook] = useState(null); // 저장한 호수 중 숫자를 펼쳐 본 것
   const [ai, setAi] = useState(''); // 이미 물어본 AI. 재기 전에 고르면 결과까지 이어진다
   const last = runs.at(-1);
-  useEffect(() => { const rest = savedRough(), old = rest.length ? rest : savedLast(); if (old.length && new URLSearchParams(window.location.search).get('demo') !== 'ring') setRuns(old); }, []);
+  const measuredBefore = () => { const rest = savedRough(); return rest.length ? rest : savedLast(); };
+  useEffect(() => { const old = measuredBefore(); if (old.length && new URLSearchParams(window.location.search).get('demo') !== 'ring') setRuns(old); }, []);
   const rough = !!last && !last.demo && !last.fitted; // 화면 크기를 안 맞춘 값은 주문에 쓰지 않게
   const [peek, setPeek] = useState(null); // 크게 틀린 시범에서 '정답 크기로 결과 보기'를 누른 때. 다시 재면 at이 달라져 저절로 풀린다
   const missed = isMissed(runs) && runs.at(-1).at !== peek;
@@ -269,7 +272,7 @@ export default function Ring() {
   function refitted(px) {
     if (!runs.length || last.demo) return;
     const next = refitAll(px);
-    if (next.every(Boolean)) { setRuns(next); toast('아래 결과도 바로잡았어요'); } else drop();
+    if (next.every(Boolean)) { setRuns(next); toast('아래 결과도 바로잡았어요'); } else { drop(); toast('화면 크기를 맞췄어요. 반지를 한 번만 다시 재 주세요'); }
   }
   /** 카드로 맞춘 배율로 이미 잰 값을 바로잡는다 */
   function fixed(px) {
@@ -283,7 +286,7 @@ export default function Ring() {
     else { saveRough([]); saveLast([]); setRuns([]); toast('화면 크기를 맞췄어요. 반지를 한 번만 다시 재 주세요'); }
   }
   function again(demo = false) {
-    if (runs.at(-1)?.demo) setRuns([]);
+    if (runs.at(-1)?.demo) setRuns(measuredBefore()); // 시범을 해 보기 전에 진짜로 잰 값이 있으면 되돌린다
     setTry(demo);
     setRound((n) => n + 1);
     window.scrollTo(0, 0);
@@ -317,7 +320,7 @@ export default function Ring() {
           <h3 className="r-h3">상대 호수라면 몇으로 주문하나.</h3>
           <div className="r-pick"><label htmlFor="ho-pick" className="num"><b>{keptId ? '저장한 ' : ''}{s.ho}호라면</b> <span>안지름 {s.id}mm, 밀어서 바꿔 보세요</span></label><input id="ho-pick" type="range" min={HO_PAGES[0]} max={HO_PAGES.at(-1)} step="1" value={pick} aria-valuetext={`${pick}호`} onChange={(e) => setPick(Number(e.target.value))} /><p className="num" aria-hidden="true"><span>{HO_PAGES[0]}호</span><span>{HO_PAGES.at(-1)}호</span></p></div>
           <div data-slot="order" dangerouslySetInnerHTML={{ __html: orderBlock(s, api.data, ai, 'first') }} />
-          <AskedAI id="ho-ai" label="내가 물어본 AI의 답만 보기" data={api.data} ai={ai} onAi={setAi} />
+          <AskedAI id="ho-ai" label="AI 하나의 답만 골라 보기" data={api.data} ai={ai} onAi={setAi} />
           <p className="r-fresh" data-slot="fresh" dangerouslySetInnerHTML={{ __html: freshLine(api.data) }} />
           <div data-slot="word" dangerouslySetInnerHTML={{ __html: wordBlock(api.data) }} />
           <p className="r-note"><a href={`/ring/${HO_PAGES.includes(s.ho) ? s.ho : START_HO}`}>{s.ho}호를 눈금자와 다른 브랜드로 보기</a></p>
@@ -362,7 +365,7 @@ export default function Ring() {
       </section>
       {cover ? <Cover onBack={() => setCover(false)} /> : null}
 
-      {rough ? <RoughResult runs={runs} onFit={openFix} onDrop={drop} onHide={() => setCover(true)} /> : null}
+      {rough ? <RoughResult runs={runs} data={api.data} onFit={openFix} onDrop={drop} onHide={() => setCover(true)} /> : null}
       {missed ? <MissedResult runs={runs} data={api.data} onDemo={() => again(true)} onAgain={() => again()} onPeek={() => { setPeek(last.at); showResult(); }} /> : measured ? <Result key={last.at} runs={runs} api={api} ai={ai} onAi={setAi} onAgain={() => again()} isSaved={mine.rings.some((r) => r.at === last.at)} onSaved={() => setMine((m) => ({ ...m, rings: savedRings() }))} toast={toast} day={dayTile} onHide={() => setCover(true)} /> : null}
 
       {saved}
