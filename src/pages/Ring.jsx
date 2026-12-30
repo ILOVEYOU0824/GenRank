@@ -116,7 +116,7 @@ function Result({ runs, api, ai, onAi, onAgain, isSaved, onSaved, toast, day }) 
         {!demo && runs.length > 1 && spread > 0.4 ? <p className="r-warn">잴 때마다 {spread.toFixed(1)}mm 차이가 났어요. 반지 바로 위에서 내려다보고 한 번 더 재세요.</p> : null}
         <h3 id="od-h" className="od-h">살 반지를 고르세요.</h3>
         <DataNote api={api} />
-        <p className="od-note">{ai && !by ? `${ai} 답에는 사이즈표를 확인한 반지가 없어서 모든 AI로 보여 드려요. ` : ''}{demo ? '진짜 반지라면 이 숫자로 주문해요.' : 'AI가 많이 말한 순서예요. 주문할 때 이 숫자를 말하세요.'} <span>{sideLine(s, ring) || '한 호쯤 다를 수 있어요.'}</span></p>
+        <p className="od-note">{ai && !by ? `${ai} 답에는 사이즈표를 확인한 반지가 없어서 모든 AI로 보여 드려요. ` : ''}{demo ? '진짜 반지라면 이 숫자로 주문해요.' : '순서는 AI 답에 많이 나온 대로, 주문할 숫자는 브랜드 공식 표대로예요.'} <span>{sideLine(s, ring) || '한 호쯤 다를 수 있어요.'}</span></p>
         <div className="od-pick" role="radiogroup" aria-labelledby="od-h">
           <p className="od-cols num" dangerouslySetInnerHTML={{ __html: saidHead(data, by) }} />
           {rings.map((r) => (
@@ -393,7 +393,7 @@ export function RingBrand({ table }) {
       </section>
       <section className="r-sec" aria-labelledby="bn-h">
         <h2 id="bn-h" className="sec-title">국내 {ho}호라면.</h2>
-        <div className="r-pick"><label htmlFor="bn-pick" className="sr-only">호수</label><input id="bn-pick" type="range" min={HO_PAGES[0]} max={HO_PAGES.at(-1)} step="1" value={ho} aria-valuetext={`${ho}호`} onChange={(e) => setHo(Number(e.target.value))} /></div>
+        <div className="r-pick"><label htmlFor="bn-pick" className="sr-only">호수</label><input id="bn-pick" type="range" min={HO_PAGES[0]} max={HO_PAGES.at(-1)} step="1" value={ho} aria-valuetext={`${ho}호`} onChange={(e) => setHo(Number(e.target.value))} /><p className="num" aria-hidden="true"><span>{HO_PAGES[0]}호</span><span>{HO_PAGES.at(-1)}호</span></p></div>
         <div aria-live="polite" dangerouslySetInnerHTML={{ __html: brandNums(table, sizesOf(ho === START_HO ? START_MM : idOfHo(ho))) }} />
       </section>
       <div dangerouslySetInnerHTML={{ __html: brandPageBlock(table, api.data) }} />

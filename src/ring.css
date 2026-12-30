@@ -354,7 +354,7 @@ html:has(.rt-dark), html:has(.is-ring #result) { scroll-padding-top: 0; }
 .r-brand { max-width: none; background: var(--tile); align-items: center; text-align: center; padding: clamp(40px, 8vw, 80px) var(--gutter) 0; gap: 0; }
 .r-brand .r-sub { margin: 12px auto 0; text-align: center; color: var(--ink); }
 .r-brand .btns { margin-top: 20px; }
-.r-brand > img { width: min(100%, 620px); height: auto; margin-top: 8px; }
+.r-brand > img { width: min(66%, 400px); height: auto; margin-top: 8px; }
 .br-ai { text-align: center; padding-bottom: 0; }
 .br-ai:last-child { padding-bottom: clamp(56px, 9vw, 88px); }
 .bn { margin: 20px auto 0; max-width: 560px; }
