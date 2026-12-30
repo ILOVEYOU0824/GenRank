@@ -64,6 +64,7 @@ test('지난 주 답도 응답에서 센다: 한 번에 한 주, 한 번만. 못
   assert.equal(await go(), back(1));
   const shown = (await kv.getJSON(`ring9:${week}`)).facts, wasRows = RING_ROWS[RING_QUESTION].filter((r) => r.week === back(1)).length;
   assert.equal(shown.answers, RING_FACTS.answers - wasRows + 1, '받은 주는 화면의 합계에도 바로 들어간다');
+  assert.equal((await kv.getJSON(`ring9:${week}`)).prev.answers, 2, '늦게 받은 지난주도 지난주 비교에 들어간다');
   assert.equal(shown.noted, RING_FACTS.weeks - 1); // 방금 받은 한 주만 응답에서, 나머지는 기록으로 셌다
   assert.deepEqual(asked, Object.keys(QUESTIONS).map((slug) => [slug, back(1)]));
   assert.equal(await go(), null); // 1분 안에는 다시 부르지 않는다
@@ -682,6 +683,6 @@ test('부탁 링크는 30일 안의 것을 모두 기억한다(목록에서 빠�
 
 test('질문 화면: 옮긴 문장이 없어도 반지를 말한 답은 이름이 없는 답으로 적지 않는다', () => {
   const h = questionBlock({ slug: 'fashion-jewelry-best-couple-ring', text: '커플링', from: '2026-11-08', to: '2026-11-08', weeks: [{ week: '2026-11-08', rows: [{ ai: '가', rings: ['love'] }, { ai: '나', rings: [] }] }] });
-  assert.match(h, /말한 반지만 적은 답: 가\(까르띠에 러브\)/);
+  assert.match(h, /반지 이름만 적은 답: 가\(까르띠에 러브\)/);
   assert.match(h, /이름이 없는 답: 나</);
 });

@@ -118,7 +118,7 @@ function Result({ runs, api, ai, onAi, onAgain, isSaved, onSaved, toast, day, on
   // 살 반지. 아래 단추 둘이 이 반지로 움직인다. 시범에서는 사고 나면 못 고치는 콰트로를 먼저 보여 준다
   const ring = rings.find((r) => r.id === pick) ?? (demo && rings.find((r) => r.id === 'quatre')) ?? rings[0];
   const [finger, setFinger] = useState(was?.finger ?? null); // 고르기 전에는 넘겨짚지 않는다
-  useEffect(() => { choice.current = { at: runs.at(-1).at, ring: pick, finger }; }, [runs, pick, finger, choice]);
+  useEffect(() => { if (!demo) choice.current = { at: runs.at(-1).at, ring: pick, finger }; }, [demo, runs, pick, finger, choice]);
   const [last, setKept] = useState(saved ? `${saved.ring} ${saved.finger ?? null} ${saved.id}` : null); // 저장한 반지와 손가락. 저장한 뒤에 바꾸면 다시 저장할 수 있다
   const kept = isSaved ? last : null; // '모두 지우기'를 누르면 다시 저장할 수 있다
   const now = `${ring?.id} ${finger} ${id}`; // 잰 값을 고쳤거나 바로잡았으면 다시 저장할 수 있다
@@ -327,7 +327,7 @@ export default function Ring() {
   const sizes = (
     <section className="r-sec" aria-labelledby="sz-h">
       <h2 id="sz-h" className="sec-title" tabIndex={-1}>{measured ? `${s.ho}호 반지, 브랜드마다 숫자가 달라요.` : '같은 까르띠에인데, 러브와 트리니티는 숫자가 달라요.'}</h2>
-      {measured ? <p className="r-sub">빨간 줄에 걸린 숫자가 그 브랜드에서 부르는 사이즈예요.</p> : (
+      {measured ? <p className="r-sub">굵은 숫자가 그 브랜드에서 부르는 사이즈예요.</p> : (
         <>
           <div dangerouslySetInnerHTML={{ __html: pairNums(s) }} />
           <p className="r-sub num" data-slot="both" dangerouslySetInnerHTML={{ __html: pairLine(api.data) }} />
