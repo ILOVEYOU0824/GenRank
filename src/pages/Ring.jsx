@@ -137,7 +137,7 @@ function Result({ runs, api, ai, onAi, onAgain, isSaved, onSaved, toast, day }) 
           {demo ? <button type="button" className="linkish" onClick={() => shareLink(shareTry, toast)}>친구도 맞혀 보기</button> : <a className="btn ghost" href={priceUrl(ring)} target="_blank" rel="noopener" aria-label={`${ring.name} ${ring.num} 가격 보기`}>가격 보기</a>}
         </div>
         <div id="od-next" className="od-next" role="status">{sent && sent === ask ? <><p>{demo ? <><b>진짜 반지를 재면 이 글이 복사돼요.</b> 지금은 시범 숫자예요.</> : <><b>문의 글을 복사했어요.</b> 매장 채팅이나 문자에 붙여 넣으세요.</>}</p><blockquote>{sent}</blockquote><a className="btn ghost" href={storeUrl(ring.table)} target="_blank" rel="noopener">{BRANDS[ring.table]} 매장 찾기</a>{demo ? <a className="btn ghost" href={priceUrl(ring)} target="_blank" rel="noopener" aria-label={`${ring.name} 가격 보기`}>가격 보기</a> : null}<small>네이버 검색으로 열려요. 광고가 아니에요.</small></> : null}</div>
-        <AskedAI id="od-ai" label="물어본 AI만 보기" data={data} ai={ai} onAi={onAi} />
+        <AskedAI id="od-ai" label="내가 물어본 AI의 답만 보기" data={data} ai={ai} onAi={onAi} />
       </section>
       <section className="r-sec r-before" aria-labelledby="bf-h">
         <h2 id="bf-h" className="sec-title">{demo ? '이 숫자의 근거.' : '주문하기 전에.'}</h2>
@@ -289,11 +289,11 @@ export default function Ring() {
         <>
           <div dangerouslySetInnerHTML={{ __html: pairNums(s) }} />
           <p className="r-sub num" data-slot="both" dangerouslySetInnerHTML={{ __html: pairLine(api.data) }} />
-          <h3 className="r-h3">상대 호수라면 몇으로 주문하나.</h3>
           <p className="r-fresh r-mixed" data-slot="mixed" dangerouslySetInnerHTML={{ __html: mixedHome(api.data) }} />
+          <h3 className="r-h3">상대 호수라면 몇으로 주문하나.</h3>
           <div className="r-pick"><label htmlFor="ho-pick" className="num"><b>{keptId ? '저장한 ' : ''}{s.ho}호라면</b> <span>안지름 {s.id}mm, 밀어서 바꿔 보세요</span></label><input id="ho-pick" type="range" min={HO_PAGES[0]} max={HO_PAGES.at(-1)} step="1" value={pick} aria-valuetext={`${pick}호`} onChange={(e) => setPick(Number(e.target.value))} /><p className="num" aria-hidden="true"><span>{HO_PAGES[0]}호</span><span>{HO_PAGES.at(-1)}호</span></p></div>
           <div data-slot="order" dangerouslySetInnerHTML={{ __html: orderBlock(s, api.data, ai, 'first') }} />
-          <AskedAI id="ho-ai" label="물어본 AI만 보기" data={api.data} ai={ai} onAi={setAi} />
+          <AskedAI id="ho-ai" label="내가 물어본 AI의 답만 보기" data={api.data} ai={ai} onAi={setAi} />
           <p className="r-fresh" data-slot="fresh" dangerouslySetInnerHTML={{ __html: freshLine(api.data) }} />
           <div data-slot="word" dangerouslySetInnerHTML={{ __html: wordBlock(api.data) }} />
           <p className="r-note"><a href={`/ring/${HO_PAGES.includes(s.ho) ? s.ho : START_HO}`}>{s.ho}호를 눈금자와 다른 브랜드로 보기</a></p>
@@ -442,7 +442,7 @@ export function RingQuestion({ slug }) {
   return (
     <section className="r-out screen" aria-busy={api.status === 'loading'}>
       <h1 className="r-h">“{QUESTIONS[slug]}”</h1>
-      {api.status === 'error' ? <p className="r-note" role="alert">답을 지금 받지 못했어요. <button type="button" className="linkish" onClick={api.retry}>다시 받기</button></p> : <><div className="sk r-sk" /><span className="sr-only" role="status">불러오는 중</span></>}
+      {api.status === 'error' ? <p className="r-note" role="alert">답을 지금 받지 못했어요. <button type="button" className="linkish" onClick={api.retry}>다시 받기</button></p> : <>{api.slow ? <p className="r-note" role="status">GenRank.com에서 답을 받는 중이에요. 조금만 기다려 주세요.</p> : <span className="sr-only" role="status">불러오는 중</span>}<div className="sk r-sk" /></>}
     </section>
   );
 }
