@@ -34,6 +34,9 @@ function useRoom(id, token) {
   return [st, setSt, load];
 }
 
+/** 서버의 시각(UTC)을 한국 날짜로 */
+const kstDay = (iso) => new Date(Date.parse(iso) + 9 * 3600_000).toISOString().slice(0, 10);
+
 export default function Room({ id }) {
   const token = useMemo(() => visitToken(), []);
   const kept = useMemo(() => !!roomToken(), []); // 저장이 막힌 브라우저면 닫은 뒤 내 선택을 알아보지 못한다
@@ -133,7 +136,7 @@ export default function Room({ id }) {
         <span className="r-ico"><IconRoom /></span>
         {room.title ? <p className="eyebrow">{NAME}</p> : null}
         <h1>{name}</h1>
-        <p className="meta"><b className="num">{room.picks.length}명</b>이 골랐어요 · {shortDate(room.expires_at.slice(0, 10))}까지 열려 있어요</p>
+        <p className="meta"><b className="num">{room.picks.length}명</b>이 골랐어요 · {shortDate(kstDay(room.expires_at))}까지 열려 있어요</p>
         <ShareBar entry={share} toast={toast} />
       </header>
 

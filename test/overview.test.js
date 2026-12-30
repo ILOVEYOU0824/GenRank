@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { topLabels } from '../lib/catalog.js';
 import { concentration, rankKinds, getOverview, peekOverview } from '../lib/overview.js';
 import { getGroups, weekStartMs } from '../lib/service.js';
 import { memoryKV } from '../lib/store.js';
@@ -11,6 +12,7 @@ const cells = (ons, S = 3) => Array.from({ length: S }, (_, i) => ({ model_id: `
 test('몰림 숫자: AI 모두 / S-1곳 이상 / 브랜드 수', () => {
   const m = { surfaces: [{}, {}, {}], rows: [{ cells: cells(3) }, { cells: cells(3) }, { cells: cells(2) }, { cells: cells(1) }] };
   assert.deepEqual(concentration(m), { surfaces_total: 3, all_on: 2, most_on: 3, rows: 4 });
+  assert.deepEqual([[3, 3, 1], [3, 2, 2]].map((x) => topLabels(x.map((n, i) => ({ all_on: n, label: '가나다'[i] })))), ['가, 나', '가']); // 같은 수면 함께 부른다
   assert.deepEqual(concentration(null), { surfaces_total: 0, all_on: 0, most_on: 0, rows: 0 });
 });
 

@@ -1,6 +1,6 @@
 // 설 특집: 선물 종류마다 AI들이 같은 브랜드로 얼마나 몰리는지. 저장해 둔 GenRank.com 응답만으로 계산 (/api/overview)
 import { useEffect, useState } from 'react';
-import { genrankCategoryUrl } from '../../lib/catalog.js';
+import { genrankCategoryUrl, topLabels } from '../../lib/catalog.js';
 import { focusOn, useApi, weekLabel, shortDate, eun } from '../lib.js';
 import { IconRetry, IconOut, IconSeason, IconShield, IconGem, CatIcon } from '../icons.jsx';
 import { ShareBar, useToast } from '../components/Share.jsx';
@@ -65,7 +65,7 @@ export default function Seollal() {
           {most ? (
             <section className="verdict" aria-label="결론">
               <p className="v-line">
-                <span className="v-name">가장 몰리는 종류는 {most.label}.</span>{' '}
+                <span className="v-name">가장 몰리는 종류는 {topLabels(data.kinds)}.</span>{' '}
                 <span className="v-of">AI {S}곳 모두가 꼽은 브랜드</span>{' '}
                 <span className="v-num num">{most.all_on}개</span>
               </p>

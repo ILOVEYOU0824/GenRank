@@ -246,7 +246,7 @@ test('첫 HTML: 첫 화면과 호수 화면에 이번 주 숫자와 출처가 �
   await kv.putJSON('runs:state', { week_start: '2026-12-20', checked_at: NOW });
   await kv.putJSON('ring9:2026-12-20', { week_start: '2026-12-20', whole: true, window: null, talk: null, brands: [{ name: 'Cartier', slug: 'cartier', mentions: 78, trials: 192, on: 6, surfaces: 6, table: 'cartier' }] });
   const home = await firstPage(kv, new URL('https://x.test/'), NOW);
-  assert.ok(home.slots.both.includes('알려 준 답은 <b class="num">0편</b>') && home.slots.both.includes('genrank.com/ko-kr/q/') && home.slots.both.includes('/ring/cartier') && !home.slots.sizes && /출처: <a [^>]+>GenRank\.com/.test(home.slots.talk) && home.slots.order.includes('까르띠에 러브') && home.slots.hero.includes('브랜드별 주문 사이즈도 나와요') && home.slots['hero-src'].includes('genrank.com/ko-kr/q/') && home.slots['quatre-h'].includes('81편 중 3편만') && home.slots.hero.includes('누르고 있다가 떼면 호수가 나와요') && !home.slots.mixed.includes('98편') && home.slots.mixed.includes('96편 중 74편') && home.slots.mixed.includes('AI 6~8곳') && home.slots.mixed.includes('genrank.com/ko-kr/q/') && home.slots.word.includes('답 72편 중 <b class="num">52편</b>') && home.slots.talk.includes('href="#rt-copy"') && home.slots.quatre.includes('boucheron.com/ko/'));
+  assert.ok(home.slots.both.includes('알려 준 답은 <b class="num">0편</b>') && home.slots.both.includes('genrank.com/ko-kr/q/') && home.slots.both.includes('/ring/cartier') && !home.slots.sizes && /출처: <a [^>]+>GenRank\.com/.test(home.slots.talk) && home.slots.order.includes('까르띠에 러브') && home.slots.hero.includes('브랜드별 주문 사이즈도 나와요') && home.slots['hero-src'].includes('genrank.com/ko-kr/q/') && home.slots['quatre-h'].includes('81편 중 3편만') && home.slots.hero.includes('누르고 있다가 떼면 호수가 나와요') && !('mixed' in home.slots) && home.slots.word.includes('답 72편 중 <b class="num">52편</b>') && home.slots.talk.includes('href="#rt-copy"') && home.slots.quatre.includes('boucheron.com/ko/'));
   const p = await firstPage(kv, new URL('https://x.test/ring/14'), NOW);
   assert.equal(p.kind, 'ring');
   assert.ok(p.html.includes('14호') && p.html.includes('답 192번 중 78번') && p.html.includes('15호로 적어요'));
@@ -539,7 +539,7 @@ test('첫 화면의 이번 주 한 줄과 저장한 반지: 조사와 링크, �
   // 지난주와 가장 달라진 반지: 두 편 이상 달라졌고 받은 답 수가 같을 때만
   assert.ok(freshLine(d).includes('지난주와 가장 달라진 반지는 <b>까르띠에 러브</b>, 8편에서 10편으로 늘었어요'));
   assert.ok(!freshLine({ ...d, prev: { answers: 11, n: { love: 2 } } }).includes('달라진') && !freshLine({ ...d, prev: { answers: 12, n: { love: 9, milgrain: 2 } } }).includes('달라진'));
-  assert.ok(quatreFixTitle(null).includes(`${RING_FACTS.rings.quatre}편 중 ${RING_FACTS.pair.fix}편만 사이즈를 고치기 어렵다고`) && quatreBlock(null, true).includes(`답 ${RING_FACTS.pair.answers}편에서 셌어요`));
+  assert.ok(quatreFixTitle(null).includes(`${RING_FACTS.rings.quatre}편 중 ${RING_FACTS.pair.fix}편만 고치기 어렵다고`) && quatreBlock(null, true).includes(`답 ${RING_FACTS.pair.answers}편에서 셌어요`));
   assert.ok(brandPageBlock('boucheron', null).length && !/부쉐론를|불가리을/.test(['boucheron', 'bulgari', 'tiffany', 'cartier'].map((t) => brandPageBlock(t, { week_start: RING_FACTS.to, facts: RING_FACTS, brands: [{ table: t, slug: 'x', name: t, on: 6, surfaces: 6, mentions: 9, trials: 192 }] })).join()));
   assert.ok(!quatreBlock(null, true).split('<details')[0].includes('Gemini')); // AI끼리 견준 수는 접어 둔다
   assert.ok(!quatreBlock(null, true).split('<details')[0].includes(`${RING_FACTS.rings.quatre}편`) && /묻지는 않았어요/.test(quatreBlock(null, true))); // 첫 화면에서는 첫 장면의 수를 되풀이하지 않는다
