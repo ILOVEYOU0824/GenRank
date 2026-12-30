@@ -502,7 +502,7 @@ test('새 주 답을 세어 합계에 더한다. 같은 주를 두 번 세지 �
   assert.deepEqual(asked, [3]);
   assert.deepEqual([got.facts.answers, got.facts.need, got.facts.pair.answers, got.facts.pair.both, got.facts.to], [RING_FACTS.answers + 1, RING_FACTS.need + 1, RING_FACTS.pair.answers + 2, RING_FACTS.pair.both + 1, week]);
   assert.ok(talkTitle(got).includes(`${RING_FACTS.answers + 1}편 중`));
-  assert.equal(talkTitle({ facts: { ...RING_FACTS, answers: 70, away: 1 } }), '주얼리 선물을 물은 AI 답 70편 중 1편은 사이즈 이야기를 하며 반지 말고 다른 주얼리를 권했어요.');
+  assert.equal(talkTitle({ facts: { ...RING_FACTS, answers: 70, away: 1 } }), 'AI 답 70편 중 1편은 사이즈를 말하며 반지 대신 다른 주얼리를 권했어요.');
 });
 
 test('주소마다 공유 그림이 다르고 파일이 있다', () => {
