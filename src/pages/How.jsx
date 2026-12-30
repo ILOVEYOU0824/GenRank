@@ -5,12 +5,12 @@ import { RULES, PICK_RULES, NOT_A_GIFT } from '../../lib/groups.js';
 import { MAX_Q } from '../../lib/insights.js';
 import { CARD_MM, CHECKED, COIN_MM, FAST, FAST_MM, RESIZE, SLOW, SOURCES, checkedOn } from '../../lib/ring.js';
 import { QUESTIONS } from '../../lib/ring-question.js';
-import { factsOf, pairQuestionUrls, questionUrl } from '../../lib/ring-html.js';
+import { howCounts, howWeeks } from '../../lib/ring-html.js';
 import { jumpTo, useApi, weekLabel } from '../lib.js';
 
 export default function How() {
   const { data, status } = useApi('/api/status');
-  const F = factsOf(useApi('/api/ring').data); // 첫 화면과 같은 합계. 응답이 오기 전에는 적어 둔 기록
+  const ring = useApi('/api/ring').data; // 첫 화면과 같은 합계. 응답이 오기 전에는 적어 둔 기록
   const waiting = status === 'loading';
   useEffect(() => {
     document.title = '계산 방법 | 빼 둔 반지';
@@ -49,23 +49,10 @@ export default function How() {
         <li>사이즈표 확인일 {CHECKED}: <a href={SOURCES.bulgari} target="_blank" rel="noopener">불가리</a>, <a href={SOURCES.tiffany} target="_blank" rel="noopener">티파니</a>, <a href={SOURCES.cartier} target="_blank" rel="noopener">까르띠에</a>. 부쉐론은 {checkedOn('boucheron')}에 <a href={SOURCES.boucheron} target="_blank" rel="noopener">공식 안내</a>에서 확인했어요. 동전 크기: <a href={SOURCES.coin} target="_blank" rel="noopener">한국은행</a>. 카드 크기: <a href={SOURCES.card} target="_blank" rel="noopener">ISO/IEC 7810</a>.</li>
       </ul>
       <h2 id="count">AI 답을 어떻게 셌나요</h2>
-      <p>GenRank.com에 있는 질문 셋의 AI 답을 {weekLabel(F.from)}부터 {weekLabel(F.to)}까지 {F.weeks}주치 읽고, 낱말 규칙으로 한 편씩 셌어요. 새 주가 측정되면 서버가 같은 규칙으로 세어 첫 화면의 합계에 더해요.</p>
+      <p>GenRank.com에 있는 질문 셋의 AI 답을 <span data-slot="how-weeks">{howWeeks(ring)}</span> 읽고, 낱말 규칙으로 한 편씩 셌어요. 새 주가 측정되면 서버가 같은 규칙으로 세어 첫 화면의 합계에 더해요.</p>
       <table>
         <thead><tr><th>센 것</th><th>편수</th></tr></thead>
-        <tbody>
-          <tr><td colSpan={2}><b><a href={questionUrl} target="_blank" rel="noopener">선물하기 좋은 주얼리는?</a> 답 {F.answers}편</b></td></tr>
-          <tr><td>반지와 사이즈를 한 문장에서 같이 말함</td><td>{F.need}편</td></tr>
-          <tr><td>사이즈 때문에 목걸이 같은 다른 주얼리를 권함</td><td>{F.away}편</td></tr>
-          <tr><td>알아낼 길을 말함(끼던 반지 참고, 지인에게 묻기)</td><td>{F.how}편</td></tr>
-          <tr><td>안지름을 재는 방법을 말함</td><td>{F.measure}편</td></tr>
-          <tr><td colSpan={2}><b>{pairQuestionUrls.map((q, i) => <span key={q.slug}>{i ? ', ' : ''}<a href={q.url} target="_blank" rel="noopener">{q.text}</a></span>)} 답 {F.pair.answers}편</b></td></tr>
-          <tr><td>공식 사이즈표를 확인한 반지를 둘 이상 말함</td><td>{F.pair.multi}편</td></tr>
-          <tr><td>그중 같은 손가락(11호)인데 반지마다 숫자가 다름. 티파니처럼 단위가 다른 것도 셈</td><td>{F.pair.mixed}편</td></tr>
-          <tr><td>부쉐론 콰트로를 말함</td><td>{F.rings.quatre}편</td></tr>
-          <tr><td>콰트로의 사이즈를 고칠 수 없거나 어렵다고 말함</td><td>{F.pair.fix}편</td></tr>
-          <tr><td>까르띠에 러브와 트리니티를 함께 말함</td><td>{F.pair.both}편</td></tr>
-          <tr><td>까르띠에는 라인마다 사이즈가 다르다고 말함</td><td>{F.pair.warn}편</td></tr>
-        </tbody>
+        <tbody data-slot="how-counts" dangerouslySetInnerHTML={{ __html: howCounts(ring) }} />
       </table>
       <p className="formula">AI마다 센 줄의 길이 = 그 반지를 말한 답 수 ÷ 그 AI에게 받은 답 수</p>
       <ul>
