@@ -252,13 +252,17 @@ export default function Ring() {
 
   const redo = useRef(false); // 어림값을 버리고 다시 재는 중. 보관한 값은 새로 재거나 크기를 맞출 때까지만 둔다
   function done(mm, info) {
-    if (!info.demo) redo.current = false;
+    if (!info.demo) {
+      redo.current = false;
+      // 시범 링크로 들어와 진짜 반지를 쟀으면 주소에서 시범 표시를 뗀다. 남아 있으면 새로고침할 때 잰 값 대신 시범이 열린다
+      if (new URLSearchParams(window.location.search).has('demo')) window.history.replaceState(window.history.state, '', window.location.pathname);
+    }
     // 시범으로 잰 값, 화면 크기를 다시 맞추기 전에 잰 값은 섞지 않는다
     // 시범은 마지막에 잰 값만 정답과 견준다. 가운데 값을 내는 것은 진짜 반지를 여러 번 쟀을 때뿐
     // 같은 화면에서 ±로 고쳐 다시 누른 값(take가 같다)은 앞의 값을 바꾼다. at을 이어 써서 고른 반지와 손가락, 저장한 줄도 그대로 간다
     setRuns((r) => {
       const same = info.demo ? null : r.find((x) => x.take === info.take && !x.demo);
-      return [...r.filter((x) => x !== same && !x.old && !info.demo && !x.demo && x.fitted === info.fitted && Math.abs(x.scale - info.scale) < 1e-6), { mm, at: same?.at ?? Date.now(), dpr: window.devicePixelRatio, ...info }];
+      return [...r.filter((x) => x !== same && !x.old && !info.demo && !x.demo && x.fitted === info.fitted && Math.abs(scaleAt(x.scale, x.dpr, window.devicePixelRatio) - info.scale) < 1e-6), { mm, at: same?.at ?? Date.now(), dpr: window.devicePixelRatio, ...info }];
     });
     showResult();
   }
