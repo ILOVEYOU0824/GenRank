@@ -82,13 +82,13 @@ export async function postJSON(url, body) {
   return data;
 }
 
+const newToken = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 // 이 기기를 알아보는 표 (선물 방에서 '내 선택'을 알아보는 용도). 서버에는 해시로만 남는다
 export function roomToken() {
   try {
     let t = localStorage.getItem('gr-room-token');
     if (!t || !/^[A-Za-z0-9_-]{16,64}$/.test(t)) {
-      const b = crypto.getRandomValues(new Uint8Array(18));
-      t = btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      t = newToken();
       localStorage.setItem('gr-room-token', t);
     }
     return t;
@@ -98,7 +98,7 @@ export function roomToken() {
 }
 // 저장이 막힌 브라우저에서도 부탁받은 친구가 보낼 수 있게, 이 화면을 여는 동안만 쓰는 표
 let visit = null;
-export const visitToken = () => roomToken() ?? (visit ??= crypto.randomUUID());
+export const visitToken = () => roomToken() ?? (visit ??= newToken());
 // 마지막으로 연 선물 방 (이 기기에만). 첫 화면에서 이어서 볼 수 있게
 export const saveRoom = (r) => { try { localStorage.setItem('gr-last-room', JSON.stringify({ id: r.id, title: r.title ?? '', until: r.expires_at })); } catch { /* 저장 못 해도 괜찮음 */ } };
 export function lastRoom() {

@@ -216,7 +216,7 @@ export default function RingTool({ children, foot = null, doneLabel = '결과 �
           <p>{mode === 'card' ? '신용카드나 교통카드를 세워서 올리고, 밝은 면의 양옆이 카드와 같아질 때까지 움직이세요.' : '동전을 올리고, 밝은 원이 동전 밖으로 막 보이기 직전까지 움직이세요.'}</p>
         </div>
       ) : (
-        <div className="rt-copy" ref={copy} tabIndex={-1}><Steady as="h1" longest="반지를 빛 위에 올리세요.">{asking ? '이 반지, 몇 호 같아요?' : held ? '틈이 사라졌나요?' : quiz && demo ? '이제 재서 확인해요.' : '반지를 빛 위에 올리세요.'}</Steady><Steady as="p" id="rt-how" aria-live="polite" longest={LONGEST}>{zoomed ? ZOOMED : asking ? `눈으로 먼저 맞혀 보세요. ${fitted ? '그다음에 재서 확인해요.' : '화면 크기를 안 맞춰서 조금 다르게 보일 수 있어요.'}` : held ? '아직 틈이 보이면 + 단추로, 너무 커졌으면 - 단추로 고치세요.' : tapped ? '톡 누르지 말고 계속 누르고 계세요. 빛이 커져요.' : '단추를 누르고 있다가, 안쪽의 어두운 틈이 사라지면 손을 떼세요.'}</Steady><p className="sr-only" role="status">{held ? said : ''}</p></div>
+        <div className="rt-copy" ref={copy} tabIndex={-1}><Steady as="h1" longest="반지를 빛 위에 올리세요.">{asking ? '이 반지, 몇 호 같아요?' : held ? '틈이 사라졌나요?' : quiz && demo ? '이제 재서 확인해요.' : '반지를 빛 위에 올리세요.'}</Steady><Steady as="p" id="rt-how" aria-live="polite" longest={LONGEST}>{zoomed ? ZOOMED : asking ? `눈으로 먼저 맞혀 보세요. ${fitted ? '그다음에 재서 확인해요.' : '화면 크기를 안 맞춰서 조금 다르게 보일 수 있어요.'}` : held ? '아직 틈이 보이면 + 단추로, 너무 커졌으면 - 단추로 고치세요.' : tapped ? '계속 누르고 있어야 빛이 커져요. 아주 작은 반지는 + 단추로 재세요.' : '단추를 누르고 있다가, 안쪽의 어두운 틈이 사라지면 손을 떼세요.'}</Steady><p className="sr-only" role="status">{held ? said : ''}</p></div>
       )}
 
       <div className="rt-stage">

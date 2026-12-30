@@ -52,6 +52,9 @@ test('지역 꽃집 요약: 4주 동안 나온 AI 수 → 언급 수 순, 개수
     ['가꽃', 3, 3, 6, 12, 2], ['다꽃', 2, 3, 3, 12, 0], ['나꽃', 1, 3, 1, 12, 1],
   ]);
   assert.equal(s.shops_total, 3); // 한 번도 안 나온 곳은 빼고 셈
+  // 4주 사이에 빠진 AI는 세지 않는다 (3곳 중 4곳이 되지 않게)
+  const gone = { ...RESULT, cells_4w: { ...RESULT.cells_4w, cells: [...RESULT.cells_4w.cells, cell('a', 'm9', 4)] } };
+  assert.deepEqual(summarizeLocal(gone).shops[0], s.shops[0]);
   const cut = summarizeLocal(RESULT, 1);
   assert.deepEqual([cut.shops.length, cut.shops_total, cut.crowded], [1, 3, 2]); // 목록을 잘라도 센 수는 그대로
   assert.deepEqual(s.window, { from_week: '2026-11-29', to_week: WEEK });

@@ -26,13 +26,13 @@ function ErrorBox({ error, retry, back = true }) {
 }
 
 /** 지역 고르기 (첫 화면 소개 칸과 /local에서 같이 씀) */
-export function RegionPicker({ compact = false }) {
+export function RegionPicker({ compact = false, slug = null }) {
   const { status, data, error, retry } = useApi('/api/local');
-  const [sido, setSido] = useState('서울');
+  const [sido, setSido] = useState(null); // 고르기 전에는 지금 보는 지역의 시·도
   if (status === 'loading') return <div className="sk" style={{ height: compact ? 120 : 220 }} aria-hidden="true" />;
   if (status === 'error') return <ErrorBox error={error} retry={retry} back={false} />;
   const groups = data.groups;
-  const cur = groups.find((g) => g.sido === sido) ?? groups[0];
+  const cur = groups.find((g) => (sido ? g.sido === sido : g.items.some((r) => r.slug === slug))) ?? groups[0];
   return (
     <div className="lpick">
       <div className="seg" role="group" aria-label="시·도 고르기">
@@ -201,7 +201,7 @@ export function LocalResult({ slug }) {
       {status !== 'loading' ? (
         <section className="others" aria-labelledby="others">
           <h2 id="others">다른 지역도 확인해 보세요.</h2>
-          <div className="lwrap"><RegionPicker compact /></div>
+          <div className="lwrap"><RegionPicker compact slug={slug} /></div>
         </section>
       ) : null}
     </>

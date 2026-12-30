@@ -208,6 +208,17 @@ test('상품 페이지가 잠깐 안 열리고 새로도 못 찾으면 전에 �
   assert.equal((await run()).items[id].photo, null);
 });
 
+test('상품 페이지가 모두 안 열려도 같은 브랜드만 되풀이하지 않고 끝까지 검사한다', async () => {
+  const s = setup();
+  const { r } = await untilDone(s);
+  s.tick(3 * 24 * 3600_000);
+  const down = () => { const d = s.deps(); return { ...d, fetch: async (u, init) => (/dapi\.kakao\.com/.test(String(u)) ? d.fetch(u, init) : Promise.reject(new Error('down'))) }; };
+  let last;
+  for (let i = 0; i < 10 && last?.state !== 'fresh'; i++) last = await getImages(down(), CAT, { refresh: true });
+  assert.equal(last.state, 'fresh');
+  assert.deepEqual(Object.values(last.items).map((x) => x.photo), Object.values(r.items).map((x) => x.photo));
+});
+
 test('새 브랜드를 찾다가 카카오가 막혀도 이미 가진 사진은 보인다', async () => {
   const s = setup({ status: 429 });
   const g = await getGroups(s.deps(), CAT);
