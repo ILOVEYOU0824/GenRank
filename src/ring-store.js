@@ -1,5 +1,6 @@
 // 반지 화면이 이 기기에만 저장하는 것: 화면 배율, 잰 호수와 고른 반지, 기념일, 부탁한 링크
 import { okPxPerMm, scaleAt } from '../lib/ring.js';
+import { comingDay } from '../lib/remind.js';
 import { ASK_ID } from '../lib/ask-rules.js';
 
 const read = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
@@ -21,8 +22,8 @@ export const saveLast = (runs) => { try { sessionStorage.setItem('gr-ring-last',
 /** 서버에서 지운 부탁(gone)만 뺀다. 지우지 못한 것은 남겨 다시 지울 수 있게 한다 */
 export const forgetAsks = (gone) => write('gr-ring-asks', myAsks().filter((a) => !gone.includes(a.id)));
 export const clearRings = () => { saveLast([]); return write('gr-ring-rough', []) && write('gr-ring-day', null) && write('gr-ring-saved', []); };
-/** 적어 둔 기념일. 지난 날은 없는 것으로 본다 */
-export const savedDay = (today) => { const v = read('gr-ring-day'); return /^\d{4}-\d{2}-\d{2}$/.test(v) && v >= today ? v : null; };
+/** 적어 둔 기념일. 지났으면 다음 해 같은 날. 해마다 돌아오는 날이라 다시 적지 않아도 된다 */
+export const savedDay = (today) => comingDay(read('gr-ring-day'), today);
 export const saveDay = (v) => write('gr-ring-day', v);
 const MONTH = 30 * 86400_000;
 export const myAsks = () => (Array.isArray(read('gr-ring-asks')) ? read('gr-ring-asks') : []).filter((a) => ASK_ID.test(a?.id) && a.at > Date.now() - MONTH);

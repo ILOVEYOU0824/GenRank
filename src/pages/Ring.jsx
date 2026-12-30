@@ -180,7 +180,7 @@ function Remind({ days, day, onDay }) {
         <input id="give" type="date" min={tomorrow} max={kstDay(Date.now() + 731 * 86400_000)} value={date} aria-describedby="give-on" onChange={(e) => { setDate(e.target.value); if (remindDate(e.target.value, Date.now())) onDay(e.target.value); }} onBlur={() => { if (!date && day) onDay(null); }} />
         {on ? <a className="btn ghost" href={`/api/remind?d=${date}`}>캘린더에 넣기</a> : <button type="button" className="btn ghost" onClick={() => document.getElementById('give').focus()}>캘린더에 넣기</button>}
       </div>
-      <p className="r-note" id="give-on" role="status">{on ? `${koDay(on)} 아침 9시에 알려 줘요.` : date ? '내일부터 2년 안의 날짜를 골라 주세요.' : ''}</p>
+      <p className="r-note" id="give-on" role="status">{on ? `${koDay(on)} 아침 9시에 알려 줘요.` : date === kstDay(Date.now()) ? '오늘이 우리 기념일이에요.' : date ? '내일부터 2년 안의 날짜를 골라 주세요.' : ''}</p>
       <p className="r-note">캘린더에는 ‘메모 확인’이라고만 보여요. 우리 기념일은 이 폰에만 적어 두고, 다음에 열면 며칠 남았는지 먼저 보여 줘요.</p>
     </div>
   );
@@ -195,7 +195,7 @@ const dday = (day) => { const left = daysLeft(day); return left === 0 ? '오늘�
 function dayLine(day) {
   const left = daysLeft(day);
   const by = new Date(Date.parse(day) - LEAD_DAYS * 86400_000).toISOString().slice(0, 10);
-  if (left < 0) return ''; // 지난 날은 savedDay가 이미 거른다
+  if (left < 0) return ''; // 지난 날은 savedDay가 다음 해로 넘긴다
   if (left === 0) return dday(day);
   return `${dday(day)} ${left > LEAD_DAYS ? `${koDay(by)}까지 주문하면 안 맞을 때 교환할 시간이 있어요.` : '안 맞으면 교환할 시간이 짧으니 지금 주문하세요.'}`;
 }
@@ -316,13 +316,13 @@ export default function Ring() {
         <>
           <div dangerouslySetInnerHTML={{ __html: pairNums(s) }} />
           <p className="r-sub num" data-slot="both" dangerouslySetInnerHTML={{ __html: pairLine(api.data) }} />
-          <p className="r-fresh r-mixed" data-slot="mixed" dangerouslySetInnerHTML={{ __html: mixedHome(api.data) }} />
+          <div data-slot="word" dangerouslySetInnerHTML={{ __html: wordBlock(api.data) }} />
           <h3 className="r-h3">상대 호수라면 몇으로 주문하나.</h3>
+          <p className="r-fresh r-mixed" data-slot="mixed" dangerouslySetInnerHTML={{ __html: mixedHome(api.data) }} />
           <div className="r-pick"><label htmlFor="ho-pick" className="num"><b>{keptId ? '저장한 ' : ''}{s.ho}호라면</b> <span>안지름 {s.id}mm, 밀어서 바꿔 보세요</span></label><input id="ho-pick" type="range" min={HO_PAGES[0]} max={HO_PAGES.at(-1)} step="1" value={pick} aria-valuetext={`${pick}호`} onChange={(e) => setPick(Number(e.target.value))} /><p className="num" aria-hidden="true"><span>{HO_PAGES[0]}호</span><span>{HO_PAGES.at(-1)}호</span></p></div>
           <div data-slot="order" dangerouslySetInnerHTML={{ __html: orderBlock(s, api.data, ai, 'first') }} />
           <AskedAI id="ho-ai" label="AI 하나의 답만 골라 보기" data={api.data} ai={ai} onAi={setAi} />
           <p className="r-fresh" data-slot="fresh" dangerouslySetInnerHTML={{ __html: freshLine(api.data) }} />
-          <div data-slot="word" dangerouslySetInnerHTML={{ __html: wordBlock(api.data) }} />
           <p className="r-note"><a href={`/ring/${HO_PAGES.includes(s.ho) ? s.ho : START_HO}`}>{s.ho}호를 눈금자와 다른 브랜드로 보기</a></p>
         </>
       )}
