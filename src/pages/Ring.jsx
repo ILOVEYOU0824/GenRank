@@ -3,7 +3,7 @@ import { focusOn, postJSON, roomToken, useApi, shortDate } from '../lib.js';
 import { BRANDS, FINGERS, HO_PAGES, START_MM, fingerNote, idOfHo, memoText, middle, refit, scaleAt, sizesOf } from '../../lib/ring.js';
 import { askText, ringsFor } from '../../lib/ring-lines.js';
 import { LEAD_DAYS, remindDate } from '../../lib/remind.js';
-import { brandNums, brandPageBlock, daysBlock, freshLine, heroLine, keptLine, missLine, orderBlock, askedAIs, orderNote, orderRings, pairLine, pairNums, pairSource, priceUrl, quatreBlock, quatreFixTitle, mixedLine, wordBlock, naverNote, quatreSource, questionBlock, questionTitle, resizeLine, ringFigure, ringSource, saidCells, saidHead, saysBlock, shareQuatre, shareTry, sizesBlock, storeUrl, storesBlock, tableGaps, talkBlock, talkTitle, weekLine } from '../../lib/ring-html.js';
+import { brandNums, brandPageBlock, daysBlock, freshLine, heroLine, keptLine, missLine, orderBlock, askedAIs, orderNote, orderRings, pairLine, pairNums, pairSource, priceUrl, quatreBlock, quatreFixTitle, heroFrom, mixedLine, wordBlock, naverNote, questionBlock, questionTitle, resizeLine, ringFigure, ringSource, saidCells, saidHead, saysBlock, shareQuatre, shareTry, sizesBlock, storeUrl, storesBlock, tableGaps, talkBlock, talkTitle, weekLine } from '../../lib/ring-html.js';
 import { ringDays } from '../../lib/dates.js';
 import { weekLabel } from '../../lib/ko.js';
 import { RING_FACTS } from '../../lib/ring-facts.js';
@@ -189,6 +189,11 @@ function dayLine(day) {
   if (left === 0) return '오늘이 우리 기념일이에요.';
   return `우리 기념일까지 ${left}일 남았어요. ${left > LEAD_DAYS ? `${koDay(by)}까지 주문하면 안 맞을 때 교환할 시간이 있어요.` : '안 맞으면 교환할 시간이 짧으니 지금 주문하세요.'}`;
 }
+/** 다시 온 사람의 첫 문장: 저장한 호수와 주문할 숫자. 데이터를 기다리지 않는 말만 둔다(늦게 붙으면 단추가 밀린다) */
+function keptHello(r) {
+  const name = ringName(r);
+  return `저장한 ${sizesOf(r.id).ho}호${name ? `, ${name}` : ''}.`;
+}
 /** 저장할 때 고른 반지 → '까르띠에 러브 52' */
 const ringName = (r) => { const x = ringsFor(sizesOf(r.id), { [r.ring]: 1 })[0]; return x ? `${x.name}${x.num ? ` ${x.num}` : ''}` : ''; };
 
@@ -205,7 +210,7 @@ export default function Ring() {
   const [tuned, setTuned] = useState(false); // 이 폰의 화면 크기를 맞춰 뒀나
   const [fix, setFix] = useState(false); // 잰 뒤에 카드만 맞추러 온 동안
   const [toastNode, toast] = useToast();
-  useEffect(() => {
+  useLayoutEffect(() => { // 그리기 전에 읽는다. 그린 뒤에 읽으면 첫 장면의 말이 바뀌며 단추가 밀린다
     setMine({ rings: savedRings(), asks: myAsks(), days: ringDays(Date.now()), day: savedDay(kstDay(Date.now())) });
     setTuned(!!savedScale());
     const kept = savedRings()[0];
@@ -294,7 +299,7 @@ export default function Ring() {
           <p className="r-note"><a href={`/ring/${HO_PAGES.includes(s.ho) ? s.ho : START_HO}`}>{s.ho}호를 눈금자와 다른 브랜드로 보기</a></p>
         </>
       )}
-      <DataNote api={api} />
+      {measured ? <DataNote api={api} /> : null}
       {/* 재기 전에는 싣지 않는다: 첫 화면은 재기와 사실, 바꿔 보는 호수만. 눈금자는 /ring/{호수}에 있다 */}
       {measured ? <details className="sz-more sz-all" open><summary>눈금자와 다른 브랜드 보기</summary><div dangerouslySetInnerHTML={{ __html: sizesBlock(s, api.data) }} />
       <details className="sz-more r-nums"><summary>5호부터 25호까지 따로 보기</summary><ul>{HO_PAGES.map((n) => <li key={n}><a href={`/ring/${n}`}>{n}호</a></li>)}</ul></details>
@@ -323,10 +328,10 @@ export default function Ring() {
   return (
     <>
       <section className="r-hero screen" aria-label="반지 재기">
-        <RingTool key={`${wiped}-${round}`} quiz intro={round === 0} autoDemo={round === 0} startDemo={tryDemo && !fix} onFit={fix ? fixed : null} fitWith={fix || 'card'} onDone={done} onHide={() => setCover(true)} foot={runs.length || mine.rings.length || mine.day ? null : <p className="rt-src num" data-slot="hero-src" dangerouslySetInnerHTML={{ __html: quatreSource(api.data) }} />}>
+        <RingTool key={`${wiped}-${round}`} quiz intro={round === 0} autoDemo={round === 0} startDemo={tryDemo && !fix} onFit={fix ? fixed : null} fitWith={fix || 'card'} onDone={done} onHide={() => setCover(true)} foot={runs.length ? null : <><DataNote api={api} />{mine.rings.length || mine.day ? null : <p className="rt-src num" data-slot="hero-src" dangerouslySetInnerHTML={{ __html: heroFrom(api.data) }} />}</>}>
           <div className="rt-copy" id="rt-copy" tabIndex={-1}>
             <h1>상대 몰래, 반지 호수 재기.</h1>
-            {rough ? <p>{sizesOf(middle(runs.map((r) => r.mm))).ho}호쯤으로 잰 값이 남아 있어요. <a href="#result">바로잡기</a></p> : last && !last.demo ? <p>{s.ho}호로 잰 값이 남아 있어요. <a href="#result">다시 보기</a> <button type="button" className="linkish" onClick={drop}>지우기</button></p> : mine.rings.length ? <p>지난번에 잰 {sizesOf(mine.rings[0].id).ho}호가 있어요.{mine.day ? ` 우리 기념일까지 ${daysLeft(mine.day)}일 남았어요.` : ''} <a href="#keep">다시 보기</a></p> : mine.day ? <p>우리 기념일까지 {daysLeft(mine.day)}일 남았어요. 반지가 보이면 지금 재세요.</p> : <><p className="num" data-slot="hero" dangerouslySetInnerHTML={{ __html: heroLine(api.data) }} /></>}
+            {rough ? <p>{sizesOf(middle(runs.map((r) => r.mm))).ho}호쯤으로 잰 값이 남아 있어요. <a href="#result">바로잡기</a></p> : last && !last.demo ? <p>{s.ho}호로 잰 값이 남아 있어요. <a href="#result">다시 보기</a> <button type="button" className="linkish" onClick={drop}>지우기</button></p> : mine.rings.length ? <p>{keptHello(mine.rings[0])}{mine.day ? ` 우리 기념일까지 ${daysLeft(mine.day)}일 남았어요.` : ''} <a href="#keep">다시 보기</a></p> : mine.day ? <p>우리 기념일까지 {daysLeft(mine.day)}일 남았어요. 반지가 보이면 지금 재세요.</p> : <><p className="num" data-slot="hero" dangerouslySetInnerHTML={{ __html: heroLine(api.data) }} /></>}
           </div>
         </RingTool>
         <figure className="r-qr"><img src="/img/qr.svg" width="132" height="132" alt="이 주소를 폰으로 여는 QR 코드" loading="lazy" /><figcaption>진짜 반지는 이 QR 코드를 찍어 폰에서 재세요.</figcaption></figure>
@@ -419,7 +424,7 @@ export function RingSize({ ho }) {
         <div className="btns"><a className="btn" href="/">빼 둔 반지로 재기</a></div>
       </section>
       <section className="r-sec" aria-labelledby="sz-h">
-        <h2 id="sz-h" className="sec-title">{ho}호 반지를 브랜드마다 이렇게 불러요.</h2>
+        <h2 id="sz-h" className="sec-title">{ho}호는 브랜드마다 이 숫자로 주문해요.</h2>
         <DataNote api={api} />
         <div dangerouslySetInnerHTML={{ __html: `${orderBlock(s, api.data, null, true)}<details class="sz-more sz-all"><summary>눈금자와 다른 브랜드 보기</summary>${sizesBlock(s, api.data)}</details>` }} />
       </section>

@@ -237,7 +237,7 @@ test('첫 HTML: 첫 화면과 호수 화면에 이번 주 숫자와 출처가 �
   await kv.putJSON('runs:state', { week_start: '2026-12-20', checked_at: NOW });
   await kv.putJSON('ring8:2026-12-20', { week_start: '2026-12-20', whole: true, window: null, talk: null, brands: [{ name: 'Cartier', slug: 'cartier', mentions: 78, trials: 192, on: 6, surfaces: 6, table: 'cartier' }] });
   const home = await firstPage(kv, new URL('https://x.test/'), NOW);
-  assert.ok(home.slots.both.includes('알려 준 답은 <b class="num">0편</b>') && home.slots.both.includes('genrank.com/ko-kr/q/') && home.slots.both.includes('/ring/cartier') && !home.slots.sizes && /출처: <a [^>]+>GenRank\.com/.test(home.slots.talk) && home.slots.order.includes('까르띠에 러브') && home.slots.hero.includes('못 고쳐요') && home.slots['hero-src'].includes('boucheron.com/ko/') && home.slots['quatre-h'].includes('적은 답은 3편') && home.slots.hero.includes('누르고 있다가 떼면 호수가 나와요') && home.slots.mixed.includes('98편 중 92편') && home.slots.word.includes('답 72편 중 <b class="num">52편</b>') && home.slots.talk.includes('href="#rt-copy"') && home.slots.quatre.includes('boucheron.com/ko/'));
+  assert.ok(home.slots.both.includes('알려 준 답은 <b class="num">0편</b>') && home.slots.both.includes('genrank.com/ko-kr/q/') && home.slots.both.includes('/ring/cartier') && !home.slots.sizes && /출처: <a [^>]+>GenRank\.com/.test(home.slots.talk) && home.slots.order.includes('까르띠에 러브') && home.slots.hero.includes('까르띠에 러브, 부쉐론 콰트로처럼') && home.slots['hero-src'].includes('genrank.com/ko-kr/q/') && home.slots['quatre-h'].includes('적은 답은 3편') && home.slots.hero.includes('누르고 있다가 떼면 호수가 나와요') && home.slots.mixed.includes('98편 중 92편') && home.slots.word.includes('답 72편 중 <b class="num">52편</b>') && home.slots.talk.includes('href="#rt-copy"') && home.slots.quatre.includes('boucheron.com/ko/'));
   const p = await firstPage(kv, new URL('https://x.test/ring/14'), NOW);
   assert.equal(p.kind, 'ring');
   assert.ok(p.html.includes('14호') && p.html.includes('답 192번 중 78번') && p.html.includes('15호로 적어요'));
@@ -527,7 +527,7 @@ test('문의 글: 고른 반지와 숫자가 들어가고, 시범으로 잰 값�
 test('첫 화면의 이번 주 한 줄과 저장한 반지: 조사와 링크, 데이터가 없을 때', () => {
   const d = { week_start: NEXT, rings: { answers: 12, n: { love: 10, milgrain: 2 } }, prev: { answers: 12, n: { love: 8 } }, facts: { ...RING_FACTS, to: NEXT, rings: { ...RING_FACTS.rings, milgrain: 2 } } };
   assert.ok(freshLine(d).includes('<b>티파니 밀그레인이에요.</b>') && PAIR_QUESTIONS.every((q) => orderBlock(sizesOf(idOfHo(11)), d, null, true).includes(`/ko-kr/q/${q.slug}`))); // 출처는 바로 위 목록에
-  assert.ok(freshLine({ ...d, facts: { ...RING_FACTS, to: NEXT } }).includes('답 12편에서 가장 많이 나온 반지는 <b>까르띠에 러브예요.</b> 10편이 말했어요'));
+  assert.ok(freshLine({ ...d, facts: { ...RING_FACTS, to: NEXT } }).replace(/<a [^>]+>|<\/a>/g, '').includes('답 12편(커플링, 웨딩 밴드)에서 가장 많이 나온 반지는 <b>까르띠에 러브예요.</b> 10편이 말했어요'));
   // 지난주와 가장 달라진 반지: 두 편 이상 달라졌고 받은 답 수가 같을 때만
   assert.ok(freshLine(d).includes('지난주와 가장 달라진 반지는 <b>까르띠에 러브</b>, 8편에서 10편으로 늘었어요'));
   assert.ok(!freshLine({ ...d, prev: { answers: 11, n: { love: 2 } } }).includes('달라진') && !freshLine({ ...d, prev: { answers: 12, n: { love: 9, milgrain: 2 } } }).includes('달라진'));
@@ -535,7 +535,8 @@ test('첫 화면의 이번 주 한 줄과 저장한 반지: 조사와 링크, �
   assert.ok(brandPageBlock('boucheron', null).length && !/부쉐론를|불가리을/.test(['boucheron', 'bulgari', 'tiffany', 'cartier'].map((t) => brandPageBlock(t, { week_start: RING_FACTS.to, facts: RING_FACTS, brands: [{ table: t, slug: 'x', name: t, on: 6, surfaces: 6, mentions: 9, trials: 192 }] })).join()));
   assert.ok(!quatreBlock(null, true).split('<details')[0].includes('Gemini')); // AI끼리 견준 수는 접어 둔다
   assert.ok(!quatreBlock(null, true).split('<details')[0].includes(`${RING_FACTS.rings.quatre}편`) && /묻지는 않았어요/.test(quatreBlock(null, true))); // 첫 화면에서는 첫 장면의 수를 되풀이하지 않는다
-  for (const h of [heroLine(null), missLine(null)]) assert.ok(h.includes(`${RING_FACTS.pair.answers}편 중 ${RING_FACTS.rings.quatre}편`), h); // 데이터를 못 받아도 적어 둔 기록으로 말한다
+  assert.ok(heroLine(null).includes('까르띠에 러브, 부쉐론 콰트로처럼'));
+  for (const h of [missLine(null)]) assert.ok(h.includes(`${RING_FACTS.pair.answers}편 중 ${RING_FACTS.rings.quatre}편`), h); // 데이터를 못 받아도 적어 둔 기록으로 말한다
   assert.ok(/묻지는 않았어요/.test(missLine(null)) && (missLine(null).match(/genrank\.com\/ko-kr\/q\//g) ?? []).length === 2);
   assert.ok(keptLine({ ring: 'quatre' }, d).startsWith('저장한 부쉐론 콰트로는 이번 주 답 12편 중 0편이 말했어요(지난주는 12편 중 0편). <b>콰트로는 구매 후'));
   assert.deepEqual([freshLine(null), keptLine(null, d), keptLine({ ring: 'love' }, null)], ['', '', '']);
@@ -624,6 +625,8 @@ test('새 주의 답은 왔는데 브랜드만 늦으면: 반지는 새 주, 브
   const one = { week_start: NEXT, models: [{ model_id: 'a', name: 'AI' }], responses: [{ model_id: 'a', response_text: '까르띠에 러브' }] };
   const got = await getRing({ kv, apiKey: 'k', fetch: async () => Response.json({ results: three([one, one, one]) }), now: NOW });
   assert.deepEqual([got.week_start, got.brands_week, got.rings.live, got.state], [NEXT, was, true, 'partial']);
+  const shown = sizesBlock(sizesOf(16.3), got); // 빌려 온 브랜드 수에는 그 수를 측정한 주를 적는다
+  assert.ok(shown.includes(`${weekLabel(was)} 측정`) && !shown.includes(weekLabel(NEXT)));
   assert.ok(brandPageBlock('cartier', got).includes('2026년 12월 27일 주 측정'));
   assert.equal((await kv.getJSON('ring8:latest')).week, was); // 다 모이기 전에는 지난 결과를 계속 가리킨다
 });

@@ -35,6 +35,7 @@ html.back .rt-intro [data-slot="hero"] { height: 1.38em; visibility: hidden; ove
 html.back-day .rt-intro [data-slot="hero"] { height: 2.76em; }
 @media (min-width: 800px) { html.back-day .rt-intro [data-slot="hero"] { height: 1.38em; } }
 html.back .rt-intro [data-slot="hero-src"] { display: none; }
+.rt-intro > .r-note { margin: 10px auto 0; padding: 0 var(--gutter); max-width: 34em; text-wrap: balance; }
 .rt-intro .btns { margin-top: 20px; }
 .rt-photo { position: relative; flex: 1 1 0; width: 100%; min-height: 250px; margin-top: 8px; }
 /* 폰 아래쪽은 화면 밖으로 흘려보낸다. 그래야 반지가 크게 보인다 */
@@ -313,6 +314,9 @@ html:has(.rt-dark), html:has(.is-ring #result) { scroll-padding-top: 0; }
 .tk-main { margin: 16px auto 0; max-width: 24em; font-size: clamp(19px, 5.1vw, 24px); line-height: 1.45; letter-spacing: -0.02em; text-wrap: pretty; }
 .pr { display: grid; grid-template-columns: repeat(2, auto); justify-content: start; gap: 8px clamp(28px, 9vw, 64px); margin: 22px 0 0; }
 .r-sec .pr { justify-content: center; text-align: left; }
+.pr-for { margin: 22px 0 0; font-size: 15px; color: var(--ink-2); }
+.r-sec .pr-for { text-align: center; }
+.pr-for + .pr { margin-top: 10px; }
 .pr dt { font-size: clamp(14px, 4.2vw, 16px); color: var(--ink-2); }
 .pr dd { margin: 0; font-size: clamp(56px, 19.5vw, 128px); line-height: 1; font-weight: 700; letter-spacing: -0.06em; white-space: nowrap; }
 @media (min-width: 900px) {
@@ -378,6 +382,7 @@ html:has(.rt-dark), html:has(.is-ring #result) { scroll-padding-top: 0; }
 .br-t thead th:first-child { padding-left: 14px; }
 .br-n td, .br-n th + th { text-align: right; padding-right: 14px; }
 .br-n th { word-break: keep-all; overflow-wrap: normal; }
+.br-n th small { display: block; font-size: 13px; color: var(--ink-2); }
 .br-t a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line); }
 
 /* ── 저장한 호수 · 줄 날 · 호수 목록 ── */
