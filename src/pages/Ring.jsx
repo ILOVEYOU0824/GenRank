@@ -3,7 +3,7 @@ import { focusOn, postJSON, roomToken, useApi, shortDate } from '../lib.js';
 import { BRANDS, FINGERS, HO_PAGES, START_MM, fingerNote, idOfHo, memoText, middle, refit, scaleAt, sizesOf } from '../../lib/ring.js';
 import { askText, numOf, ringLabel, ringsFor } from '../../lib/ring-lines.js';
 import { annivDay, LEAD_DAYS, remindDate } from '../../lib/remind.js';
-import { roughLine, brandNums, brandPageBlock, daysBlock, freshBlock, heroLine, keptLine, missLine, orderBlock, askedAIs, orderNote, orderRings, pairLine, pairNums, pairSource, priceUrl, quatreBlock, quatreFixTitle, heroFrom, wordBlock, naverNote, questionBlock, questionTitle, resizeLine, ringFigure, ringSource, saidCells, saidHead, saysBlock, shareQuatre, shareTry, sizesBlock, storeUrl, storesBlock, tableGaps, talkBlock, talkTitle, weekLine } from '../../lib/ring-html.js';
+import { roughLine, brandNums, brandPageBlock, daysBlock, freshBlock, heroLine, keptLine, missLine, orderBlock, askedAIs, orderNote, orderRings, pairLine, pairNums, pairSource, priceUrl, quatreBlock, quatreFixTitle, heroFrom, wordBlock, naverNote, questionBlock, questionTitle, resizeLine, ringFigure, ringSource, saidCells, saidHead, saysBlock, shareQuatre, shareSame, sizesBlock, storeUrl, storesBlock, tableGaps, talkBlock, talkTitle, weekLine } from '../../lib/ring-html.js';
 import { ringDays } from '../../lib/dates.js';
 import { weekLabel } from '../../lib/ko.js';
 import { RING_FACTS } from '../../lib/ring-facts.js';
@@ -121,7 +121,7 @@ function Result({ runs, api, ai, onAi, onAgain, isSaved, onSaved, toast, day, on
   useEffect(() => { if (!demo) choice.current = { at: runs.at(-1).at, ring: pick, finger }; }, [demo, runs, pick, finger, choice]);
   const [last, setKept] = useState(saved ? `${saved.ring} ${saved.finger ?? null} ${saved.id}` : null); // 저장한 반지와 손가락. 저장한 뒤에 바꾸면 다시 저장할 수 있다
   const kept = isSaved ? last : null; // '모두 지우기'를 누르면 다시 저장할 수 있다
-  const now = `${ring?.id} ${finger} ${id}`; // 잰 값을 고쳤거나 바로잡았으면 다시 저장할 수 있다
+  const now = `${pick ?? ring?.id} ${finger} ${id}`; // AI를 바꿔 목록에서 빠졌을 뿐이면 고른 반지는 그대로다. 잰 값을 고쳤거나 바로잡았으면 다시 저장할 수 있다
   const spread = Math.max(...runs.map((r) => r.mm)) - Math.min(...runs.map((r) => r.mm));
   async function copy(text) {
     try { await navigator.clipboard.writeText(text); toast('복사했어요. 문의할 때 붙여 넣으세요'); } catch { window.prompt('아래 글을 복사해 주세요', text); }
@@ -132,7 +132,7 @@ function Result({ runs, api, ai, onAi, onAgain, isSaved, onSaved, toast, day, on
         <div className="r-hide"><button type="button" className="linkish" onClick={onHide}>가리기</button>{demo ? null : <button type="button" className="linkish" onClick={onAgain}>한 번 더 재기</button>}</div>
         <div className="r-top"><h2 id="out-h"><span className="r-ho num">{s.ho}호</span></h2><div dangerouslySetInnerHTML={{ __html: ringFigure(s) }} /></div>
         <p className={`r-mm num${demo ? ' r-demo' : ''}`}><span>{demo ? hitLine(s.ho, guess, sizesOf(runs.at(-1).mm).ho) : `안지름 ${s.id}mm, 둘레 ${s.around}mm`}{runs.length > 1 ? `. ${runs.length}번 잰 값의 가운데` : ''}</span>
-          {demo ? null : <button type="button" className="linkish" aria-disabled={kept === now} onClick={() => { if (kept === now) return; if (addRing({ id, ho: s.ho, finger, ring: ring?.id, at: runs.at(-1).at })) { setKept(now); onSaved(); toast('이 폰에 저장했어요'); } else toast('이 브라우저에는 저장할 수 없어요'); }}>{kept === now ? '저장했어요' : kept ? '바꾼 대로 저장' : '이 폰에 저장'}</button>}
+          {demo ? null : <button type="button" className="linkish" aria-disabled={kept === now} onClick={() => { if (kept === now) return; if (addRing({ id, ho: s.ho, finger, ring: ring?.id, at: runs.at(-1).at })) { setPick(ring?.id ?? null); setKept(`${ring?.id} ${finger} ${id}`); onSaved(); toast('이 폰에 저장했어요'); } else toast('이 브라우저에는 저장할 수 없어요'); }}>{kept === now ? '저장했어요' : kept ? '바꾼 대로 저장' : '이 폰에 저장'}</button>}
         </p>
         {!demo && runs.length > 1 && spread > 0.4 ? <p className="r-warn">잴 때마다 {spread.toFixed(1)}mm 차이가 났어요. 반지 바로 위에서 내려다보고 한 번 더 재세요.</p> : null}
         <h3 id="od-h" className="od-h">살 반지를 고르세요.</h3>
@@ -149,7 +149,7 @@ function Result({ runs, api, ai, onAi, onAgain, isSaved, onSaved, toast, day, on
         </div>
         <p className="od-fix" aria-live="polite" dangerouslySetInnerHTML={{ __html: resizeLine(ring) }} />
         <p className="od-src" dangerouslySetInnerHTML={{ __html: ringSource(ring, data, by) }} />
-        <StoreAsk id="od-next" s={s} ring={ring} finger={finger} demo={!!demo} first={demo ? <button type="button" className="btn" onClick={onAgain}>진짜 반지 재기</button> : null} end={demo ? <button type="button" className="linkish" onClick={() => shareLink(shareTry, toast)}>친구도 맞혀 보기</button> : null} />
+        <StoreAsk id="od-next" s={s} ring={ring} finger={finger} demo={!!demo} first={demo ? <button type="button" className="btn" onClick={onAgain}>진짜 반지 재기</button> : null} end={demo ? <button type="button" className="linkish" onClick={() => shareLink(shareSame(sizesOf(demo).ho), toast)}>친구도 맞혀 보기</button> : null} />
         <AskedAI id="od-ai" label="AI 하나의 답만 골라 보기" data={data} ai={ai} onAi={onAi} />
       </section>
       <section className="r-sec r-before" aria-labelledby="bf-h">
@@ -234,7 +234,7 @@ export default function Ring() {
   const [pick, setPick] = useState(START_HO); // 재기 전에 밀어 보는 호수
   const [dating, setDating] = useState(false); // 재기 전에 기념일 칸을 열었나
   const [look, setLook] = useState(null); // 저장한 호수 중 숫자를 펼쳐 본 것
-  const [ai, setAi] = useState(''); // 이미 물어본 AI. 재기 전에 고르면 결과까지 이어진다
+  const [ai, setAi] = useState(''); // 이미 물어본 AI. 결과에서만 고르고, 다시 재도 이어진다. 고르는 칸이 없는 첫 화면은 늘 모든 AI로
   const moved = useRef(false); // 재는 화면을 한 번이라도 다시 열었나. ?demo=ring 주소는 처음 한 번만 시범을 연다
   useEffect(() => { if (round || wiped) moved.current = true; }, [round, wiped]);
   const last = runs.at(-1);
@@ -317,8 +317,8 @@ export default function Ring() {
       <ul className="r-saved">{mine.rings.map((r) => <li key={r.at}><button type="button" className="num" aria-expanded={look === r.at} aria-controls="kept-nums" onClick={() => setLook(look === r.at ? null : r.at)}>{sizesOf(r.id).ho}호</button><span>{FINGERS[r.finger] && r.finger !== 'unknown' ? `${FINGERS[r.finger]} ` : ''}반지{ringName(r) ? `, ${ringName(r)}` : ''}, {shortDate(kstDay(r.at))}에 잼</span></li>)}</ul>
       <div id="kept-nums" className="r-kept">{lookRing ? <div dangerouslySetInnerHTML={{ __html: orderBlock(sizesOf(lookRing.id), api.data, '', 'kept') }} /> : null}</div>
       {!runs.length && askRing ? <StoreAsk key={askKept.at} id="keep-next" s={sizesOf(askKept.id)} ring={askRing} finger={askKept.finger} label={`${askRing.name} 문의 글 복사`} /> : null}
-      {mine.rings.length && api.data?.rings ? <p className="r-note" dangerouslySetInnerHTML={{ __html: `${keptLine(mine.rings[0], api.data) || weekLine(s, api.data)} ${pairSource(api.data)}` }} /> : null}
-      {mine.rings.length ? <div className="r-says" dangerouslySetInnerHTML={{ __html: saysBlock({ id: mine.rings[0].ring }, api.data) }} /> : null}
+      {mine.rings.length && api.data?.rings ? <p className="r-note" dangerouslySetInnerHTML={{ __html: `${keptLine(askKept, api.data) || weekLine(s, api.data)} ${pairSource(api.data)}` }} /> : null}
+      {mine.rings.length ? <div className="r-says" dangerouslySetInnerHTML={{ __html: saysBlock({ id: askKept.ring }, api.data) }} /> : null}
       <p className="r-note">{mine.rings.length ? '호수를 누르면 반지마다 몇인지 보여요. ' : ''}이 폰에만 있어요. 오래 안 열면 브라우저가 지울 수 있으니 숫자를 따로 적어 두세요. <button type="button" className="linkish" onClick={() => { clearRings(); setPick(START_HO); setMine((m) => ({ ...m, rings: [], day: null })); dropAsks(); if (runs.length) drop(); else setTimeout(() => document.getElementById('sz-h')?.focus(), 60); }}>{mine.asks.length ? '부탁한 링크까지 모두 지우기' : '모두 지우기'}</button></p>
     </section>
   ) : null;
@@ -333,7 +333,7 @@ export default function Ring() {
           <p className="r-sub num" data-slot="both" dangerouslySetInnerHTML={{ __html: pairLine(api.data) }} />
           <h3 className="r-h3">호수를 이미 안다면, 밀어서 바꿔 보세요.</h3>
           <div className="r-pick"><label htmlFor="ho-pick" className="num"><b>{keptId ? '저장한 ' : ''}{s.ho}호라면</b> <span>안지름 {s.id}mm</span></label><input id="ho-pick" type="range" min={HO_PAGES[0]} max={HO_PAGES.at(-1)} step="1" value={pick} aria-valuetext={`${pick}호`} onChange={(e) => setPick(Number(e.target.value))} /><p className="num" aria-hidden="true"><span>{HO_PAGES[0]}호</span><span>{HO_PAGES.at(-1)}호</span></p></div>
-          <div data-slot="order" dangerouslySetInnerHTML={{ __html: orderBlock(s, api.data, ai, 'first') }} />
+          <div data-slot="order" dangerouslySetInnerHTML={{ __html: orderBlock(s, api.data, '', 'first') }} />
           {/* 저장한 호수는 그때 잰 안지름으로 낸 숫자다. /ring/{호수}의 대표값과 하나 다를 수 있어 여기서 편다 */}
           {keptId ? <details className="sz-more"><summary>눈금자와 다른 브랜드 보기</summary><div dangerouslySetInnerHTML={{ __html: sizesBlock(s, api.data) }} /></details> : <p className="r-note"><a href={`/ring/${HO_PAGES.includes(s.ho) ? s.ho : START_HO}`}>{s.ho}호를 눈금자와 다른 브랜드로 보기</a></p>}
           <div data-slot="word" dangerouslySetInnerHTML={{ __html: wordBlock(api.data) }} />

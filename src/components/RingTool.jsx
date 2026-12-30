@@ -99,7 +99,8 @@ export default function RingTool({ children, foot = null, doneLabel = '결과 �
     if (v) { setScale(v); setFitted(true); }
     else if (!window.matchMedia('(pointer: coarse)').matches) setScale(96 / 25.4); // 컴퓨터 화면의 어림값
     if (!v && !intro && cardFirst) setMode('card');
-    if (autoDemo && new URLSearchParams(window.location.search).get('demo') === 'ring') { setDemo(sampleRing()); setMode('measure'); }
+    const q = new URLSearchParams(window.location.search);
+    if (autoDemo && q.get('demo') === 'ring') { setDemo(sampleRing(Math.random, q.get('r') ?? '')); setMode('measure'); }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // 두 손가락으로 벌려 확대하면 빛이 실제보다 커 보인다. 되돌릴 때까지 재지 않는다
   const [zoomed, setZoomed] = useState(false);

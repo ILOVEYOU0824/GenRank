@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { BRANDS, BULGARI, HO_PAGES, MAX_MM, MIN_MM, RULER_MM, TIFFANY, cartierSpan, growBy, idOfHo, memoText, middle, okPxPerMm, refit, rulerOf, sampleRing, scaleAt, sizesOf, tiffanySpan } from '../lib/ring.js';
-import { wordBlock, brandNums, brandPageBlock, askedAIs, freshLine, heroLine, keptLine, missLine, orderBlock, orderNote, orderRings, priceUrl, ringSource, rowSaid, saidHead, saysBlock, shareQuatre, shareTry, quatreBlock, quatreFixTitle, mixedLine, pairLine, questionBlock, pairBlock, rulerBlock, sizesBlock, tableGaps, talkBlock, talkTitle, weekLine, wordLine } from '../lib/ring-html.js';
+import { wordBlock, brandNums, brandPageBlock, askedAIs, freshLine, heroLine, keptLine, missLine, orderBlock, orderNote, orderRings, priceUrl, ringSource, rowSaid, saidHead, saysBlock, shareQuatre, shareSame, shareTry, quatreBlock, quatreFixTitle, mixedLine, pairLine, questionBlock, pairBlock, rulerBlock, sizesBlock, tableGaps, talkBlock, talkTitle, weekLine, wordLine } from '../lib/ring-html.js';
 import { RING_FACTS } from '../lib/ring-facts.js';
 import { readAnswer, readFix, readPair } from '../lib/ring-answers.js';
 import { buildUrl } from '../lib/genrank.js';
@@ -548,6 +548,9 @@ test('문의 글: 고른 반지와 숫자가 들어가고, 시범으로 잰 값�
   const sent = shareQuatre(null);
   assert.ok(sent.shareText.includes(`${RING_FACTS.pair.answers}편 중 ${RING_FACTS.rings.quatre}편`) && sent.shareText.includes('출처: GenRank.com, 2026년 12월'));
   for (const x of [sent, shareTry]) assert.ok(!/\d+호|mm/.test(x.shareText));
+  // 보낸 시범 반지와 같은 크기가 열리고, 주소에 정답이 숫자로 보이지 않는다
+  for (let ho = 8; ho <= 16; ho++) { const r = new URL(shareSame(ho).path, 'https://x.kr').searchParams.get('r'); assert.equal(sampleRing(() => 0.5, r).ho, ho); assert.ok(sampleRing(() => 0.5, r).options.includes(ho) && !/\d/.test(r)); }
+  for (const bad of ['', 'j', '12', 'ab']) assert.ok(sampleRing(() => 0, bad).ho === 8);
 });
 
 test('첫 화면의 이번 주 한 줄과 저장한 반지: 조사와 링크, 데이터가 없을 때', () => {

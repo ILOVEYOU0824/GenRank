@@ -95,7 +95,7 @@ GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작. 마감 2027-0
 - 저장한 호수의 숫자는 늘 그때 잰 안지름으로 낸다(keptId, #kept-nums). 호수의 대표값(idOfHo)으로 다시 계산하면 같은 호수라도 브랜드 숫자가 하나 어긋날 수 있어 `/ring/N`으로 보내지 않는다
 - 시범 반지(sampleRing, lib/ring.js): 할 때마다 8~16호 중 하나. 재기 전에 보기 넷에서 눈으로 맞혀 보고(RingTool quiz, 첫 화면만), 결과에서 눈·잰 값·정답을 견준다. 첫 화면 그림에 14호가 적혀 있으니 크기를 고정하지 않는다. 진짜 반지와 부탁 화면에는 넣지 않는다
 - 컴퓨터(넓은 화면 + 마우스)에서는 시범 반지 단추를 빨갛게 앞세운다(ring.css의 .rt-two). 편수 옆에는 그 편수를 센 기간만 적는다(orderNote의 span)
-- 친구에게 보내기: 시범 결과(shareTry)와 콰트로 사실(shareQuatre, `/ring/boucheron`). 보내는 글에 잰 호수를 넣지 않는다
+- 친구에게 보내기: 시범 결과(shareSame: 같은 크기의 시범 반지가 열린다. 정답은 주소에 글자 하나로만)와 콰트로 사실(shareQuatre, `/ring/boucheron`). 보내는 글에 잰 호수를 넣지 않는다
 - 주소: `/ring/{5~25}` 호수별, `/ring/{cartier|tiffany|bulgari|boucheron}` 브랜드별(brandPageBlock). 새 주소는 lib/meta.js·first-html.js·sitemap·App.jsx를 같이 고친다
 - 질문 셋의 합계(lib/ring-facts.js)와 docs/ring-answers.md는 `node scripts/ring-answers.mjs`가 만든다(질문 셋: 주얼리 선물, 커플링, 웨딩 밴드). 세는 규칙은 그 답들을 보며 맞춘 것이라 '검증된 정확도'라고 쓰지 않는다
 - 부탁 링크: lib/ask.js(D1 ring_asks, 30일). 지우는 단추는 서버의 값까지 지운다(removeAsk, 부탁한 사람만). 목록에서만 빼면 주소를 다시 열었을 때 호수가 보인다. 결과에 언제까지 보이는지와 저장 단추를 둔다. 저장이 막힌 브라우저에서 친구는 보낼 수 있고(visitToken), 만드는 것은 막는다. 잘린 주소의 미리보기도 중립. 미리보기·제목에 반지라는 말을 넣지 않는다. 숫자는 부탁한 사람과 잰 사람에게만
