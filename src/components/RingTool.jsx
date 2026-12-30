@@ -77,7 +77,7 @@ function Range({ id, label, value, min, max, step, onChange, text }) {
   );
 }
 
-export default function RingTool({ children, doneLabel = '결과 보기', onDone, onHide, busy = false, autoDemo = false, startDemo = false, intro = false, startLabel = '반지 재기', cardFirst = false, quiz = false, onFit = null, fitWith = 'card' }) {
+export default function RingTool({ children, foot = null, doneLabel = '결과 보기', onDone, onHide, busy = false, autoDemo = false, startDemo = false, intro = false, startLabel = '반지 재기', cardFirst = false, quiz = false, onFit = null, fitWith = 'card' }) {
   const [scale, setScale] = useState(guessPxPerMm()); // 화면 1mm가 몇 px인지
   const [fitted, setFitted] = useState(false);
   const [mode, setMode] = useState(onFit ? fitWith : intro ? 'intro' : 'measure'); // intro | card | coin | measure
@@ -198,6 +198,7 @@ export default function RingTool({ children, doneLabel = '결과 보기', onDone
           <button type="button" className="btn" onClick={() => (cardFirst && !fitted ? openFit('card') : setMode('measure'))}>{startLabel}</button>
           <button type="button" className="linkish rt-try" onClick={() => { setDemo(sampleRing()); setMode('measure'); }}>{quiz ? '시범 반지, 몇 호인지 맞혀 보기' : '시범 반지로 해 보기'}</button>
         </div>
+        {foot}
         <div className="rt-photo">
           <img src="/img/phone-fit.webp" width="890" height="1030" fetchPriority="high" alt="폰 화면의 밝은 원 위에 금반지를 올린 모습. 원이 반지 안쪽을 꽉 채우자 화면에 14호라고 나온다" />
           <img className="rt-gap" src="/img/phone-gap.webp" width="890" height="1030" alt="" fetchPriority="high" />

@@ -3,7 +3,7 @@ import { focusOn, postJSON, roomToken, useApi, shortDate } from '../lib.js';
 import { BRANDS, FINGERS, HO_PAGES, START_MM, fingerNote, idOfHo, memoText, middle, refit, scaleAt, sizesOf } from '../../lib/ring.js';
 import { askText, ringsFor } from '../../lib/ring-lines.js';
 import { LEAD_DAYS, remindDate } from '../../lib/remind.js';
-import { brandNums, brandPageBlock, daysBlock, freshLine, heroLine, keptLine, missLine, orderBlock, askedAIs, orderNote, orderRings, pairSource, priceUrl, quatreBlock, quatreGapTitle, quatreSource, questionBlock, questionTitle, resizeLine, ringFigure, ringSource, saidCells, saidHead, saysBlock, shareQuatre, shareTry, sizesBlock, storesBlock, tableGaps, talkBlock, talkTitle, weekLine, wordLine } from '../../lib/ring-html.js';
+import { brandNums, brandPageBlock, daysBlock, freshLine, heroLine, keptLine, missLine, mixedLine, orderBlock, askedAIs, orderNote, orderRings, pairSource, priceUrl, quatreBlock, quatreFixTitle, quatreSource, questionBlock, questionTitle, resizeLine, ringFigure, ringSource, saidCells, saidHead, saysBlock, shareQuatre, shareTry, sizesBlock, storeUrl, storesBlock, tableGaps, talkBlock, talkTitle, weekLine } from '../../lib/ring-html.js';
 import { ringDays } from '../../lib/dates.js';
 import { weekLabel } from '../../lib/ko.js';
 import { RING_FACTS } from '../../lib/ring-facts.js';
@@ -85,10 +85,17 @@ function Result({ runs, api, ai, onAi, onAgain, isSaved, onSaved, toast, day }) 
   // 살 반지. 아래 단추 둘이 이 반지로 움직인다. 시범에서는 사고 나면 못 고치는 콰트로를 먼저 보여 준다
   const ring = rings.find((r) => r.id === pick) ?? (demo && rings.find((r) => r.id === 'quatre')) ?? rings[0];
   const [finger, setFinger] = useState(null); // 고르기 전에는 넘겨짚지 않는다
+  const [sent, setSent] = useState(''); // 복사한 문의 글. 다음에 할 일(매장 찾기)을 단추 아래에 잇는다
   const [last, setKept] = useState(null); // 저장한 반지와 손가락. 저장한 뒤에 바꾸면 다시 저장할 수 있다
   const kept = isSaved ? last : null; // '모두 지우기'를 누르면 다시 저장할 수 있다
   const now = `${ring?.id} ${finger}`;
   const spread = Math.max(...runs.map((r) => r.mm)) - Math.min(...runs.map((r) => r.mm));
+  const ask = askText(s, ring, { finger: !finger || finger === 'unknown' ? '' : FINGERS[finger] });
+  async function copyAsk() {
+    try { await navigator.clipboard.writeText(ask); } catch { window.prompt('아래 글을 복사해 주세요', ask); }
+    setSent(ask);
+    requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('od-next')?.scrollIntoView({ block: 'nearest' })));
+  }
   async function copy(text) {
     try { await navigator.clipboard.writeText(text); toast('복사했어요. 문의할 때 붙여 넣으세요'); } catch { window.prompt('아래 글을 복사해 주세요', text); }
   }
@@ -118,9 +125,10 @@ function Result({ runs, api, ai, onAi, onAgain, isSaved, onSaved, toast, day }) 
           {demo ? <button type="button" className="btn" onClick={onAgain}>진짜 반지 재기</button> : null}
           {demo
             ? <button type="button" className="btn ghost" onClick={() => shareLink(shareTry, toast)}>친구도 맞혀 보기</button>
-            : <button type="button" className="btn" onClick={() => copy(askText(s, ring, { finger: !finger || finger === 'unknown' ? '' : FINGERS[finger] }))}>매장 문의 글 복사</button>}
+            : <button type="button" className="btn" onClick={copyAsk}>매장 문의 글 복사</button>}
           {demo ? null : <a className="btn ghost" href={priceUrl(ring)} target="_blank" rel="noopener" aria-label={`${ring.name} ${ring.num} 가격 보기`}>가격 보기</a>}
         </div>
+        <div id="od-next" className="od-next" role="status">{sent && sent === ask ? <><p><b>문의 글을 복사했어요.</b> 매장 채팅이나 문자에 붙여 넣으세요.</p><blockquote>{sent}</blockquote><a className="btn ghost" href={storeUrl(ring.table)} target="_blank" rel="noopener">{BRANDS[ring.table]} 매장 찾기</a></> : null}</div>
         <AskedAI id="od-ai" label="물어본 AI만 보기" data={data} ai={ai} onAi={onAi} />
       </section>
       <section className="r-sec r-before" aria-labelledby="bf-h">
@@ -262,22 +270,22 @@ export default function Ring() {
   // 이 호수면 반지마다 몇인지. 재기 전에는 첫 장면 바로 아래에서 밀어 보고, 잰 뒤에는 결과 아래에서 눈금자로 본다
   const sizes = (
     <section className="r-sec" aria-labelledby="sz-h">
-      <h2 id="sz-h" className="sec-title" tabIndex={-1}>{measured ? `${s.ho}호 반지, 브랜드마다 숫자가 달라요.` : `${keptId ? '저장한 ' : ''}${s.ho}호라면, AI가 말한 반지는 이 숫자예요.`}</h2>
+      <h2 id="sz-h" className="sec-title" tabIndex={-1}>{measured ? `${s.ho}호 반지, 브랜드마다 숫자가 달라요.` : '같은 손가락인데, 반지마다 숫자가 달라요.'}</h2>
       {measured ? <p className="r-sub">빨간 줄에 걸린 숫자가 그 브랜드에서 부르는 사이즈예요.</p> : (
         <>
-          <p className="r-sub">호수를 밀어 보세요. 같은 까르띠에라도 러브와 트리니티는 숫자가 2~3 달라요.</p>
-          <div className="r-pick"><label htmlFor="ho-pick" className="sr-only">호수</label><input id="ho-pick" type="range" min={HO_PAGES[0]} max={HO_PAGES.at(-1)} step="1" value={pick} aria-valuetext={`${pick}호`} onChange={(e) => setPick(Number(e.target.value))} /><p className="num" aria-hidden="true"><span>{HO_PAGES[0]}호</span><span>{HO_PAGES.at(-1)}호</span></p></div>
+          <p className="r-sub num" data-slot="mixed" dangerouslySetInnerHTML={{ __html: mixedLine(api.data) }} />
+          <div className="r-pick"><label htmlFor="ho-pick" className="num"><b>{keptId ? '저장한 ' : ''}{s.ho}호라면</b> 밀어서 바꿔 보세요</label><input id="ho-pick" type="range" min={HO_PAGES[0]} max={HO_PAGES.at(-1)} step="1" value={pick} aria-valuetext={`${pick}호`} onChange={(e) => setPick(Number(e.target.value))} /><p className="num" aria-hidden="true"><span>{HO_PAGES[0]}호</span><span>{HO_PAGES.at(-1)}호</span></p></div>
           <div data-slot="order" dangerouslySetInnerHTML={{ __html: orderBlock(s, api.data, ai, 'first') }} />
           <AskedAI id="ho-ai" label="물어본 AI만 보기" data={api.data} ai={ai} onAi={setAi} />
           <p className="r-fresh" data-slot="fresh" dangerouslySetInnerHTML={{ __html: freshLine(api.data) }} />
-          <p className="r-fresh" data-slot="word" dangerouslySetInnerHTML={{ __html: wordLine(api.data) }} />
+          <p className="r-note"><a href={`/ring/${HO_PAGES.includes(s.ho) ? s.ho : START_HO}`}>{s.ho}호를 눈금자와 다른 브랜드로 보기</a></p>
         </>
       )}
       <DataNote api={api} />
-      {/* 재기 전에는 접어 둔다: 첫 화면은 재기와 사실 하나, 바꿔 보는 호수만 */}
-      <details className="sz-more sz-all" key={measured ? 'open' : 'shut'} open={measured}><summary>눈금자와 다른 브랜드 보기</summary><div data-slot="sizes" dangerouslySetInnerHTML={{ __html: sizesBlock(s, api.data) }} />
+      {/* 재기 전에는 싣지 않는다: 첫 화면은 재기와 사실, 바꿔 보는 호수만. 눈금자는 /ring/{호수}에 있다 */}
+      {measured ? <details className="sz-more sz-all" open><summary>눈금자와 다른 브랜드 보기</summary><div dangerouslySetInnerHTML={{ __html: sizesBlock(s, api.data) }} />
       <details className="sz-more r-nums"><summary>5호부터 25호까지 따로 보기</summary><ul>{HO_PAGES.map((n) => <li key={n}><a href={`/ring/${n}`}>{n}호</a></li>)}</ul></details>
-      <p className="sz-foot">공식 표끼리도 호수가 달라요. 둘레 {GAP.mm}mm를 불가리 표는 {GAP.bulgari}호, 티파니 표는 {GAP.tiffany}호로 적어요. 불가리는 손가락, 티파니는 반지 안쪽을 잰 둘레예요. 여기서는 반지 안쪽을 재니, 불가리와 까르띠에는 한 호쯤 다를 수 있어요.</p></details>
+      <p className="sz-foot">공식 표끼리도 호수가 달라요. 둘레 {GAP.mm}mm를 불가리 표는 {GAP.bulgari}호, 티파니 표는 {GAP.tiffany}호로 적어요. 불가리는 손가락, 티파니는 반지 안쪽을 잰 둘레예요. 여기서는 반지 안쪽을 재니, 불가리와 까르띠에는 한 호쯤 다를 수 있어요.</p></details> : null}
     </section>
   );
 
@@ -302,10 +310,10 @@ export default function Ring() {
   return (
     <>
       <section className="r-hero screen" aria-label="반지 재기">
-        <RingTool key={`${wiped}-${round}`} quiz intro={round === 0} autoDemo={round === 0} startDemo={tryDemo && !fix} onFit={fix ? fixed : null} fitWith={fix || 'card'} onDone={done} onHide={() => setCover(true)}>
+        <RingTool key={`${wiped}-${round}`} quiz intro={round === 0} autoDemo={round === 0} startDemo={tryDemo && !fix} onFit={fix ? fixed : null} fitWith={fix || 'card'} onDone={done} onHide={() => setCover(true)} foot={runs.length || mine.rings.length || mine.day ? null : <p className="rt-src num" data-slot="hero-src" dangerouslySetInnerHTML={{ __html: quatreSource(api.data) }} />}>
           <div className="rt-copy" id="rt-copy" tabIndex={-1}>
             <h1>상대 몰래, 반지 호수 재기.</h1>
-            {rough ? <p>{sizesOf(middle(runs.map((r) => r.mm))).ho}호쯤으로 잰 값이 남아 있어요. <a href="#result">바로잡기</a></p> : last && !last.demo ? <p>{s.ho}호로 잰 값이 남아 있어요. <a href="#result">다시 보기</a> <button type="button" className="linkish" onClick={drop}>지우기</button></p> : mine.rings.length ? <p>지난번에 잰 {sizesOf(mine.rings[0].id).ho}호가 있어요.{mine.day ? ` 우리 기념일까지 ${daysLeft(mine.day)}일 남았어요.` : ''} <a href="#keep">다시 보기</a></p> : mine.day ? <p>우리 기념일까지 {daysLeft(mine.day)}일 남았어요. 반지가 보이면 지금 재세요.</p> : <><p className="num" data-slot="hero" dangerouslySetInnerHTML={{ __html: heroLine(api.data) }} /><p className="rt-src num" data-slot="hero-src" dangerouslySetInnerHTML={{ __html: quatreSource(api.data) }} /></>}
+            {rough ? <p>{sizesOf(middle(runs.map((r) => r.mm))).ho}호쯤으로 잰 값이 남아 있어요. <a href="#result">바로잡기</a></p> : last && !last.demo ? <p>{s.ho}호로 잰 값이 남아 있어요. <a href="#result">다시 보기</a> <button type="button" className="linkish" onClick={drop}>지우기</button></p> : mine.rings.length ? <p>지난번에 잰 {sizesOf(mine.rings[0].id).ho}호가 있어요.{mine.day ? ` 우리 기념일까지 ${daysLeft(mine.day)}일 남았어요.` : ''} <a href="#keep">다시 보기</a></p> : mine.day ? <p>우리 기념일까지 {daysLeft(mine.day)}일 남았어요. 반지가 보이면 지금 재세요.</p> : <><p className="num" data-slot="hero" dangerouslySetInnerHTML={{ __html: heroLine(api.data) }} /></>}
           </div>
         </RingTool>
         <figure className="r-qr"><img src="/img/qr.svg" width="132" height="132" alt="이 주소를 폰으로 여는 QR 코드" loading="lazy" /><figcaption>진짜 반지는 폰으로 열어 재세요.</figcaption></figure>
@@ -326,7 +334,7 @@ export default function Ring() {
           <ul>
             <li><div><b>화면 크기</b><span>{tuned ? '맞춰 뒀어요. 바로 재면 돼요.' : '폰마다 달라서 한 번만 맞추면 돼요.'}</span></div><button type="button" className="btn ghost" onClick={() => openFix()}>{tuned ? '다시 맞추기' : '카드로 맞추기'}</button></li>
             <li><div><b>누가 오면</b><span>재다가 가리기를 누르면 장보기 메모로 바뀌어요. 완료를 누르면 돌아와요.</span></div><button type="button" className="btn ghost" onClick={() => setCover(true)}>메모 보기</button></li>
-            <li><div><b>잰 뒤에는</b><span>줄 날을 적어 두세요. 네 주 전에 알려 주는 캘린더 알림을 만들 수 있어요.</span></div></li>
+            <li><div><b>다시 열면</b><span>저장한 호수, 기념일까지 남은 날, 그 반지를 이번 주 AI가 몇 편에서 말했는지부터 보여요. 네 주 전에 알려 주는 캘린더 알림도 만들 수 있어요.</span></div></li>
           </ul>
         </section>
       )}
@@ -335,7 +343,7 @@ export default function Ring() {
 
       <section className="r-tile r-pair" aria-labelledby="qt-h">
         <div className="r-pair-t">
-          <h2 id="qt-h" className="sec-title" data-slot="quatre-h">{quatreGapTitle(api.data)}</h2>
+          <h2 id="qt-h" className="sec-title" data-slot="quatre-h">{quatreFixTitle(api.data)}</h2>
           <div data-slot="quatre" dangerouslySetInnerHTML={{ __html: quatreBlock(api.data, true) }} />
           <button type="button" className="btn ghost r-send" onClick={() => shareLink(shareQuatre(api.data), toast)}>커플링 고르는 친구에게 보내기</button>
         </div>

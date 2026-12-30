@@ -59,6 +59,8 @@ export default function How() {
           <tr><td>알아낼 길을 말함(끼던 반지 참고, 지인에게 묻기)</td><td>{F.how}편</td></tr>
           <tr><td>안지름을 재는 방법을 말함</td><td>{F.measure}편</td></tr>
           <tr><td colSpan={2}><b>{pairQuestionUrls.map((q, i) => <span key={q.slug}>{i ? ', ' : ''}<a href={q.url} target="_blank" rel="noopener">{q.text}</a></span>)} 답 {F.pair.answers}편</b></td></tr>
+          <tr><td>공식 사이즈표를 확인한 반지를 둘 이상 말함</td><td>{F.pair.multi}편</td></tr>
+          <tr><td>그중 같은 손가락(11호)인데 반지마다 숫자가 다름. 티파니처럼 단위가 다른 것도 셈</td><td>{F.pair.mixed}편</td></tr>
           <tr><td>부쉐론 콰트로를 말함</td><td>{F.rings.quatre}편</td></tr>
           <tr><td>콰트로의 사이즈를 고칠 수 없거나 어렵다고 말함</td><td>{F.pair.fix}편</td></tr>
           <tr><td>까르띠에 러브와 트리니티를 함께 말함</td><td>{F.pair.both}편</td></tr>
