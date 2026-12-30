@@ -10,6 +10,8 @@ import { LogoRing } from './icons.jsx';
 
 function NotFound() {
   useEffect(() => { document.title = window.location.pathname.startsWith('/ask') ? '잠깐 도와줘' : '없는 페이지 | 빼 둔 반지'; }, []);
+  // 부탁 링크가 메신저에서 잘려 온 사람에게는 무엇을 하면 되는지 알린다. 무엇을 재는지는 적지 않는다
+  if (window.location.pathname.startsWith('/ask')) return <section className="oops page-oops" role="alert"><h1>링크가 잘렸어요.</h1><p>받은 메시지의 링크를 다시 누르거나, 보낸 사람에게 링크를 다시 받아 주세요.</p></section>;
   return (
     <section className="oops page-oops" role="alert">
       <h1>찾는 페이지가 없어요.</h1>
