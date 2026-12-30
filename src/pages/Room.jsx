@@ -1,6 +1,6 @@
 // 함께 고르는 선물 방: /room/:id
 // 방 정보는 /api/room (D1), 브랜드 목록·겹침 위험도는 /api/picks/{key} (저장된 GenRank.com 응답)
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ApiError, focusOn, getJSON, postJSON, roomToken, visitToken, savedNick, saveNick, saveRoom, usePicks, useManyPicks, RISK_TEXT, eul, shortDate } from '../lib.js';
 import { CATALOG, GROUPS, catalogEntry, genrankCategoryUrl } from '../../lib/catalog.js';
 import { ShareBar, useToast } from '../components/Share.jsx';
@@ -13,15 +13,17 @@ const BY_GROUP = GROUPS.map((g) => ({ ...g, items: CATALOG.filter((c) => c.group
 
 function useRoom(id, token) {
   const [st, setSt] = useState({ status: 'loading', room: null, error: null });
+  const seq = useRef(0); // 늦게 도착한 옛 응답이 방금 고른 것을 덮지 않게
   const load = useCallback(async (quiet = false) => {
+    const n = ++seq.current;
     if (!quiet) setSt((s) => ({ ...s, status: s.room ? 'done' : 'loading' }));
     try {
       const res = await fetch(`/api/room/${id}`, { headers: { Accept: 'application/json', ...(token ? { 'X-Room-Token': token } : {}) }, cache: 'no-store' });
       const body = await res.json().catch(() => null);
       if (!res.ok) throw new ApiError(body?.code ?? 'HTTP', body?.error ?? '방을 불러오지 못했어요');
-      setSt({ status: 'done', room: body, error: null });
+      if (n === seq.current) setSt({ status: 'done', room: body, error: null });
     } catch (e) {
-      setSt((s) => (s.room && quiet ? s : { status: 'error', room: null, error: e }));
+      if (n === seq.current) setSt((s) => (s.room && quiet && e.code !== 'ROOM_GONE' ? s : { status: 'error', room: null, error: e }));
     }
   }, [id, token]);
   useEffect(() => {
@@ -31,7 +33,7 @@ function useRoom(id, token) {
     document.addEventListener('visibilitychange', on);
     return () => { clearInterval(t); document.removeEventListener('visibilitychange', on); };
   }, [load]);
-  return [st, setSt, load];
+  return [st, (v) => { seq.current += 1; setSt(v); }, load];
 }
 
 /** 서버의 시각(UTC)을 한국 날짜로 */

@@ -502,7 +502,7 @@ test('새 주 답을 세어 합계에 더한다. 같은 주를 두 번 세지 �
   assert.deepEqual(asked, [3]);
   assert.deepEqual([got.facts.answers, got.facts.need, got.facts.pair.answers, got.facts.pair.both, got.facts.to], [RING_FACTS.answers + 1, RING_FACTS.need + 1, RING_FACTS.pair.answers + 2, RING_FACTS.pair.both + 1, week]);
   assert.ok(talkTitle(got).includes(`${RING_FACTS.answers + 1}편 중`));
-  assert.equal(talkTitle({ facts: { ...RING_FACTS, answers: 70, away: 1 } }), 'AI 답 70편 중 1편은 사이즈를 말하며 반지 대신 다른 주얼리를 권했어요.');
+  assert.equal(talkTitle({ facts: { ...RING_FACTS, answers: 70, away: 1 } }), 'AI 답 70편 중 1편은 사이즈 이야기를 하며 반지 대신 다른 주얼리를 권했어요.');
 });
 
 test('주소마다 공유 그림이 다르고 파일이 있다', () => {
@@ -677,4 +677,10 @@ test('부탁 링크는 30일 안의 것을 모두 기억한다(목록에서 빠�
   ids.forEach(addAsk);
   assert.deepEqual(myAsks().map((a) => a.id), [...ids].reverse());
   delete globalThis.localStorage;
+});
+
+test('질문 화면: 옮긴 문장이 없어도 반지를 말한 답은 이름이 없는 답으로 적지 않는다', () => {
+  const h = questionBlock({ slug: 'fashion-jewelry-best-couple-ring', text: '커플링', from: '2026-11-08', to: '2026-11-08', weeks: [{ week: '2026-11-08', rows: [{ ai: '가', rings: ['love'] }, { ai: '나', rings: [] }] }] });
+  assert.match(h, /말한 반지만 적은 답: 가\(까르띠에 러브\)/);
+  assert.match(h, /이름이 없는 답: 나</);
 });

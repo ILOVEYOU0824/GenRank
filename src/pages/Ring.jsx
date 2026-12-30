@@ -240,7 +240,7 @@ export default function Ring() {
   const missed = isMissed(runs) && runs.at(-1).at !== peek;
   const measured = runs.length > 0 && !rough;
   useEffect(() => { if (last && !last.demo) { saveRough(rough ? runs : []); saveLast(rough ? [] : runs); } }, [runs]); // eslint-disable-line react-hooks/exhaustive-deps
-  const drop = () => { setPick(START_HO); saveRough([]); saveLast([]); setTry(false); setRuns([]); setRound(0); setWiped((n) => n + 1); window.scrollTo(0, 0); focusOn('rt-copy'); };
+  const drop = () => { setFix(false); setPick(START_HO); saveRough([]); saveLast([]); setTry(false); setRuns([]); setRound(0); setWiped((n) => n + 1); window.scrollTo(0, 0); focusOn('rt-copy'); };
   // 저장한 호수에 맞춰져 있는 동안은 그때 잰 안지름으로. 호수의 대표값으로 하면 저장한 숫자와 하나 어긋날 수 있다
   const keptId = mine.rings.length && sizesOf(mine.rings[0].id).ho === pick ? mine.rings[0].id : 0;
   const s = sizesOf(measured ? sizeOf(runs) : keptId || (pick === START_HO ? START_MM : idOfHo(pick)));

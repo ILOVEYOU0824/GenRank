@@ -13,6 +13,7 @@ test('몰림 숫자: AI 모두 / S-1곳 이상 / 브랜드 수', () => {
   const m = { surfaces: [{}, {}, {}], rows: [{ cells: cells(3) }, { cells: cells(3) }, { cells: cells(2) }, { cells: cells(1) }] };
   assert.deepEqual(concentration(m), { surfaces_total: 3, all_on: 2, most_on: 3, rows: 4 });
   assert.deepEqual([[3, 3, 1], [3, 2, 2]].map((x) => topLabels(x.map((n, i) => ({ all_on: n, label: '가나다'[i] })))), ['가, 나', '가']); // 같은 수면 함께 부른다
+  assert.equal(concentration({ ...m, rows: [...m.rows, { name: '식품안전나라', cells: m.surfaces.map((x) => ({ model_id: x.id ?? x.model_id ?? x, mentions: 1 })) }] }).rows, 4); // 상품이 아닌 이름은 세지 않는다
   assert.deepEqual(concentration(null), { surfaces_total: 0, all_on: 0, most_on: 0, rows: 0 });
 });
 
@@ -30,11 +31,11 @@ test('새 주가 덜 모였으면 다 모인 지난 결과를 보여 준다', as
   const kv = memoryKV(() => now);
   const fetch = fakeFetch({ responses: makeResponses() });
   const deps = { kv, apiKey: 'k', fetch, now };
-  await kv.putJSON('ov4:latest', { week: past });
-  await kv.putJSON(`ov4:${past}`, { available: true, week_start: past, kinds: [{ slug: 'x' }], waiting: [] });
+  await kv.putJSON('ov5:latest', { week: past });
+  await kv.putJSON(`ov5:${past}`, { available: true, week_start: past, kinds: [{ slug: 'x' }], waiting: [] });
   assert.deepEqual(await getOverview(deps).then((o) => [o.week_start, o.state]), [past, 'stale']);
   await getGroups(deps, CATALOG[0].key);
-  assert.equal(await kv.getJSON(`ov4:${WEEK}`), null, '덜 모인 결과를 저장해 새 결과를 막지 않는다');
+  assert.equal(await kv.getJSON(`ov5:${WEEK}`), null, '덜 모인 결과를 저장해 새 결과를 막지 않는다');
   for (const o of [await getOverview(deps), await getOverview(deps), await peekOverview(kv)]) assert.deepEqual([o.week_start, o.state], [past, 'stale']);
 });
 

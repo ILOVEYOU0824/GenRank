@@ -126,3 +126,13 @@ test('새 주에 지난 주 답이 오면 한 달 두지 않고 다음 날 다�
     assert.equal((await getInsights({ ...s.deps(), fetch: async () => { throw new TypeError('down'); } }, CAT)).available, true); // 다시 받지 못해도 가진 것은 보인다
   }
 });
+
+test('지난 주 답이 섞인 온전한 결과는, 다시 받다가 일부만 와도 지킨다', async () => {
+  const s = setup({ responses: { citations: undefined } });
+  const whole = { week: WEEK, questions: [{ slug: 'b', week_start: '2020-01-05' }], citations: { domains: [1] }, missing: [], complete: true, behind: true, fetched_at: MONDAY - 21 * 3600_000 };
+  await s.kv.putJSON(`ins1:${CAT}:${WEEK}`, whole);
+  const r = await getInsights(s.deps(), CAT);
+  assert.deepEqual([r.state, r.citations, r.fetched_at], ['fresh', whole.citations, MONDAY]);
+  assert.deepEqual((await s.kv.getJSON(`ins1:${CAT}:${WEEK}`)).citations, whole.citations);
+  assert.equal(await s.kv.getJSON(`lock:ins:${CAT}`), null);
+});

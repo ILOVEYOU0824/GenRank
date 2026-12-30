@@ -111,3 +111,9 @@ test('질문 결과를 못 받으면 쉬고, 다음 요청도 바로 다시 부�
   await assert.rejects(getLocal(s.deps(), 'seoul-gangnam'), (e) => e.status === 503);
   assert.equal(s.count('results'), 1);
 });
+
+test('다른 사람이 지역 목록을 받는 중이면 오류가 아니라 잠시 뒤 다시 묻게 한다', async () => {
+  const kv = memoryKV(() => MONDAY), fetch = fakeFetch({ responses: { ...makeResponses(), regions: REGIONS } });
+  await kv.putJSON('lock:reg', { until: MONDAY + 20_000 });
+  await assert.rejects(getLocal({ kv, apiKey: 'k', fetch, now: MONDAY }, 'seoul-gangnam'), { code: 'WARMING', status: 202 });
+});

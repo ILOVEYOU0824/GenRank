@@ -41,10 +41,10 @@ test('같은 사람이 계속 바꿔도 한 시간 횟수에 걸리고, 한 시�
   const pick = (i, now = T0) => pickBrand(deps({ now }), id, { brand_id: i % 2 ? 'a' : 'b', nick: '지수', token: tok('x') });
   for (let i = 0; i < ROOM_RULES.picksPerIpHour; i++) await pick(i);
   await assert.rejects(pick(1), { code: 'PICK_LIMIT', status: 429 });
-  assert.equal((await db.prepare('SELECT n FROM tries').first()).n, ROOM_RULES.picksPerIpHour);
+  assert.equal((await db.prepare("SELECT n FROM tries WHERE who LIKE 'pick|%'").first()).n, ROOM_RULES.picksPerIpHour);
   assert.equal((await pick(1, T0 + 3600_000)).picks.length, 1);
   await pick(0, T0 + 26 * 3600_000);
-  assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM tries').first()).n, 1); // 지난 날의 줄은 지운다
+  assert.equal((await db.prepare("SELECT COUNT(*) AS n FROM tries WHERE who LIKE 'pick|%'").first()).n, 1); // 지난 날의 줄은 지운다
 });
 
 test('본문 상한은 글자 수가 아니라 바이트로 센다', async () => {
@@ -55,6 +55,7 @@ test('본문 상한은 글자 수가 아니라 바이트로 센다', async () =>
 
 test('방 이름·별명 다듬기, 방 주소 모양', () => {
   assert.equal(cleanText('  민지\n생일 <b>파티</b>  ', 20), '민지 생일 b파티/b');
+  assert.equal(cleanText('\u200b\u3164\u202e', 10), ''); // 보이지 않는 글자만 적은 별명
   assert.equal(cleanText('가나다라마바사아자차카', 10), '가나다라마바사아자차');
   assert.equal(cleanText(42, 10), '');
   assert.match(newRoomId(), ROOM_ID);
@@ -140,4 +141,15 @@ test('방이 꽉 차면 새 사람은 못 고름', async () => {
   const { id } = await createRoom(deps(), { key: KEY });
   for (let i = 0; i < ROOM_RULES.maxPicks; i++) await pickBrand(deps({ ip: `10.0.0.${i}` }), id, { brand_id: `b${i}`, nick: `n${i}`, token: `tok${String(i).padStart(14, '0')}` });
   await assert.rejects(pickBrand(deps({ ip: '10.9.9.9' }), id, { brand_id: `b${ROOM_RULES.maxPicks}`, nick: 'late', token: tok('z') }), { code: 'ROOM_FULL' });
+});
+
+test('한꺼번에 여러 번 눌러도 방 만들기 한도와 정원을 넘지 않는다', async () => {
+  const { db, deps } = await setup();
+  const slow = { prepare: (q) => db.prepare(q), batch: async (l) => { const r = await db.batch(l); await new Promise((ok) => setTimeout(ok, 5)); return r; } };
+  const made = await Promise.allSettled(Array.from({ length: 20 }, () => createRoom({ ...deps(), db: slow }, { key: KEY })));
+  assert.equal(made.filter((r) => r.status === 'fulfilled').length, ROOM_RULES.roomsPerIpDay);
+  const { id } = made.find((r) => r.status === 'fulfilled').value;
+  await db.batch(Array.from({ length: ROOM_RULES.maxPicks - 1 }, (_, i) => db.prepare("INSERT INTO picks (room_id, cat_key, brand_id, brand_name, nick, token_hash, created_at, ip_hash) VALUES (?, ?, ?, 'x', 'n', ?, ?, 'h')").bind(id, KEY, `seed${i}`, `t${i}`, T0)));
+  const picked = await Promise.allSettled(['a', 'b'].map((b, i) => pickBrand({ ...deps({ ip: `10.1.1.${i}` }), db: slow }, id, { brand_id: b, nick: 'n', token: tok(b) })));
+  assert.deepEqual(picked.map((r) => r.reason?.code ?? 'ok').sort(), ['ROOM_FULL', 'ok']);
 });
