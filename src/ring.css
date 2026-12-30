@@ -65,11 +65,11 @@ html.back .rt-intro [data-slot="hero-src"] { display: none; }
 .rt-stage > * { grid-area: 1 / 1; }
 .rt-disc { border-radius: 50%; background: #f5f5f7; }
 .rt-demo { max-width: none; pointer-events: none; }
-.rt-fit .rt-stage { margin: 14px calc(-1 * var(--gutter)) 0; }
+.rt-fit .rt-stage { margin: 0 calc(-1 * var(--gutter)) 14px; }
 .rt-ref { background: #f5f5f7; }
-/* 세운 카드. 화면이 짧아도 눕힌 카드처럼 보이지 않게 아래는 흐려진다 */
-.rt-card { position: relative; align-self: start; -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); }
-.rt-card::before { content: ''; position: absolute; top: 34px; left: 50%; width: 38px; height: 46px; margin-left: -19px; border-radius: 8px; background: #d2d2d7; }
+/* 세운 카드의 아래쪽. 카드가 화면보다 길어도 아래 단추를 덮지 않고 제목 쪽으로 올라가게, 아래 끝을 그리고 위는 흐린다 */
+.rt-card { position: relative; align-self: end; -webkit-mask-image: linear-gradient(transparent, #000 40%); mask-image: linear-gradient(transparent, #000 40%); }
+.rt-card::before { content: ''; position: absolute; bottom: 34px; left: 50%; width: 38px; height: 46px; margin-left: -19px; border-radius: 8px; background: #d2d2d7; }
 .rt-coin { border-radius: 50%; }
 .rt-ctl { display: grid; gap: 10px; }
 /* 눈으로 맞혀 보는 동안에도 자리는 그대로 두어, 재기 시작할 때 반지가 움직이지 않게 */

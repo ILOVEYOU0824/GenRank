@@ -223,7 +223,7 @@ export default function RingTool({ children, foot = null, doneLabel = '결과 �
 
       <div className="rt-stage">
         {fitting
-          ? <div className={`rt-ref rt-${mode}`} style={mode === 'card' ? { width: ref * px, height: `min(${CARD_LONG_MM * px}px, 100%)`, borderRadius: `${3.2 * px}px ${3.2 * px}px 0 0` } : { width: ref * px, height: ref * px }} />
+          ? <div className={`rt-ref rt-${mode}`} style={mode === 'card' ? { width: ref * px, height: `min(${CARD_LONG_MM * px}px, 100%)`, borderRadius: `0 0 ${3.2 * px}px ${3.2 * px}px` } : { width: ref * px, height: ref * px }} />
           : <>
             <div className="rt-disc" style={{ width: mm * scale, height: mm * scale }} />
             {demo ? <img className="rt-demo" src="/img/ring.webp" alt="" style={{ width: IMG_MM * scale * (demo.mm / DEMO_MM), height: IMG_MM * scale * (demo.mm / DEMO_MM) }} /> : null}
