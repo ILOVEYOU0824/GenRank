@@ -164,7 +164,8 @@ html:has(.rt-dark), html:has(.is-ring #result) { scroll-padding-top: 0; }
 .od-pick label > span { flex: 1 1 0; min-width: min-content; overflow-wrap: normal; font-size: 16px; font-weight: 600; line-height: 1.25; }
 .od-pick small { display: block; font-size: 13px; font-weight: 400; color: var(--ink-2); }
 .r-out .od-ai { margin: 6px 0 0; }
-.od-note { margin-top: -8px; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+.od-note span { display: inline-block; }
+.od-note { text-wrap: pretty; margin-top: -8px; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
 .od-said { display: grid; grid-template-columns: repeat(2, minmax(35px, max-content)); font-size: 14px; color: var(--ink-2); white-space: nowrap; text-align: right; }
 .od-cols { display: flex; justify-content: space-between; align-items: end; font-size: 13px; line-height: 20px; color: var(--ink-2); }
 .od-cols i { font-style: normal; font-size: 13px; }
@@ -188,7 +189,9 @@ html:has(.rt-dark), html:has(.is-ring #result) { scroll-padding-top: 0; }
 .od-next { padding: 18px 20px 20px; border-radius: 28px; background: var(--tile); font-size: 15px; line-height: 1.5; scroll-margin-bottom: 16px; }
 .od-next blockquote { margin: 10px 0 14px; white-space: pre-line; color: var(--ink-2); }
 .r-pick label { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--ink-2); }
-.r-pick label b { font-size: 24px; font-weight: 700; letter-spacing: -0.03em; color: var(--ink); }
+.rt-intro .rt-src a { color: inherit; }
+.r-pick label span { text-align: right; }
+.r-pick label b { white-space: nowrap; font-size: 24px; font-weight: 700; letter-spacing: -0.03em; color: var(--ink); }
 .r-fresh { max-width: 560px; margin: 28px auto 0; font-size: 17px; line-height: 1.5; text-wrap: pretty; }
 .r-fresh b { font-weight: 600; }
 .r-fresh a, .od-week a { color: var(--ink-2); font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }

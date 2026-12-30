@@ -3,7 +3,7 @@ import { focusOn, postJSON, roomToken, useApi, shortDate } from '../lib.js';
 import { BRANDS, FINGERS, HO_PAGES, START_MM, fingerNote, idOfHo, memoText, middle, refit, scaleAt, sizesOf } from '../../lib/ring.js';
 import { askText, ringsFor } from '../../lib/ring-lines.js';
 import { LEAD_DAYS, remindDate } from '../../lib/remind.js';
-import { brandNums, brandPageBlock, daysBlock, freshLine, heroLine, keptLine, missLine, mixedLine, orderBlock, askedAIs, orderNote, orderRings, pairSource, priceUrl, quatreBlock, quatreFixTitle, quatreSource, questionBlock, questionTitle, resizeLine, ringFigure, ringSource, saidCells, saidHead, saysBlock, shareQuatre, shareTry, sizesBlock, storeUrl, storesBlock, tableGaps, talkBlock, talkTitle, weekLine } from '../../lib/ring-html.js';
+import { brandNums, brandPageBlock, daysBlock, freshLine, heroLine, keptLine, missLine, orderBlock, askedAIs, orderNote, orderRings, pairLine, pairSource, priceUrl, quatreBlock, quatreFixTitle, quatreSource, questionBlock, questionTitle, resizeLine, ringFigure, ringSource, saidCells, saidHead, saysBlock, shareQuatre, shareTry, sizesBlock, storeUrl, storesBlock, tableGaps, talkBlock, talkTitle, weekLine } from '../../lib/ring-html.js';
 import { ringDays } from '../../lib/dates.js';
 import { weekLabel } from '../../lib/ko.js';
 import { RING_FACTS } from '../../lib/ring-facts.js';
@@ -72,6 +72,13 @@ function MissedResult({ runs, data, onDemo, onAgain }) {
 /** 시범 반지를 맞게 쟀거나 한 호 차이로 쟀을 때 */
 const hitLine = (ho, guess, got) => (got !== ho ? `시범 반지 정답 ${ho}호. ${guess ? `눈으로 ${guess}호, ` : ''}재서 ${got}호였어요.` : !guess ? `시범 반지 정답 ${ho}호. 맞게 쟀어요.` : guess === ho ? `시범 반지 정답 ${ho}호. 눈으로도, 재서도 맞았어요.` : `시범 반지 정답 ${ho}호. 눈으로는 ${guess}호였는데, 재니까 맞았어요.`);
 
+/** 같은 호수라도 안지름이 크거나 작은 쪽이면 주문할 숫자가 하나 달라진다. 첫 화면이나 표에서 본 숫자와 달라 틀린 것으로 보이지 않게 까닭을 적는다 */
+function sideLine(s, ring) {
+  const mid = s.ho === START_HO ? START_MM : idOfHo(s.ho);
+  const usual = mid && ring ? ringsFor(sizesOf(mid), { [ring.id]: 1 })[0]?.num : null;
+  return usual && usual !== ring.num ? `${s.ho}호 중 ${s.id > mid ? '큰' : '작은'} 쪽이라 보통(${usual})과 숫자가 달라요.` : '';
+}
+
 function Result({ runs, api, ai, onAi, onAgain, isSaved, onSaved, toast, day }) {
   const id = sizeOf(runs);
   const s = sizesOf(id);
@@ -109,7 +116,7 @@ function Result({ runs, api, ai, onAi, onAgain, isSaved, onSaved, toast, day }) 
         {!demo && runs.length > 1 && spread > 0.4 ? <p className="r-warn">잴 때마다 {spread.toFixed(1)}mm 차이가 났어요. 반지 바로 위에서 내려다보고 한 번 더 재세요.</p> : null}
         <h3 id="od-h" className="od-h">살 반지를 고르세요.</h3>
         <DataNote api={api} />
-        <p className="od-note">{ai && !by ? `${ai} 답에는 사이즈표를 확인한 반지가 없어서 모든 AI로 보여 드려요. ` : ''}{demo ? '진짜 반지라면 이 숫자로 주문해요.' : 'AI가 많이 말한 순서예요. 주문할 때 이 숫자를 말하세요.'} 한 호쯤 다를 수 있어요.</p>
+        <p className="od-note">{ai && !by ? `${ai} 답에는 사이즈표를 확인한 반지가 없어서 모든 AI로 보여 드려요. ` : ''}{demo ? '진짜 반지라면 이 숫자로 주문해요.' : 'AI가 많이 말한 순서예요. 주문할 때 이 숫자를 말하세요.'} <span>{sideLine(s, ring) || '한 호쯤 다를 수 있어요.'}</span></p>
         <div className="od-pick" role="radiogroup" aria-labelledby="od-h">
           <p className="od-cols num" dangerouslySetInnerHTML={{ __html: saidHead(data, by) }} />
           {rings.map((r) => (
@@ -204,6 +211,7 @@ export default function Ring() {
     if (kept && HO_PAGES.includes(sizesOf(kept.id).ho)) setPick(sizesOf(kept.id).ho); // 저장한 호수에서 이어서
   }, [runs, round]);
   const [pick, setPick] = useState(START_HO); // 재기 전에 밀어 보는 호수
+  const [dating, setDating] = useState(false); // 재기 전에 기념일 칸을 열었나
   const [look, setLook] = useState(null); // 저장한 호수 중 숫자를 펼쳐 본 것
   const [ai, setAi] = useState(''); // 이미 물어본 AI. 재기 전에 고르면 결과까지 이어진다
   const last = runs.at(-1);
@@ -270,11 +278,11 @@ export default function Ring() {
   // 이 호수면 반지마다 몇인지. 재기 전에는 첫 장면 바로 아래에서 밀어 보고, 잰 뒤에는 결과 아래에서 눈금자로 본다
   const sizes = (
     <section className="r-sec" aria-labelledby="sz-h">
-      <h2 id="sz-h" className="sec-title" tabIndex={-1}>{measured ? `${s.ho}호 반지, 브랜드마다 숫자가 달라요.` : '같은 손가락인데, 반지마다 숫자가 달라요.'}</h2>
+      <h2 id="sz-h" className="sec-title" tabIndex={-1}>{measured ? `${s.ho}호 반지, 브랜드마다 숫자가 달라요.` : '같은 까르띠에인데, 러브와 트리니티는 숫자가 달라요.'}</h2>
       {measured ? <p className="r-sub">빨간 줄에 걸린 숫자가 그 브랜드에서 부르는 사이즈예요.</p> : (
         <>
-          <p className="r-sub num" data-slot="mixed" dangerouslySetInnerHTML={{ __html: mixedLine(api.data) }} />
-          <div className="r-pick"><label htmlFor="ho-pick" className="num"><b>{keptId ? '저장한 ' : ''}{s.ho}호라면</b> 밀어서 바꿔 보세요</label><input id="ho-pick" type="range" min={HO_PAGES[0]} max={HO_PAGES.at(-1)} step="1" value={pick} aria-valuetext={`${pick}호`} onChange={(e) => setPick(Number(e.target.value))} /><p className="num" aria-hidden="true"><span>{HO_PAGES[0]}호</span><span>{HO_PAGES.at(-1)}호</span></p></div>
+          <p className="r-sub num" data-slot="both" dangerouslySetInnerHTML={{ __html: pairLine(api.data) }} />
+          <div className="r-pick"><label htmlFor="ho-pick" className="num"><b>{keptId ? '저장한 ' : ''}{s.ho}호라면</b> <span>안지름 {s.id}mm, 밀어서 바꿔 보세요</span></label><input id="ho-pick" type="range" min={HO_PAGES[0]} max={HO_PAGES.at(-1)} step="1" value={pick} aria-valuetext={`${pick}호`} onChange={(e) => setPick(Number(e.target.value))} /><p className="num" aria-hidden="true"><span>{HO_PAGES[0]}호</span><span>{HO_PAGES.at(-1)}호</span></p></div>
           <div data-slot="order" dangerouslySetInnerHTML={{ __html: orderBlock(s, api.data, ai, 'first') }} />
           <AskedAI id="ho-ai" label="물어본 AI만 보기" data={api.data} ai={ai} onAi={setAi} />
           <p className="r-fresh" data-slot="fresh" dangerouslySetInnerHTML={{ __html: freshLine(api.data) }} />
@@ -297,10 +305,10 @@ export default function Ring() {
     </section>
   );
 
-  // 줄 날은 호수를 알고 난 다음 일이라, 잰 뒤에만 보인다
+  // 줄 날은 잰 뒤에 보인다. 재기 전에는 '기념일 적기'를 눌렀을 때만
   const dayTile = (
     <section className="r-tile r-solo" aria-labelledby="day-h">
-      <h2 id="day-h" className="sec-title">줄 날을 정해 두세요.</h2>
+      <h2 id="day-h" className="sec-title" tabIndex={-1}>줄 날을 정해 두세요.</h2>
       <p className="r-sub">네 주 전 아침에 캘린더가 알려 줘요. 네 주가 안 남았으면 내일 알려 줘요.</p>
       <Remind days={mine.days} day={mine.day} onDay={(d) => { if (saveDay(d)) setMine((m) => ({ ...m, day: d })); else toast('이 브라우저에는 적어 둘 수 없어요. 캘린더에는 넣을 수 있어요'); }} />
       <img src="/img/box.webp" width="1200" height="1000" alt="빨간 상자에 담긴 반지" loading="lazy" decoding="async" />
@@ -334,10 +342,12 @@ export default function Ring() {
           <ul>
             <li><div><b>화면 크기</b><span>{tuned ? '맞춰 뒀어요. 바로 재면 돼요.' : '폰마다 달라서 한 번만 맞추면 돼요.'}</span></div><button type="button" className="btn ghost" onClick={() => openFix()}>{tuned ? '다시 맞추기' : '카드로 맞추기'}</button></li>
             <li><div><b>누가 오면</b><span>재다가 가리기를 누르면 장보기 메모로 바뀌어요. 완료를 누르면 돌아와요.</span></div><button type="button" className="btn ghost" onClick={() => setCover(true)}>메모 보기</button></li>
-            <li><div><b>다시 열면</b><span>저장한 호수, 기념일까지 남은 날, 그 반지를 이번 주 AI가 몇 편에서 말했는지부터 보여요. 네 주 전에 알려 주는 캘린더 알림도 만들 수 있어요.</span></div></li>
+            <li><div><b>다시 열면</b><span>기념일까지 남은 날과 저장한 호수, 그 반지를 이번 주 AI가 몇 편에서 말했는지부터 보여요.</span></div><button type="button" className="btn ghost" aria-expanded={dating} onClick={() => { setDating(true); focusOn('day-h'); requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('day-h')?.scrollIntoView({ block: 'center' }))); }}>{mine.day ? '기념일 바꾸기' : '기념일 적기'}</button></li>
           </ul>
         </section>
       )}
+
+      {!runs.length && dating ? dayTile : null}
 
       {runs.length ? null : talk}
 

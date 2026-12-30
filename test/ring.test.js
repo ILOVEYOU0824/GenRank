@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { BRANDS, BULGARI, HO_PAGES, MAX_MM, MIN_MM, RULER_MM, TIFFANY, cartierSpan, growBy, idOfHo, memoText, middle, okPxPerMm, refit, rulerOf, sampleRing, scaleAt, sizesOf } from '../lib/ring.js';
-import { brandNums, brandPageBlock, askedAIs, freshLine, heroLine, keptLine, missLine, orderBlock, orderNote, orderRings, priceUrl, ringSource, rowSaid, saysBlock, shareQuatre, shareTry, quatreBlock, quatreFixTitle, mixedLine, questionBlock, pairBlock, rulerBlock, sizesBlock, tableGaps, talkBlock, talkTitle, weekLine, wordLine } from '../lib/ring-html.js';
+import { brandNums, brandPageBlock, askedAIs, freshLine, heroLine, keptLine, missLine, orderBlock, orderNote, orderRings, priceUrl, ringSource, rowSaid, saysBlock, shareQuatre, shareTry, quatreBlock, quatreFixTitle, mixedLine, pairLine, questionBlock, pairBlock, rulerBlock, sizesBlock, tableGaps, talkBlock, talkTitle, weekLine, wordLine } from '../lib/ring-html.js';
 import { RING_FACTS } from '../lib/ring-facts.js';
 import { readAnswer, readFix, readPair } from '../lib/ring-answers.js';
 import { buildUrl } from '../lib/genrank.js';
@@ -233,7 +233,7 @@ test('첫 HTML: 첫 화면과 호수 화면에 이번 주 숫자와 출처가 �
   await kv.putJSON('runs:state', { week_start: '2026-12-20', checked_at: NOW });
   await kv.putJSON('ring8:2026-12-20', { week_start: '2026-12-20', whole: true, window: null, talk: null, brands: [{ name: 'Cartier', slug: 'cartier', mentions: 78, trials: 192, on: 6, surfaces: 6, table: 'cartier' }] });
   const home = await firstPage(kv, new URL('https://x.test/'), NOW);
-  assert.ok(home.slots.mixed.includes('98편 중 92편') && !home.slots.sizes && /출처: <a [^>]+>GenRank\.com/.test(home.slots.talk) && home.slots.order.includes('까르띠에 러브') && home.slots.hero.includes('못 고쳐요') && home.slots['hero-src'].includes('boucheron.com/ko/') && home.slots['quatre-h'].includes('144편 중 3편') && home.slots.quatre.includes('boucheron.com/ko/'));
+  assert.ok(home.slots.both.includes('36편 중 0편') && home.slots.both.includes('/ring/cartier') && !home.slots.sizes && /출처: <a [^>]+>GenRank\.com/.test(home.slots.talk) && home.slots.order.includes('까르띠에 러브') && home.slots.hero.includes('못 고쳐요') && home.slots['hero-src'].includes('boucheron.com/ko/') && home.slots['quatre-h'].includes('144편 중 3편') && home.slots.quatre.includes('boucheron.com/ko/'));
   const p = await firstPage(kv, new URL('https://x.test/ring/14'), NOW);
   assert.equal(p.kind, 'ring');
   assert.ok(p.html.includes('14호') && p.html.includes('답 192번 중 78번') && p.html.includes('15호로 적어요'));
@@ -530,6 +530,7 @@ test('같은 손가락인데 숫자가 다른 답: 답 속 반지 이름을 공�
   const all = PAIR_QUESTIONS.flatMap((q) => RING_ROWS[q.slug]).map((r) => mixedSizes(r.rings, s)).filter((x) => x !== null);
   assert.deepEqual([all.length, all.filter(Boolean).length], [RING_FACTS.pair.multi, RING_FACTS.pair.mixed]);
   const old = structuredClone(RING_FACTS); delete old.pair.multi; // 예전 저장본
+  assert.ok(pairLine({ facts: old }).includes(`${RING_FACTS.pair.both}편 중 ${RING_FACTS.pair.warn}편`) && brandPageBlock('cartier', null).includes(`${RING_FACTS.pair.multi}편 중 ${RING_FACTS.pair.mixed}편`));
   for (const d of [null, { facts: old }]) assert.ok(mixedLine(d).includes(`${RING_FACTS.pair.multi}편 중 ${RING_FACTS.pair.mixed}편`));
 });
 
