@@ -12,7 +12,7 @@ import { readWeek, sumFacts, sumWeek } from '../lib/ring-count.js';
 import { askText, mixedSizes, readRings, ringsFor } from '../lib/ring-lines.js';
 import { PAIR_QUESTIONS, QUESTIONS, RING_QUESTION } from '../lib/ring-question.js';
 import { RING_ROWS } from '../lib/ring-rows.js';
-import { comingDay, remindDate, remindICS } from '../lib/remind.js';
+import { annivDay, comingDay, remindDate, remindICS } from '../lib/remind.js';
 import { removeAsk, createAsk, getAsk, answerAsk, resetAskSchema } from '../lib/ask.js';
 import { ASK_RULES } from '../lib/ask-rules.js';
 import { metaFor } from '../lib/meta.js';
@@ -481,6 +481,7 @@ test('캘린더 알림: 네 주 전, 가까우면 내일. 틀린 날은 거절�
   assert.equal(remindDate('2027-02-14', now), '2027-01-17');
   assert.equal(remindDate('2027-01-02', now), '2026-12-28');
   assert.deepEqual([['2027-02-14', '2027-02-14'], ['2027-02-14', '2027-02-15'], ['2026-03-01', '2027-02-14'], ['2028-02-29', '2028-03-01'], ['2026-02-30', '2027-01-01'], [null, '2027-01-01']].map((x) => comingDay(...x)), ['2027-02-14', '2028-02-14', '2027-03-01', '2029-02-28', null, null]);
+  assert.deepEqual(['2023-05-05', '2026-12-27', '2027-02-14', '0202-05-05', '2029-05-05', ''].map((d) => annivDay(d, '2026-12-27')), ['2027-05-05', '2026-12-27', '2027-02-14', null, null, null]);
   assert.equal(remindDate('2026-12-28', now), '2026-12-28');
   for (const d of ['2026-12-27', '2026-02-30', '2030-01-01', 'x', null, '2027-02-14\r\nX:1']) assert.equal(remindDate(d, now), null);
   const ics = remindICS('2027-02-14', now);

@@ -2,8 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { focusOn, postJSON, roomToken, useApi, shortDate } from '../lib.js';
 import { BRANDS, FINGERS, HO_PAGES, START_MM, fingerNote, idOfHo, memoText, middle, refit, scaleAt, sizesOf } from '../../lib/ring.js';
 import { askText, ringLabel, ringsFor } from '../../lib/ring-lines.js';
-import { LEAD_DAYS, remindDate } from '../../lib/remind.js';
-import { roughLine, brandNums, brandPageBlock, daysBlock, freshLine, heroLine, keptLine, missLine, orderBlock, askedAIs, orderNote, orderRings, pairLine, pairNums, pairSource, priceUrl, quatreBlock, quatreFixTitle, heroFrom, wordBlock, naverNote, questionBlock, questionTitle, resizeLine, ringFigure, ringSource, saidCells, saidHead, saysBlock, shareQuatre, shareTry, sizesBlock, storeUrl, storesBlock, tableGaps, talkBlock, talkTitle, weekLine } from '../../lib/ring-html.js';
+import { annivDay, LEAD_DAYS, remindDate } from '../../lib/remind.js';
+import { roughLine, brandNums, brandPageBlock, daysBlock, freshBlock, heroLine, keptLine, missLine, orderBlock, askedAIs, orderNote, orderRings, pairLine, pairNums, pairSource, priceUrl, quatreBlock, quatreFixTitle, heroFrom, wordBlock, naverNote, questionBlock, questionTitle, resizeLine, ringFigure, ringSource, saidCells, saidHead, saysBlock, shareQuatre, shareTry, sizesBlock, storeUrl, storesBlock, tableGaps, talkBlock, talkTitle, weekLine } from '../../lib/ring-html.js';
 import { ringDays } from '../../lib/dates.js';
 import { weekLabel } from '../../lib/ko.js';
 import { RING_FACTS } from '../../lib/ring-facts.js';
@@ -125,7 +125,7 @@ function Result({ runs, api, ai, onAi, onAgain, isSaved, onSaved, toast, day, on
   return (
     <>
       <section className="r-out screen" id="result" aria-labelledby="out-h" tabIndex={-1}>
-        <button type="button" className="linkish r-hide" onClick={onHide}>가리기</button>
+        <div className="r-hide"><button type="button" className="linkish" onClick={onHide}>가리기</button>{demo ? null : <button type="button" className="linkish" onClick={onAgain}>한 번 더 재기</button>}</div>
         <div className="r-top"><h2 id="out-h"><span className="r-ho num">{s.ho}호</span></h2><div dangerouslySetInnerHTML={{ __html: ringFigure(s) }} /></div>
         <p className={`r-mm num${demo ? ' r-demo' : ''}`}><span>{demo ? hitLine(s.ho, guess, sizesOf(runs.at(-1).mm).ho) : `안지름 ${s.id}mm, 둘레 ${s.around}mm`}{runs.length > 1 ? `. ${runs.length}번 잰 값의 가운데` : ''}</span>
           {demo ? null : <button type="button" className="linkish" aria-disabled={kept === now} onClick={() => { if (kept === now) return; if (addRing({ id, ho: s.ho, finger, ring: ring?.id, at: runs.at(-1).at })) { setKept(now); onSaved(); toast('이 폰에 저장했어요'); } else toast('이 브라우저에는 저장할 수 없어요'); }}>{kept === now ? '저장했어요' : kept ? '바꾼 대로 저장' : '이 폰에 저장'}</button>}
@@ -169,18 +169,19 @@ const AskedAI = ({ id, label, data, ai, onAi }) => <p className="od-ai"><label h
 /** 줄 날 네 주 전에 뜨는 캘린더 알림. 파일은 /api/remind가 만들고 아무것도 저장하지 않는다 */
 function Remind({ days, day, onDay }) {
   const [date, setDate] = useState('');
-  useEffect(() => { setDate(day ?? ''); }, [day]);
-  const tomorrow = nextDay();
-  const on = remindDate(date, Date.now()); // 알림이 뜨는 날. 지난 날이거나 두 해가 넘으면 null
+  // 날짜를 치는 동안에는 칸을 바꾸지 않는다: '1'에서 저장되며 칸이 바뀌면 '15'가 '5'로 들어간다
+  useEffect(() => { if (document.activeElement?.id !== 'give') setDate(day ?? ''); }, [day]);
+  const today = kstDay(Date.now()), next = annivDay(date, today); // 지난 해의 날짜를 적으면 다음에 오는 그날로 센다
+  const on = remindDate(next, Date.now()); // 알림이 뜨는 날. 오늘이면 null
   return (
     <div className="r-remind">
       <ul className="r-days" dangerouslySetInnerHTML={{ __html: daysBlock(days) }} />
       <div className="r-date">
         <label htmlFor="give">우리 기념일</label>
-        <input id="give" type="date" min={tomorrow} max={kstDay(Date.now() + 731 * 86400_000)} value={date} aria-describedby="give-on" onChange={(e) => { setDate(e.target.value); if (remindDate(e.target.value, Date.now())) onDay(e.target.value); }} onBlur={() => { if (!date && day) onDay(null); }} />
-        {on ? <a className="btn ghost" href={`/api/remind?d=${date}`}>캘린더에 넣기</a> : <button type="button" className="btn ghost" onClick={() => document.getElementById('give').focus()}>캘린더에 넣기</button>}
+        <input id="give" type="date" min="1950-01-01" max={kstDay(Date.now() + 731 * 86400_000)} value={date} aria-describedby="give-on" onChange={(e) => { setDate(e.target.value); if (annivDay(e.target.value, kstDay(Date.now()))) onDay(e.target.value); }} onBlur={() => { if (!date && day) onDay(null); }} />
+        {on ? <a className="btn ghost" href={`/api/remind?d=${next}`}>캘린더에 넣기</a> : <button type="button" className="btn ghost" onClick={() => document.getElementById('give').focus()}>캘린더에 넣기</button>}
       </div>
-      <p className="r-note" id="give-on" role="status">{on ? `${koDay(on)} 아침 9시에 알려 줘요.` : date === kstDay(Date.now()) ? '오늘이 우리 기념일이에요.' : date ? '내일부터 2년 안의 날짜를 골라 주세요.' : ''}</p>
+      <p className="r-note" id="give-on" role="status">{on ? `${koDay(on)} 아침 9시에 알려 줘요.` : next ? '오늘이 우리 기념일이에요.' : date ? '날짜를 다시 확인해 주세요. 2년 뒤까지 적을 수 있어요.' : ''}</p>
       <p className="r-note">캘린더에는 ‘메모 확인’이라고만 보여요. 우리 기념일은 이 폰에만 적어 두고, 다음에 열면 며칠 남았는지 먼저 보여 줘요.</p>
     </div>
   );
@@ -188,7 +189,6 @@ function Remind({ days, day, onDay }) {
 
 export const kstDay = (t) => new Date(t + 9 * 3600_000).toISOString().slice(0, 10);
 export const koDay = (d) => `${Number(d.slice(5, 7))}월 ${Number(d.slice(8))}일`;
-const nextDay = () => kstDay(Date.now() + 24 * 3600_000);
 /** 기념일까지 며칠, 언제까지 주문하면 사이즈를 바꿀 수 있나 */
 const daysLeft = (day) => Math.round((Date.parse(day) - Date.parse(kstDay(Date.now()))) / 86400_000);
 const dday = (day) => { const left = daysLeft(day); return left === 0 ? '오늘이 우리 기념일이에요.' : `우리 기념일까지 ${left}일 남았어요.`; };
@@ -353,7 +353,7 @@ export default function Ring() {
     <section className="r-tile r-solo" aria-labelledby="day-h">
       <h2 id="day-h" className="sec-title" tabIndex={-1}>선물할 날을 정해 두세요.</h2>
       <p className="r-sub">네 주 전 아침에 캘린더가 알려 줘요. 네 주가 안 남았으면 내일 알려 줘요.</p>
-      <Remind days={mine.days} day={mine.day} onDay={(d) => { if (saveDay(d)) { setMine((m) => ({ ...m, day: d })); if (!d) toast('적어 둔 기념일을 지웠어요'); } else toast('이 브라우저에는 적어 둘 수 없어요. 캘린더에는 넣을 수 있어요'); }} />
+      <Remind days={mine.days} day={mine.day} onDay={(d) => { if (saveDay(d)) { setMine((m) => ({ ...m, day: savedDay(kstDay(Date.now())) })); if (!d) toast('적어 둔 기념일을 지웠어요'); } else toast('이 브라우저에는 적어 둘 수 없어요. 캘린더에는 넣을 수 있어요'); }} />
       <img src="/img/box.webp" width="1200" height="1000" alt="빨간 상자에 담긴 반지" loading="lazy" decoding="async" />
     </section>
   );
@@ -382,9 +382,9 @@ export default function Ring() {
           <ul>
             <li><div><b>화면 크기</b><span>{tuned ? '맞춰 뒀어요. 바로 재면 돼요.' : '신용카드로 한 번 맞춰 두면, 잰 뒤 주문할 숫자까지 바로 나와요.'}</span></div><button type="button" className="btn ghost" onClick={() => openFix()}>{tuned ? '다시 맞추기' : '카드로 맞추기'}</button></li>
             <li><div><b>누가 오면</b><span>가리기를 누르면 장보기 메모로 바뀌어요. 완료를 누르면 돌아와요.</span></div><button type="button" className="btn ghost" onClick={() => setCover(true)}>메모 보기</button></li>
-            <li><div><b>다시 열면</b><span>기념일까지 남은 날과 저장한 호수부터 보여요.</span></div><button type="button" className="btn ghost" aria-expanded={dating} onClick={() => { setDating(true); focusOn('day-h'); requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('day-h')?.scrollIntoView({ block: 'center' }))); }}>{mine.day ? '기념일 바꾸기' : '기념일 적기'}</button></li>
+            <li><div><b>기념일</b><span>적어 두면, 다음에 열 때 남은 날부터 보여요.</span></div><button type="button" className="btn ghost" aria-expanded={dating} onClick={() => { setDating(true); focusOn('day-h'); requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('day-h')?.scrollIntoView({ block: 'center' }))); }}>{mine.day ? '기념일 바꾸기' : '기념일 적기'}</button></li>
           </ul>
-          <p className="r-fresh" data-slot="fresh" dangerouslySetInnerHTML={{ __html: freshLine(api.data) }} />
+          <div data-slot="fresh" dangerouslySetInnerHTML={{ __html: freshBlock(api.data) }} />
         </section>
       )}
 
