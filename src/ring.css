@@ -168,8 +168,13 @@ html:has(.rt-dark), html:has(.is-ring #result) { scroll-padding-top: 0; }
 .od-note { text-wrap: pretty; margin-top: -8px; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
 .od-said { display: grid; grid-template-columns: repeat(2, minmax(35px, max-content)); font-size: 14px; color: var(--ink-2); white-space: nowrap; text-align: right; }
 .od-cols { display: flex; justify-content: space-between; align-items: end; font-size: 13px; line-height: 20px; color: var(--ink-2); }
+.od-cols > .od-n { padding-left: 33px; }
+@media (max-width: 345px) { .od-cols > .od-n { padding-left: 0; } }
+.r-from { display: block; margin-top: 8px; font-size: 13px; line-height: 1.5; color: var(--ink-2); font-weight: 400; }
+.r-from a, .r-sub .r-from a, .r-fresh .r-from a { color: inherit; font-size: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.r-h3 { margin: 40px auto 0; max-width: 560px; font-size: 21px; font-weight: 700; letter-spacing: -0.02em; }
 .od-cols i { font-style: normal; font-size: 13px; }
-.od-cols > span:first-child { margin-left: auto; padding-right: 10px; }
+.od-cols > .od-n + span { margin-left: auto; padding-right: 10px; }
 .od-said > * + * { padding-left: 6px; }
 .od-said a { line-height: 44px; color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line); }
 @media (max-width: 350px) { .od-pick b { font-size: 21px; } .od-pick label { column-gap: 8px; } }
