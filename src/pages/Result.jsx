@@ -78,7 +78,7 @@ export default function Result({ entry }) {
   const ok = status === 'done' && data && !notes.has('TOO_FEW_BRANDS');
   const imgs = { ...useImages(entry.key, ok), slug: entry.slug };
   // 1위 브랜드 사진 자리. 서버가 사진이 없다고 알려 줬으면 처음부터 자리를 만들지 않는다
-  const heroPhoto = top && (imgs.status === 'loading' ? bootData('hero') !== 'none' : !!imgs.items?.[top.id]?.photo);
+  const heroPhoto = top && (imgs.status === 'loading' ? bootData('hero') !== 'none' || !bootData(`/api/groups/${entry.key}`) : !!imgs.items?.[top.id]?.photo);
   const ins = useInsights(entry.key, ok);
   const picks = usePicks(entry.key, ok);
   const [initialSlug] = useState(() => new URLSearchParams(window.location.search).get('b'));

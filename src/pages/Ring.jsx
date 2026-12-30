@@ -44,7 +44,7 @@ function RoughResult({ runs, data, onFit, onDrop, onHide }) {
       <button type="button" className="linkish r-hide" onClick={onHide}>가리기</button>
       <div className="r-top"><h2 id="out-h"><span className="r-ho num">{s.ho}호<small>쯤</small></span></h2><div><div className="fig" aria-hidden="true"><img src="/img/ring.webp" width="720" height="720" alt="" /></div></div></div>
       <p className="r-mm">반지는 원래 있던 곳에 돌려놓으세요.</p>
-      <p className="r-sub">폰마다 화면 크기가 달라서 아직 몇 호 틀릴 수 있어요. 카드나 500원 동전을 한 번 대면 잰 값이 바로잡혀요. 반지를 다시 올리지 않아도 돼요.</p>
+      <p className="r-sub">폰마다 화면 크기가 달라서 아직 몇 호쯤 틀릴 수 있어요. 카드나 500원 동전을 한 번 대면 잰 값이 바로잡혀요. 반지를 다시 올리지 않아도 돼요.</p>
       <div className="btns"><button type="button" className="btn" onClick={() => onFit('card')}>카드로 바로잡기</button><button type="button" className="btn ghost" onClick={() => onFit('coin')}>500원으로</button></div>
       <p className="sz-foot num" dangerouslySetInnerHTML={{ __html: roughLine(s, data) }} />
       <p className="r-note">지금 카드가 없으면 닫아도 돼요. 잰 값은 이 폰에 일주일 동안 남아 있어요. <button type="button" className="linkish" onClick={onDrop}>지우기</button></p>
@@ -329,7 +329,6 @@ export default function Ring() {
           <div className="r-pick"><label htmlFor="ho-pick" className="num"><b>{keptId ? '저장한 ' : ''}{s.ho}호라면</b> <span>안지름 {s.id}mm</span></label><input id="ho-pick" type="range" min={HO_PAGES[0]} max={HO_PAGES.at(-1)} step="1" value={pick} aria-valuetext={`${pick}호`} onChange={(e) => setPick(Number(e.target.value))} /><p className="num" aria-hidden="true"><span>{HO_PAGES[0]}호</span><span>{HO_PAGES.at(-1)}호</span></p></div>
           <div data-slot="order" dangerouslySetInnerHTML={{ __html: orderBlock(s, api.data, ai, 'first') }} />
           <p className="r-note"><a href={`/ring/${HO_PAGES.includes(s.ho) ? s.ho : START_HO}`}>{s.ho}호를 눈금자와 다른 브랜드로 보기</a></p>
-          <p className="r-fresh" data-slot="fresh" dangerouslySetInnerHTML={{ __html: freshLine(api.data) }} />
           <div data-slot="word" dangerouslySetInnerHTML={{ __html: wordBlock(api.data) }} />
         </>
       )}
@@ -352,7 +351,7 @@ export default function Ring() {
   // 줄 날은 잰 뒤에 보인다. 재기 전에는 '기념일 적기'를 눌렀을 때만
   const dayTile = (
     <section className="r-tile r-solo" aria-labelledby="day-h">
-      <h2 id="day-h" className="sec-title" tabIndex={-1}>줄 날을 정해 두세요.</h2>
+      <h2 id="day-h" className="sec-title" tabIndex={-1}>선물할 날을 정해 두세요.</h2>
       <p className="r-sub">네 주 전 아침에 캘린더가 알려 줘요. 네 주가 안 남았으면 내일 알려 줘요.</p>
       <Remind days={mine.days} day={mine.day} onDay={(d) => { if (saveDay(d)) { setMine((m) => ({ ...m, day: d })); if (!d) toast('적어 둔 기념일을 지웠어요'); } else toast('이 브라우저에는 적어 둘 수 없어요. 캘린더에는 넣을 수 있어요'); }} />
       <img src="/img/box.webp" width="1200" height="1000" alt="빨간 상자에 담긴 반지" loading="lazy" decoding="async" />
@@ -385,6 +384,7 @@ export default function Ring() {
             <li><div><b>누가 오면</b><span>가리기를 누르면 장보기 메모로 바뀌어요. 완료를 누르면 돌아와요.</span></div><button type="button" className="btn ghost" onClick={() => setCover(true)}>메모 보기</button></li>
             <li><div><b>다시 열면</b><span>기념일까지 남은 날과 저장한 호수부터 보여요.</span></div><button type="button" className="btn ghost" aria-expanded={dating} onClick={() => { setDating(true); focusOn('day-h'); requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('day-h')?.scrollIntoView({ block: 'center' }))); }}>{mine.day ? '기념일 바꾸기' : '기념일 적기'}</button></li>
           </ul>
+          <p className="r-fresh" data-slot="fresh" dangerouslySetInnerHTML={{ __html: freshLine(api.data) }} />
         </section>
       )}
 

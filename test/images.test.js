@@ -39,6 +39,7 @@ test('후보: 상품 이름을 읽을 수 있는 쇼핑몰의 큼직한 사진�
 test('상품 이름: og:title을 먼저, 없으면 title. 특수문자 풀기', () => {
   assert.equal(titleOf('<meta property="og:title" content="린트 초콜릿 &amp; 트러플"><title>x</title>'), '린트 초콜릿 & 트러플');
   assert.equal(titleOf('<title>[드롱기] 뉴데디카 커피머신</title>'), '[드롱기] 뉴데디카 커피머신');
+  assert.equal(titleOf(`<meta property="og:title" content="[Kiehl's] 핸드크림">`), "[Kiehl's] 핸드크림");
   assert.equal(titleOf(''), '');
 });
 

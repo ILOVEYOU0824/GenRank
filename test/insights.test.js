@@ -131,6 +131,10 @@ test('지난 주 답이 섞인 온전한 결과는, 다시 받다가 일부만 �
   const s = setup({ responses: { citations: undefined } });
   const whole = { week: WEEK, questions: [{ slug: 'b', week_start: '2020-01-05' }], citations: { domains: [1] }, missing: [], complete: true, behind: true, fetched_at: MONDAY - 21 * 3600_000 };
   await s.kv.putJSON(`ins1:${CAT}:${WEEK}`, whole);
+  const day = new Date(MONDAY + 9 * 3600_000).toISOString().slice(0, 10);
+  await s.kv.putJSON(`cap:ins:${day}`, { n: 9999 });
+  assert.equal((await getInsights(s.deps(), CAT)).state, 'fresh', '하루 상한에 걸려도 이번 주 결과다');
+  await s.kv.putJSON(`cap:ins:${day}`, { n: 0 });
   const r = await getInsights(s.deps(), CAT);
   assert.deepEqual([r.state, r.citations, r.fetched_at], ['fresh', whole.citations, MONDAY]);
   assert.deepEqual((await s.kv.getJSON(`ins1:${CAT}:${WEEK}`)).citations, whole.citations);

@@ -297,7 +297,7 @@ test('재자마자 보는 답: 답에서 많이 나온 반지부터, 표가 없�
   const html = orderBlock(s, { week_start: '2026-12-27', facts, rings: { answers: 12, n: { love: 8, bzero: 3 } } });
   const at = (t) => html.indexOf(t);
   assert.ok(at('/ring/cartier') < at('/ring/bulgari') && at('/ring/bulgari') < at('/ring/boucheron'));
-  assert.ok(html.includes('>51<') && html.includes('>52<') && html.includes('>49~50<') && html.includes('>5.5<'));
+  assert.ok(html.includes('>51<') && html.includes('>52<') && html.includes('>49/50<') && html.includes('>5.5<'));
   assert.ok(html.includes('이번 주 3편') && html.includes('쇼메 비 마이 러브(10주 합계 3편)') && html.includes('2026년 12월 27일 주 답 12편에서는 까르띠에 러브가 8편') && html.includes('GenRank.com'));
   assert.ok(ringSource({ id: 'love', name: '까르띠에 러브' }, { facts }).includes('GenRank.com') && orderRings(s, { facts })[0].num === '52' && orderRings(s, { facts })[1].num === '51');
   assert.ok(!orderBlock(sizesOf(13), { facts }).includes('>티파니 T<'));
@@ -467,7 +467,7 @@ test('눈금자: 숫자 자리는 공식 표의 둘레 그대로이고, 줄마�
   assert.ok(rulerBlock(sizesOf(16.3)).includes('까르띠에 러브'));
   // 공식 표에서 온 숫자 옆에 GenRank.com을 달지 않는다. 네 브랜드 모두 그 표로 가는 링크가 있다
   assert.ok(!rulerBlock(sizesOf(16.3)).includes('GenRank'));
-  assert.equal(rulerBlock(sizesOf(16.3)).match(/ 공식 표/g).length, 4);
+  assert.equal(rulerBlock(sizesOf(16.3)).match(/ 공식 표/g).length, 5);
 });
 
 test('주문 메모: 잰 값과 브랜드 숫자가 들어가고 손가락을 모르면 적지 않는다', () => {
@@ -568,7 +568,7 @@ test('첫 화면의 이번 주 한 줄과 저장한 반지: 조사와 링크, �
 test('같은 손가락인데 숫자가 다른 답: 답 속 반지 이름을 공식 표와 겹쳐 센다', () => {
   const s = sizesOf(idOfHo(11));
   assert.equal(mixedSizes(['love', 'bzero'], s), false); // 러브 클래식이면 둘 다 51
-  assert.equal(mixedSizes(['love', 'trinity'], s), true); // 51~52와 49~50
+  assert.equal(mixedSizes(['love', 'trinity'], s), true); // 52/51과 49/50
   assert.equal(mixedSizes(['love', 'quatre'], s), false); // 러브 스몰이면 둘 다 52
   assert.equal(mixedSizes(['trinity', 'juste'], s), false); // 트리니티는 모델에 따라 50일 수도 있다
   for (const ids of [['love'], ['love', 'coco'], [], undefined]) assert.equal(mixedSizes(ids, s), null); // 표가 있는 반지가 둘이 안 된다

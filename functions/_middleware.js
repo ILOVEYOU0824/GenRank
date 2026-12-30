@@ -17,15 +17,23 @@ export async function onRequest(context) {
   const { request } = context;
   const url = new URL(request.url);
   // 데이터·글꼴·그림 같은 파일은 그대로
-  if (url.pathname.startsWith('/api/') || /\.[a-z0-9]+$/i.test(url.pathname) && url.pathname !== '/index.html') return context.next();
+  if (url.pathname.startsWith('/api/')) return context.next();
+  let shell = null;
+  if (/\.[a-z0-9]+$/i.test(url.pathname) && url.pathname !== '/index.html') {
+    const file = await context.next();
+    // 없는 파일이면 Pages가 첫 화면을 200으로 준다. 없는 페이지로 바꿔 보낸다
+    if (file.status !== 200 || !(file.headers.get('content-type') || '').includes('text/html')) return file;
+    shell = file;
+  }
   const own = /^\/(index\.html|how\/?|gifts\/?)?$/.test(url.pathname); // 빌드 때 그려 둔 화면
   const ringPath = /^\/(ring|ask|q)\//.test(url.pathname);
   const m = metaFor(url.pathname, url.origin);
+  if (shell) m.status = 404;
   const kv = context.env.CACHE ? kvStore(context.env.CACHE) : null;
   const photo = m.hero && kv ? soon(heroPhoto(kv, m.hero)) : null;
   const [res, hero, saved] = await Promise.all([
     // 다른 선물 쪽 화면은 그쪽 머리말이 든 틀을 쓴다(없는 주소는 첫 화면 틀)
-    own || ringPath || m.status === 404 || !context.env.ASSETS ? context.next() : context.env.ASSETS.fetch(new URL('/gifts', url)),
+    shell ? shell : own || ringPath || m.status === 404 || !context.env.ASSETS ? context.next() : context.env.ASSETS.fetch(new URL('/gifts', url)),
     photo,
     m.status === 200 && kv ? soon(firstPage(kv, url, Date.now(), photo), FIRST_WAIT) : null,
   ]);
