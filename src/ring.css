@@ -128,6 +128,7 @@ html.back .rt-intro [data-slot="hero-src"] { display: none; }
 /* ── 잰 결과 ── */
 .r-hide { position: absolute; top: 4px; left: var(--gutter); min-height: 44px; font-size: 15px; }
 div.r-hide { right: var(--gutter); display: flex; justify-content: space-between; }
+.r-guess { margin-top: 16px; }
 .r-hide > .linkish { min-height: 44px; font-size: inherit; }
 @media (max-width: 340px) { .r-out:has(> .r-hide) { padding-top: 48px; } }
 .r-out { position: relative; max-width: 640px; margin: 0 auto; padding: 20px var(--gutter); display: flex; flex-direction: column; justify-content: center; gap: 12px; }

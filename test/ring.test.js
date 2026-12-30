@@ -690,3 +690,10 @@ test('질문 화면: 옮긴 문장이 없어도 반지를 말한 답은 이름�
   assert.match(h, /반지 이름만 적은 답: 가\(까르띠에 러브\)/);
   assert.match(h, /이름이 없는 답: 나</);
 });
+test('고른 반지는 많이 말한 순서에서 밀려도 목록 끝에 남는다', () => {
+  const s = sizesOf(idOfHo(11)), top = orderRings(s, null).map((r) => r.id);
+  const out = ['t', 'bzero', 'milgrain', 'trinity', 'love', 'quatre'].find((id) => !top.includes(id));
+  assert.ok(out);
+  assert.deepEqual(orderRings(s, null, null, out).map((r) => r.id), [...top, out]);
+  assert.deepEqual(orderRings(s, null, null, top[0]).map((r) => r.id), top);
+});
