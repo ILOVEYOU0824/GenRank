@@ -46,7 +46,7 @@ export default function How() {
         <li>화면 1mm가 몇 픽셀인지는 폰마다 달라요. 카드 짧은 쪽({CARD_MM}mm)이나 500원 동전({COIN_MM}mm)에 한 번 맞추면 그 값을 이 폰에 저장해요. 맞추기 전에는 어림값이라 호수가 틀릴 수 있어요.</li>
         <li>호수는 불가리 한국 공식 표에서 둘레가 가장 가까운 줄이에요. 불가리 표의 둘레는 손가락에 줄자를 감아 잰 값이고 티파니 표는 반지 안쪽 값이라, 두 표의 호수가 다르게 나오는 곳이 있어요.</li>
         <li>까르띠에는 라인마다 권하는 사이즈가 달라요. 공식 표에 적힌 만큼 더하거나 뺐어요.</li>
-        <li>사이즈표 확인일 {CHECKED}: <a href={SOURCES.bulgari} target="_blank" rel="noopener">불가리</a>, <a href={SOURCES.tiffany} target="_blank" rel="noopener">티파니</a>, <a href={SOURCES.cartier} target="_blank" rel="noopener">까르띠에</a>. 부쉐론은 {checkedOn('boucheron')}에 <a href={SOURCES.boucheron} target="_blank" rel="noopener">공식 안내</a>에서 확인했어요. 동전 크기: <a href={SOURCES.coin} target="_blank" rel="noopener">한국은행</a>. 카드 크기: <a href={SOURCES.card} target="_blank" rel="noopener">ISO/IEC 7810</a>.</li>
+        <li>사이즈표 확인일 {CHECKED}: <a href={SOURCES.bulgari} target="_blank" rel="noopener">불가리</a>, <a href={SOURCES.tiffany} target="_blank" rel="noopener">티파니</a>. <a href={SOURCES.cartier} target="_blank" rel="noopener">까르띠에</a>는 {checkedOn('cartier')}에, 부쉐론은 {checkedOn('boucheron')}에 <a href={SOURCES.boucheron} target="_blank" rel="noopener">공식 안내</a>에서 확인했어요. 동전 크기: <a href={SOURCES.coin} target="_blank" rel="noopener">한국은행</a>. 카드 크기: <a href={SOURCES.card} target="_blank" rel="noopener">ISO/IEC 7810</a>.</li>
       </ul>
       <h2 id="count">AI 답을 어떻게 셌나요</h2>
       <p>GenRank.com에 있는 질문 셋의 AI 답을 <span data-slot="how-weeks">{howWeeks(ring)}</span> 읽고, 낱말 규칙으로 한 편씩 셌어요. 새 주가 측정되면 서버가 같은 규칙으로 세어 첫 화면의 합계에 더해요.</p>

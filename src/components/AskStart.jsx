@@ -36,12 +36,12 @@ export default function AskStart({ toast, asks, onMade }) {
     setSt({ id: null, busy: true, error: null });
     try {
       const { id } = await postJSON('/api/ask', { token: roomToken() });
-      addAsk(id);
+      const loose = !addAsk(id); // 목록에 못 적었어도 만든 링크는 보여 준다
       onMade();
-      setSt({ id, busy: false, error: null });
+      setSt({ id, loose, busy: false, error: null });
     } catch (e) { setSt({ id: null, busy: false, error: e.message }); }
   }
-  if (asks.some((a) => a.id === st.id)) return <><p className="ask-made" ref={made} tabIndex={-1}>링크를 만들었어요. 친구가 재면 <a href={`/ask/${st.id}`}>이 화면</a>에 호수가 떠요. 지금 이 브라우저에서 열어야 보여요.</p><SendAsk id={st.id} toast={toast} /></>;
+  if (st.id && (st.loose || asks.some((a) => a.id === st.id))) return <><p className="ask-made" ref={made} tabIndex={-1}>링크를 만들었어요. 친구가 재면 <a href={`/ask/${st.id}`}>이 화면</a>에 호수가 떠요. 지금 이 브라우저에서 열어야 보여요.</p><SendAsk id={st.id} toast={toast} /></>;
   return (
     <>
       <div className="btns"><button type="button" className="btn" onClick={make} aria-disabled={st.busy}>{st.busy ? '만드는 중' : '부탁 링크 만들기'}</button></div>

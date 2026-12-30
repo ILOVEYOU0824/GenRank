@@ -44,7 +44,7 @@ function RoughResult({ runs, data, onFit, onDrop, onHide }) {
       <button type="button" className="linkish r-hide" onClick={onHide}>가리기</button>
       <div className="r-top"><h2 id="out-h"><span className="r-ho num">{s.ho}호<small>쯤</small></span></h2><div><div className="fig" aria-hidden="true"><img src="/img/ring.webp" width="720" height="720" alt="" /></div></div></div>
       <p className="r-mm">반지는 원래 있던 곳에 돌려놓으세요.</p>
-      <p className="r-sub">폰마다 화면 크기가 달라서 아직 몇 호쯤 틀릴 수 있어요. 카드나 500원 동전을 한 번 대면 잰 값이 바로잡혀요. 반지를 다시 올리지 않아도 돼요.</p>
+      <p className="r-sub">폰마다 화면 크기가 달라서 아직 몇 호씩 다를 수 있어요. 카드나 500원 동전을 한 번 대면 잰 값이 바로잡혀요. 반지를 다시 올리지 않아도 돼요.</p>
       <div className="btns"><button type="button" className="btn" onClick={() => onFit('card')}>카드로 바로잡기</button><button type="button" className="btn ghost" onClick={() => onFit('coin')}>500원으로</button></div>
       <p className="sz-foot num" dangerouslySetInnerHTML={{ __html: roughLine(s, data) }} />
       <p className="r-note">지금 카드가 없으면 닫아도 돼요. 잰 값은 이 폰에 일주일 동안 남아 있어요. <button type="button" className="linkish" onClick={onDrop}>지우기</button></p>
@@ -334,7 +334,8 @@ export default function Ring() {
           <h3 className="r-h3">호수를 이미 안다면, 밀어서 바꿔 보세요.</h3>
           <div className="r-pick"><label htmlFor="ho-pick" className="num"><b>{keptId ? '저장한 ' : ''}{s.ho}호라면</b> <span>안지름 {s.id}mm</span></label><input id="ho-pick" type="range" min={HO_PAGES[0]} max={HO_PAGES.at(-1)} step="1" value={pick} aria-valuetext={`${pick}호`} onChange={(e) => setPick(Number(e.target.value))} /><p className="num" aria-hidden="true"><span>{HO_PAGES[0]}호</span><span>{HO_PAGES.at(-1)}호</span></p></div>
           <div data-slot="order" dangerouslySetInnerHTML={{ __html: orderBlock(s, api.data, ai, 'first') }} />
-          <p className="r-note"><a href={`/ring/${HO_PAGES.includes(s.ho) ? s.ho : START_HO}`}>{s.ho}호를 눈금자와 다른 브랜드로 보기</a></p>
+          {/* 저장한 호수는 그때 잰 안지름으로 낸 숫자다. /ring/{호수}의 대표값과 하나 다를 수 있어 여기서 편다 */}
+          {keptId ? <details className="sz-more"><summary>눈금자와 다른 브랜드 보기</summary><div dangerouslySetInnerHTML={{ __html: sizesBlock(s, api.data) }} /></details> : <p className="r-note"><a href={`/ring/${HO_PAGES.includes(s.ho) ? s.ho : START_HO}`}>{s.ho}호를 눈금자와 다른 브랜드로 보기</a></p>}
           <div data-slot="word" dangerouslySetInnerHTML={{ __html: wordBlock(api.data) }} />
         </>
       )}
@@ -415,7 +416,7 @@ export default function Ring() {
         <h2 id="ask-h" className="sec-title">직접 못 재면 친구에게 부탁하세요.</h2>
         <p className="r-sub">같이 사는 가족이나 친한 친구에게 링크를 보내세요. 잰 호수는 나와 그 친구만, 30일 동안 볼 수 있어요.</p>
         <AskStart toast={toast} asks={mine.asks} onMade={() => setMine((m) => ({ ...m, asks: myAsks() }))} />
-        {mine.asks.length ? <p className="r-note">{mine.asks.map((a, i) => <a key={a.id} href={`/ask/${a.id}`}>{mine.asks.length > 1 ? `부탁 ${i + 1} ` : '지난 부탁 '}확인하기</a>)}<button type="button" className="linkish" onClick={() => dropAsks().then((gone) => { if (gone) focusOn('ask-h'); })}>링크와 호수 지우기</button></p> : null}
+        {mine.asks.length ? <p className="r-note">{mine.asks.map((a, i) => <a key={a.id} href={`/ask/${a.id}`}>{mine.asks.length > 1 ? `부탁 ${i + 1} ` : '지난 부탁 '}확인하기</a>)}<button type="button" className="linkish" onClick={() => dropAsks().then((gone) => { if (gone) focusOn('ask-h'); })}>부탁 링크 지우기</button></p> : null}
         <img src="/img/dish.webp" width="1200" height="960" alt="하얀 접시에 빼 둔 금반지" loading="lazy" decoding="async" />
       </section>
       {runs.length ? talk : null}
