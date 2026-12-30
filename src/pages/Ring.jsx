@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { focusOn, postJSON, roomToken, useApi, shortDate } from '../lib.js';
 import { BRANDS, FINGERS, HO_PAGES, START_MM, fingerNote, idOfHo, memoText, middle, refit, scaleAt, sizesOf } from '../../lib/ring.js';
 import { askText, ringsFor } from '../../lib/ring-lines.js';
@@ -43,7 +43,7 @@ function RoughResult({ runs, data, onFit, onDrop, onHide }) {
     <section className="r-out screen" id="result" aria-labelledby="out-h" tabIndex={-1}>
       <button type="button" className="linkish r-hide" onClick={onHide}>가리기</button>
       <div className="r-top"><h2 id="out-h"><span className="r-ho num">{s.ho}호<small>쯤</small></span></h2><div><div className="fig" aria-hidden="true"><img src="/img/ring.webp" width="720" height="720" alt="" /></div></div></div>
-      <p className="r-mm">반지는 제자리에 두세요.</p>
+      <p className="r-mm">반지는 원래 있던 곳에 돌려놓으세요.</p>
       <p className="r-sub">폰마다 화면 크기가 달라서 아직 몇 호 틀릴 수 있어요. 카드나 500원 동전을 한 번 대면 잰 값이 바로잡혀요. 반지를 다시 올리지 않아도 돼요.</p>
       <div className="btns"><button type="button" className="btn" onClick={() => onFit('card')}>카드로 바로잡기</button><button type="button" className="btn ghost" onClick={() => onFit('coin')}>500원으로</button></div>
       <p className="sz-foot num" dangerouslySetInnerHTML={{ __html: roughLine(s, data) }} />
@@ -230,6 +230,8 @@ export default function Ring() {
   const [dating, setDating] = useState(false); // 재기 전에 기념일 칸을 열었나
   const [look, setLook] = useState(null); // 저장한 호수 중 숫자를 펼쳐 본 것
   const [ai, setAi] = useState(''); // 이미 물어본 AI. 재기 전에 고르면 결과까지 이어진다
+  const moved = useRef(false); // 재는 화면을 한 번이라도 다시 열었나. ?demo=ring 주소는 처음 한 번만 시범을 연다
+  useEffect(() => { if (round || wiped) moved.current = true; }, [round, wiped]);
   const last = runs.at(-1);
   const measuredBefore = () => { const rest = savedRough(); return rest.length ? rest : savedLast(); };
   useEffect(() => { const old = measuredBefore(); if (old.length && new URLSearchParams(window.location.search).get('demo') !== 'ring') setRuns(old); }, []);
@@ -267,10 +269,16 @@ export default function Ring() {
   }
   function openFix(by = 'card') { setFix(by); setRound((n) => n + 1); window.scrollTo(0, 0); }
   // 잰 뒤에 브라우저나 폰의 화면 배율이 바뀌었을 수 있다. 새 배율과 함께 지금의 dpr로 바꿔 두어야 다음에 또 맞출 때 두 번 곱하지 않는다
-  const refitAll = (px) => { const dpr = window.devicePixelRatio; return runs.map((r) => refit({ ...r, dpr, scale: scaleAt(r.scale, r.dpr, dpr) }, px)); };
+  const refitAll = (px, list = runs) => { const dpr = window.devicePixelRatio; return list.map((r) => refit({ ...r, dpr, scale: scaleAt(r.scale, r.dpr, dpr) }, px)); };
+  /** 화면에는 시범 결과가 있어도, 그 전에 진짜로 잰 값을 새 배율로 바로잡아 둔다 */
+  function refitKept(px) {
+    const next = refitAll(px, measuredBefore());
+    saveRough([]);
+    saveLast(next.every(Boolean) ? next : []);
+  }
   /** 결과가 나와 있는데 재는 화면에서 크기를 다시 맞췄다: 아래 결과도 같이 바로잡는다 */
   function refitted(px) {
-    if (!runs.length || last.demo) return;
+    if (!runs.length || last.demo) { refitKept(px); return; }
     const next = refitAll(px);
     if (next.every(Boolean)) { setRuns(next); toast('아래 결과도 바로잡았어요'); } else { drop(); toast('화면 크기를 맞췄어요. 반지를 한 번만 다시 재 주세요'); }
   }
@@ -279,6 +287,7 @@ export default function Ring() {
     setFix(false);
     setTry(false);
     setRound((n) => n + 1);
+    if (px && (!runs.length || last.demo)) refitKept(px);
     if (!runs.length) { setRound(0); if (px) toast('화면 크기를 맞췄어요'); focusOn('rt-copy'); return; } // 반지 없이 미리 맞추러 왔다
     if (!px) { showResult(); return; }
     const next = refitAll(px);
@@ -353,7 +362,7 @@ export default function Ring() {
   return (
     <>
       <section className="r-hero screen" aria-label="반지 재기">
-        <RingTool key={`${wiped}-${round}`} quiz intro={round === 0} autoDemo={round === 0} startDemo={tryDemo && !fix} onFit={fix ? fixed : null} onRefit={refitted} fitWith={fix || 'card'} onDone={done} onHide={() => setCover(true)} foot={runs.length ? null : <><DataNote api={api} />{mine.rings.length || mine.day ? null : <p className="rt-src num" data-slot="hero-src" dangerouslySetInnerHTML={{ __html: heroFrom(api.data) }} />}</>}>
+        <RingTool key={`${wiped}-${round}`} quiz intro={round === 0} autoDemo={round === 0 && !wiped && !moved.current} startDemo={tryDemo && !fix} onFit={fix ? fixed : null} onRefit={refitted} fitWith={fix || 'card'} onDone={done} onHide={() => setCover(true)} foot={runs.length ? null : <><DataNote api={api} />{mine.rings.length || mine.day ? null : <p className="rt-src num" data-slot="hero-src" dangerouslySetInnerHTML={{ __html: heroFrom(api.data) }} />}</>}>
           <div className="rt-copy" id="rt-copy" tabIndex={-1}>
             <h1>상대 몰래, 반지 호수 재기.</h1>
             {rough ? <p>{sizesOf(middle(runs.map((r) => r.mm))).ho}호쯤으로 잰 값이 남아 있어요. <a href="#result">바로잡기</a></p> : last && !last.demo ? <p>{s.ho}호로 잰 값이 남아 있어요. <a href="#result">다시 보기</a> <button type="button" className="linkish" onClick={drop}>지우기</button></p> : mine.rings.length ? <p>{keptHello(mine.rings[0])}{mine.day ? ` ${dday(mine.day)}` : ''} <a href="#keep">다시 보기</a></p> : mine.day ? <p>{dday(mine.day)} 반지가 보이면 지금 재세요.</p> : <><p className="num" data-slot="hero" dangerouslySetInnerHTML={{ __html: heroLine(api.data) }} /></>}

@@ -668,3 +668,13 @@ test('물어본 AI를 고르면 그 AI가 답한 주 수를 적는다 (도중에
   assert.ok(late);
   for (const h of [ringSource(ring, d, late.name), saidHead(d, late.name), orderNote(sizesOf(16.3), d, '', late.name).split('<details')[0].split('출처: ')[1]]) assert.ok(h.includes(`${late.weeks}주`) && !h.includes(`${RING_FACTS.weeks}주`), h);
 });
+
+test('부탁 링크는 30일 안의 것을 모두 기억한다(목록에서 빠지면 서버의 호수를 지울 수 없다)', async () => {
+  const box = {};
+  globalThis.localStorage = { getItem: (k) => box[k] ?? null, setItem: (k, v) => { box[k] = v; } };
+  const { addAsk, myAsks } = await import('../src/ring-store.js');
+  const ids = [...'abcdefgh'].map((c) => `${c}bcdefghjk`);
+  ids.forEach(addAsk);
+  assert.deepEqual(myAsks().map((a) => a.id), [...ids].reverse());
+  delete globalThis.localStorage;
+});

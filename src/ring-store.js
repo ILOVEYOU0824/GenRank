@@ -27,4 +27,5 @@ export const savedDay = (today) => comingDay(read('gr-ring-day'), today);
 export const saveDay = (v) => write('gr-ring-day', v);
 const MONTH = 30 * 86400_000;
 export const myAsks = () => (Array.isArray(read('gr-ring-asks')) ? read('gr-ring-asks') : []).filter((a) => ASK_ID.test(a?.id) && a.at > Date.now() - MONTH);
-export const addAsk = (id) => write('gr-ring-asks', [{ id, at: Date.now() }, ...myAsks()].slice(0, 5));
+/** 30일이 지나지 않은 링크는 모두 둔다. 목록에서 빠지면 서버에 남은 호수를 지울 길이 없다 */
+export const addAsk = (id) => write('gr-ring-asks', [{ id, at: Date.now() }, ...myAsks()]);
