@@ -37,10 +37,11 @@ export function DataNote({ api }) {
 }
 
 /** 화면 크기를 모르고 잰 값: 주문할 숫자는 아직 보여 주지 않고, 카드부터 대게 한다 */
-function RoughResult({ runs, onFit, onDrop }) {
+function RoughResult({ runs, onFit, onDrop, onHide }) {
   const s = sizesOf(middle(runs.map((r) => r.mm)));
   return (
     <section className="r-out screen" id="result" aria-labelledby="out-h" tabIndex={-1}>
+      <button type="button" className="linkish r-hide" onClick={onHide}>가리기</button>
       <div className="r-top"><h2 id="out-h"><span className="r-ho num">{s.ho}호<small>쯤</small></span></h2><div><div className="fig" aria-hidden="true"><img src="/img/ring.webp" width="720" height="720" alt="" /></div></div></div>
       <p className="r-mm">반지는 제자리에 두세요.</p>
       <p className="r-sub">폰마다 화면 크기가 달라서 아직 몇 호 틀릴 수 있어요. 카드나 500원 동전을 한 번 대면 잰 값이 바로잡혀요. 반지를 다시 올리지 않아도 돼요.</p>
@@ -79,7 +80,27 @@ function sideLine(s, ring) {
   return usual && usual !== ring.num ? `${s.ho}호 중 ${s.id > mid ? '큰' : '작은'} 쪽이라 보통(${usual})과 숫자가 달라요.` : '';
 }
 
-function Result({ runs, api, ai, onAi, onAgain, isSaved, onSaved, toast, day }) {
+/** 고른 반지를 매장에 묻는 글. 복사하면 그 글과 매장 찾기가 바로 아래에 이어진다. 잰 결과, 저장한 호수, 친구가 재 준 결과가 같이 쓴다 */
+export function StoreAsk({ id, s, ring, finger = '', demo = false, label = '매장 문의 글 복사', first = null, end = null }) {
+  const [sent, setSent] = useState('');
+  const [copied, setCopied] = useState(true); // 브라우저가 복사를 막았으면 복사했다고 말하지 않는다
+  const ask = askText(s, ring, { finger: !finger || finger === 'unknown' ? '' : FINGERS[finger] });
+  async function copyAsk() {
+    // 시범으로 잰 숫자는 복사하지 않고 어떤 글인지만 보여 준다. 가짜 호수가 매장에 가면 안 된다
+    if (!demo) try { await navigator.clipboard.writeText(ask); setCopied(true); } catch { setCopied(false); }
+    setSent(ask);
+    requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: 'nearest' })));
+  }
+  const price = <a className="btn ghost" href={priceUrl(ring)} target="_blank" rel="noopener" aria-label={`${ring.name} ${demo ? '' : `${ring.num} `}가격 보기`}>가격 보기</a>;
+  return (
+    <>
+      <div className="btns">{first}{demo ? <button type="button" className="btn ghost" onClick={copyAsk}>매장 문의 글 보기</button> : <><button type="button" className="btn" onClick={copyAsk}>{label}</button>{price}</>}{end}</div>
+      <div id={id} className="od-next" role="status">{sent && sent === ask ? <><p>{demo ? <><b>진짜 반지를 재면 이 글이 복사돼요.</b> 지금은 시범 숫자예요.</> : copied ? <><b>문의 글을 복사했어요.</b> 매장 채팅이나 문자에 붙여 넣으세요.</> : <><b>이 브라우저에서는 바로 복사할 수 없어요.</b> 아래 글을 길게 눌러 복사해 주세요.</>}</p><blockquote>{sent}</blockquote><a className="btn ghost" href={storeUrl(ring.table)} target="_blank" rel="noopener">{BRANDS[ring.table]} 매장 찾기</a>{demo ? price : null}<small>네이버 검색으로 열려요. 광고가 아니에요.</small></> : null}</div>
+    </>
+  );
+}
+
+function Result({ runs, api, ai, onAi, onAgain, isSaved, onSaved, toast, day, onHide }) {
   const id = sizeOf(runs);
   const s = sizesOf(id);
   const { demo, guess } = runs.at(-1);
@@ -92,25 +113,17 @@ function Result({ runs, api, ai, onAi, onAgain, isSaved, onSaved, toast, day }) 
   // 살 반지. 아래 단추 둘이 이 반지로 움직인다. 시범에서는 사고 나면 못 고치는 콰트로를 먼저 보여 준다
   const ring = rings.find((r) => r.id === pick) ?? (demo && rings.find((r) => r.id === 'quatre')) ?? rings[0];
   const [finger, setFinger] = useState(null); // 고르기 전에는 넘겨짚지 않는다
-  const [sent, setSent] = useState(''); // 문의 글. 다음에 할 일(매장 찾기)을 단추 아래에 잇는다
-  const [copied, setCopied] = useState(true); // 브라우저가 복사를 막았으면 복사했다고 말하지 않는다
   const [last, setKept] = useState(null); // 저장한 반지와 손가락. 저장한 뒤에 바꾸면 다시 저장할 수 있다
   const kept = isSaved ? last : null; // '모두 지우기'를 누르면 다시 저장할 수 있다
   const now = `${ring?.id} ${finger}`;
   const spread = Math.max(...runs.map((r) => r.mm)) - Math.min(...runs.map((r) => r.mm));
-  const ask = askText(s, ring, { finger: !finger || finger === 'unknown' ? '' : FINGERS[finger] });
-  async function copyAsk() {
-    // 시범으로 잰 숫자는 복사하지 않고 어떤 글인지만 보여 준다. 가짜 호수가 매장에 가면 안 된다
-    if (!demo) try { await navigator.clipboard.writeText(ask); setCopied(true); } catch { setCopied(false); }
-    setSent(ask);
-    requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('od-next')?.scrollIntoView({ block: 'nearest' })));
-  }
   async function copy(text) {
     try { await navigator.clipboard.writeText(text); toast('복사했어요. 문의할 때 붙여 넣으세요'); } catch { window.prompt('아래 글을 복사해 주세요', text); }
   }
   return (
     <>
       <section className="r-out screen" id="result" aria-labelledby="out-h" tabIndex={-1}>
+        <button type="button" className="linkish r-hide" onClick={onHide}>가리기</button>
         <div className="r-top"><h2 id="out-h"><span className="r-ho num">{s.ho}호</span></h2><div dangerouslySetInnerHTML={{ __html: ringFigure(s) }} /></div>
         <p className={`r-mm num${demo ? ' r-demo' : ''}`}><span>{demo ? hitLine(s.ho, guess, sizesOf(runs.at(-1).mm).ho) : `안지름 ${s.id}mm, 둘레 ${s.around}mm`}{runs.length > 1 ? `. ${runs.length}번 잰 값의 가운데` : ''}</span>
           {demo ? null : <button type="button" className="linkish" aria-disabled={kept === now} onClick={() => { if (kept === now) return; if (addRing({ id, ho: s.ho, finger, ring: ring?.id, at: runs.at(-1).at })) { setKept(now); onSaved(); toast('이 폰에 저장했어요'); } else toast('이 브라우저에는 저장할 수 없어요'); }}>{kept === now ? '저장했어요' : kept ? '바꾼 대로 저장' : '이 폰에 저장'}</button>}
@@ -130,14 +143,7 @@ function Result({ runs, api, ai, onAi, onAgain, isSaved, onSaved, toast, day }) 
         </div>
         <p className="od-fix" aria-live="polite" dangerouslySetInnerHTML={{ __html: resizeLine(ring) }} />
         <p className="od-src" dangerouslySetInnerHTML={{ __html: ringSource(ring, data, by) }} />
-        <div className="btns">
-          {demo ? <button type="button" className="btn" onClick={onAgain}>진짜 반지 재기</button> : null}
-          {demo
-            ? <button type="button" className="btn ghost" onClick={copyAsk}>매장 문의 글 보기</button>
-            : <button type="button" className="btn" onClick={copyAsk}>매장 문의 글 복사</button>}
-          {demo ? <button type="button" className="linkish" onClick={() => shareLink(shareTry, toast)}>친구도 맞혀 보기</button> : <a className="btn ghost" href={priceUrl(ring)} target="_blank" rel="noopener" aria-label={`${ring.name} ${ring.num} 가격 보기`}>가격 보기</a>}
-        </div>
-        <div id="od-next" className="od-next" role="status">{sent && sent === ask ? <><p>{demo ? <><b>진짜 반지를 재면 이 글이 복사돼요.</b> 지금은 시범 숫자예요.</> : copied ? <><b>문의 글을 복사했어요.</b> 매장 채팅이나 문자에 붙여 넣으세요.</> : <><b>이 브라우저에서는 바로 복사할 수 없어요.</b> 아래 글을 길게 눌러 복사해 주세요.</>}</p><blockquote>{sent}</blockquote><a className="btn ghost" href={storeUrl(ring.table)} target="_blank" rel="noopener">{BRANDS[ring.table]} 매장 찾기</a>{demo ? <a className="btn ghost" href={priceUrl(ring)} target="_blank" rel="noopener" aria-label={`${ring.name} 가격 보기`}>가격 보기</a> : null}<small>네이버 검색으로 열려요. 광고가 아니에요.</small></> : null}</div>
+        <StoreAsk id="od-next" s={s} ring={ring} finger={finger} demo={!!demo} first={demo ? <button type="button" className="btn" onClick={onAgain}>진짜 반지 재기</button> : null} end={demo ? <button type="button" className="linkish" onClick={() => shareLink(shareTry, toast)}>친구도 맞혀 보기</button> : null} />
         <AskedAI id="od-ai" label="내가 물어본 AI의 답만 보기" data={data} ai={ai} onAi={onAi} />
       </section>
       <section className="r-sec r-before" aria-labelledby="bf-h">
@@ -161,7 +167,7 @@ const AskedAI = ({ id, label, data, ai, onAi }) => <p className="od-ai"><label h
 /** 줄 날 네 주 전에 뜨는 캘린더 알림. 파일은 /api/remind가 만들고 아무것도 저장하지 않는다 */
 function Remind({ days, day, onDay }) {
   const [date, setDate] = useState('');
-  useEffect(() => { if (day) setDate(day); }, [day]);
+  useEffect(() => { setDate(day ?? ''); }, [day]);
   const tomorrow = nextDay();
   const on = remindDate(date, Date.now()); // 알림이 뜨는 날. 지난 날이거나 두 해가 넘으면 null
   return (
@@ -169,7 +175,7 @@ function Remind({ days, day, onDay }) {
       <ul className="r-days" dangerouslySetInnerHTML={{ __html: daysBlock(days) }} />
       <div className="r-date">
         <label htmlFor="give">우리 기념일</label>
-        <input id="give" type="date" min={tomorrow} max={kstDay(Date.now() + 731 * 86400_000)} value={date} aria-describedby="give-on" onChange={(e) => { setDate(e.target.value); if (remindDate(e.target.value, Date.now())) onDay(e.target.value); }} />
+        <input id="give" type="date" min={tomorrow} max={kstDay(Date.now() + 731 * 86400_000)} value={date} aria-describedby="give-on" onChange={(e) => { setDate(e.target.value); if (remindDate(e.target.value, Date.now())) onDay(e.target.value); }} onBlur={() => { if (!date && day) onDay(null); }} />
         {on ? <a className="btn ghost" href={`/api/remind?d=${date}`}>캘린더에 넣기</a> : <button type="button" className="btn ghost" onClick={() => document.getElementById('give').focus()}>캘린더에 넣기</button>}
       </div>
       <p className="r-note" id="give-on" role="status">{on ? `${koDay(on)} 아침 9시에 알려 줘요.` : date ? '내일부터 2년 안의 날짜를 골라 주세요.' : ''}</p>
@@ -272,15 +278,18 @@ export default function Ring() {
   }
 
   const lookRing = mine.rings.find((r) => r.at === look);
+  const askKept = lookRing ?? mine.rings[0]; // 저장할 때 고른 반지로 매장에 묻는다
+  const askRing = askKept?.ring ? ringsFor(sizesOf(askKept.id), { [askKept.ring]: 1 }).find((r) => r.num) : null;
   const saved = mine.rings.length || mine.day ? (
     <section className="r-sec r-keep" id="keep" aria-labelledby="keep-h">
       <h2 id="keep-h" className="sec-title">{mine.rings.length ? '저장한 호수.' : '적어 둔 기념일.'}</h2>
       {mine.day ? <p className="r-sub">{dayLine(mine.day)}</p> : null}
       <ul className="r-saved">{mine.rings.map((r) => <li key={r.at}><button type="button" className="num" aria-expanded={look === r.at} aria-controls="kept-nums" onClick={() => setLook(look === r.at ? null : r.at)}>{sizesOf(r.id).ho}호</button><span>{FINGERS[r.finger] && r.finger !== 'unknown' ? `${FINGERS[r.finger]} ` : ''}반지{ringName(r) ? `, ${ringName(r)}` : ''}, {shortDate(kstDay(r.at))}에 잼</span></li>)}</ul>
       <div id="kept-nums" className="r-kept">{lookRing ? <div dangerouslySetInnerHTML={{ __html: orderBlock(sizesOf(lookRing.id), api.data, '', 'kept') }} /> : null}</div>
+      {!runs.length && askRing ? <StoreAsk key={askKept.at} id="keep-next" s={sizesOf(askKept.id)} ring={askRing} finger={askKept.finger} label={`${askRing.name} 문의 글 복사`} /> : null}
       {mine.rings.length && api.data?.rings ? <p className="r-note" dangerouslySetInnerHTML={{ __html: `${keptLine(mine.rings[0], api.data) || weekLine(s, api.data)} ${pairSource(api.data)}` }} /> : null}
       {mine.rings.length ? <div className="r-says" dangerouslySetInnerHTML={{ __html: saysBlock({ id: mine.rings[0].ring }, api.data) }} /> : null}
-      <p className="r-note">{mine.rings.length ? '호수를 누르면 반지마다 몇인지 보여요. ' : ''}이 폰에만 있어요. 오래 안 열면 브라우저가 지울 수 있으니 숫자를 따로 적어 두세요. <button type="button" className="linkish" onClick={() => { clearRings(); setMine((m) => ({ ...m, rings: [], day: null })); dropAsks(); setTimeout(() => document.getElementById('sz-h')?.focus(), 60); }}>{mine.asks.length ? '부탁한 링크까지 모두 지우기' : '모두 지우기'}</button></p>
+      <p className="r-note">{mine.rings.length ? '호수를 누르면 반지마다 몇인지 보여요. ' : ''}이 폰에만 있어요. 오래 안 열면 브라우저가 지울 수 있으니 숫자를 따로 적어 두세요. <button type="button" className="linkish" onClick={() => { clearRings(); setMine((m) => ({ ...m, rings: [], day: null })); dropAsks(); if (runs.length) drop(); else setTimeout(() => document.getElementById('sz-h')?.focus(), 60); }}>{mine.asks.length ? '부탁한 링크까지 모두 지우기' : '모두 지우기'}</button></p>
     </section>
   ) : null;
 
@@ -323,7 +332,7 @@ export default function Ring() {
     <section className="r-tile r-solo" aria-labelledby="day-h">
       <h2 id="day-h" className="sec-title" tabIndex={-1}>줄 날을 정해 두세요.</h2>
       <p className="r-sub">네 주 전 아침에 캘린더가 알려 줘요. 네 주가 안 남았으면 내일 알려 줘요.</p>
-      <Remind days={mine.days} day={mine.day} onDay={(d) => { if (saveDay(d)) setMine((m) => ({ ...m, day: d })); else toast('이 브라우저에는 적어 둘 수 없어요. 캘린더에는 넣을 수 있어요'); }} />
+      <Remind days={mine.days} day={mine.day} onDay={(d) => { if (saveDay(d)) { setMine((m) => ({ ...m, day: d })); if (!d) toast('적어 둔 기념일을 지웠어요'); } else toast('이 브라우저에는 적어 둘 수 없어요. 캘린더에는 넣을 수 있어요'); }} />
       <img src="/img/box.webp" width="1200" height="1000" alt="빨간 상자에 담긴 반지" loading="lazy" decoding="async" />
     </section>
   );
@@ -341,18 +350,18 @@ export default function Ring() {
       </section>
       {cover ? <Cover onBack={() => setCover(false)} /> : null}
 
-      {rough ? <RoughResult runs={runs} onFit={openFix} onDrop={drop} /> : null}
-      {missed ? <MissedResult runs={runs} data={api.data} onDemo={() => again(true)} onAgain={() => again()} onPeek={() => { setPeek(last.at); showResult(); }} /> : measured ? <Result key={last.at} runs={runs} api={api} ai={ai} onAi={setAi} onAgain={() => again()} isSaved={mine.rings.some((r) => r.at === last.at)} onSaved={() => setMine((m) => ({ ...m, rings: savedRings() }))} toast={toast} day={dayTile} /> : null}
+      {rough ? <RoughResult runs={runs} onFit={openFix} onDrop={drop} onHide={() => setCover(true)} /> : null}
+      {missed ? <MissedResult runs={runs} data={api.data} onDemo={() => again(true)} onAgain={() => again()} onPeek={() => { setPeek(last.at); showResult(); }} /> : measured ? <Result key={last.at} runs={runs} api={api} ai={ai} onAi={setAi} onAgain={() => again()} isSaved={mine.rings.some((r) => r.at === last.at)} onSaved={() => setMine((m) => ({ ...m, rings: savedRings() }))} toast={toast} day={dayTile} onHide={() => setCover(true)} /> : null}
 
       {saved}
 
       {runs.length ? null : (
         <section className="r-sec r-ready" aria-labelledby="rd-h">
-          <h2 id="rd-h" className="sec-title">반지를 빼 두기 전에.</h2>
+          <h2 id="rd-h" className="sec-title">상대가 반지를 빼기 전에.</h2>
           <p className="r-sub">상대가 씻는 시간은 짧아요. 신용카드를 화면에 한 번 대서 크기를 맞춰 두면, 반지를 잰 뒤 주문할 숫자까지 바로 나와요.</p>
           <ul>
             <li><div><b>화면 크기</b><span>{tuned ? '맞춰 뒀어요. 바로 재면 돼요.' : '폰마다 화면 크기가 달라요. 한 번만 맞추면 돼요.'}</span></div><button type="button" className="btn ghost" onClick={() => openFix()}>{tuned ? '다시 맞추기' : '카드로 맞추기'}</button></li>
-            <li><div><b>누가 오면</b><span>재다가 가리기를 누르면 장보기 메모로 바뀌어요. 완료를 누르면 돌아와요.</span></div><button type="button" className="btn ghost" onClick={() => setCover(true)}>메모 보기</button></li>
+            <li><div><b>누가 오면</b><span>재는 중이든 결과를 보는 중이든, 가리기를 누르면 장보기 메모로 바뀌어요. 완료를 누르면 돌아와요.</span></div><button type="button" className="btn ghost" onClick={() => setCover(true)}>메모 보기</button></li>
             <li><div><b>다시 열면</b><span>기념일까지 남은 날과 저장한 호수, 그 반지를 이번 주 AI가 몇 편에서 말했는지부터 보여요.</span></div><button type="button" className="btn ghost" aria-expanded={dating} onClick={() => { setDating(true); focusOn('day-h'); requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('day-h')?.scrollIntoView({ block: 'center' }))); }}>{mine.day ? '기념일 바꾸기' : '기념일 적기'}</button></li>
           </ul>
         </section>
