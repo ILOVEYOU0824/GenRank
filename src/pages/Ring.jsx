@@ -3,7 +3,7 @@ import { focusOn, postJSON, roomToken, useApi, shortDate } from '../lib.js';
 import { BRANDS, FINGERS, HO_PAGES, START_MM, fingerNote, idOfHo, memoText, middle, refit, scaleAt, sizesOf } from '../../lib/ring.js';
 import { askText, ringsFor } from '../../lib/ring-lines.js';
 import { LEAD_DAYS, remindDate } from '../../lib/remind.js';
-import { brandNums, brandPageBlock, daysBlock, freshLine, heroLine, keptLine, missLine, orderBlock, askedAIs, orderNote, orderRings, pairLine, pairNums, pairSource, priceUrl, quatreBlock, quatreFixTitle, heroFrom, mixedLine, wordBlock, naverNote, questionBlock, questionTitle, resizeLine, ringFigure, ringSource, saidCells, saidHead, saysBlock, shareQuatre, shareTry, sizesBlock, storeUrl, storesBlock, tableGaps, talkBlock, talkTitle, weekLine } from '../../lib/ring-html.js';
+import { brandNums, brandPageBlock, daysBlock, freshLine, heroLine, keptLine, missLine, orderBlock, askedAIs, orderNote, orderRings, pairLine, pairNums, pairSource, priceUrl, quatreBlock, quatreFixTitle, heroFrom, mixedHome, wordBlock, naverNote, questionBlock, questionTitle, resizeLine, ringFigure, ringSource, saidCells, saidHead, saysBlock, shareQuatre, shareTry, sizesBlock, storeUrl, storesBlock, tableGaps, talkBlock, talkTitle, weekLine } from '../../lib/ring-html.js';
 import { ringDays } from '../../lib/dates.js';
 import { weekLabel } from '../../lib/ko.js';
 import { RING_FACTS } from '../../lib/ring-facts.js';
@@ -136,7 +136,7 @@ function Result({ runs, api, ai, onAi, onAgain, isSaved, onSaved, toast, day }) 
             : <button type="button" className="btn" onClick={copyAsk}>매장 문의 글 복사</button>}
           {demo ? <button type="button" className="linkish" onClick={() => shareLink(shareTry, toast)}>친구도 맞혀 보기</button> : <a className="btn ghost" href={priceUrl(ring)} target="_blank" rel="noopener" aria-label={`${ring.name} ${ring.num} 가격 보기`}>가격 보기</a>}
         </div>
-        <div id="od-next" className="od-next" role="status">{sent && sent === ask ? <><p>{demo ? <><b>진짜 반지를 재면 이 글이 복사돼요.</b> 지금은 시범 숫자예요.</> : <><b>문의 글을 복사했어요.</b> 매장 채팅이나 문자에 붙여 넣으세요.</>}</p><blockquote>{sent}</blockquote><a className="btn ghost" href={storeUrl(ring.table)} target="_blank" rel="noopener">{BRANDS[ring.table]} 매장 찾기</a>{demo ? <a className="btn ghost" href={priceUrl(ring)} target="_blank" rel="noopener" aria-label={`${ring.name} 가격 보기`}>가격 보기</a> : null}</> : null}</div>
+        <div id="od-next" className="od-next" role="status">{sent && sent === ask ? <><p>{demo ? <><b>진짜 반지를 재면 이 글이 복사돼요.</b> 지금은 시범 숫자예요.</> : <><b>문의 글을 복사했어요.</b> 매장 채팅이나 문자에 붙여 넣으세요.</>}</p><blockquote>{sent}</blockquote><a className="btn ghost" href={storeUrl(ring.table)} target="_blank" rel="noopener">{BRANDS[ring.table]} 매장 찾기</a>{demo ? <a className="btn ghost" href={priceUrl(ring)} target="_blank" rel="noopener" aria-label={`${ring.name} 가격 보기`}>가격 보기</a> : null}<small>네이버 검색으로 열려요. 광고가 아니에요.</small></> : null}</div>
         <AskedAI id="od-ai" label="물어본 AI만 보기" data={data} ai={ai} onAi={onAi} />
       </section>
       <section className="r-sec r-before" aria-labelledby="bf-h">
@@ -290,7 +290,7 @@ export default function Ring() {
           <div dangerouslySetInnerHTML={{ __html: pairNums(s) }} />
           <p className="r-sub num" data-slot="both" dangerouslySetInnerHTML={{ __html: pairLine(api.data) }} />
           <h3 className="r-h3">상대 호수라면 몇으로 주문하나.</h3>
-          <p className="r-fresh r-mixed" data-slot="mixed" dangerouslySetInnerHTML={{ __html: `까르띠에만이 아니에요. ${mixedLine(api.data)}` }} />
+          <p className="r-fresh r-mixed" data-slot="mixed" dangerouslySetInnerHTML={{ __html: mixedHome(api.data) }} />
           <div className="r-pick"><label htmlFor="ho-pick" className="num"><b>{keptId ? '저장한 ' : ''}{s.ho}호라면</b> <span>안지름 {s.id}mm, 밀어서 바꿔 보세요</span></label><input id="ho-pick" type="range" min={HO_PAGES[0]} max={HO_PAGES.at(-1)} step="1" value={pick} aria-valuetext={`${pick}호`} onChange={(e) => setPick(Number(e.target.value))} /><p className="num" aria-hidden="true"><span>{HO_PAGES[0]}호</span><span>{HO_PAGES.at(-1)}호</span></p></div>
           <div data-slot="order" dangerouslySetInnerHTML={{ __html: orderBlock(s, api.data, ai, 'first') }} />
           <AskedAI id="ho-ai" label="물어본 AI만 보기" data={api.data} ai={ai} onAi={setAi} />
@@ -373,7 +373,7 @@ export default function Ring() {
       {runs.length && !missed ? sizes : null}
 
       <section className="r-tile r-solo" id="ask" aria-labelledby="ask-h">
-        <h2 id="ask-h" className="sec-title">직접 못 재면, 친구에게.</h2>
+        <h2 id="ask-h" className="sec-title">직접 못 재면 친구에게 부탁하세요.</h2>
         <p className="r-sub">같이 사는 가족이나 친한 친구에게 링크를 보내세요. 잰 호수는 나와 그 친구만 볼 수 있어요.</p>
         <AskStart toast={toast} asks={mine.asks} onMade={() => setMine((m) => ({ ...m, asks: myAsks() }))} />
         {mine.asks.length ? <p className="r-note">{mine.asks.map((a, i) => <a key={a.id} href={`/ask/${a.id}`}>{mine.asks.length > 1 ? `부탁 ${i + 1} ` : '지난 부탁 '}확인하기</a>)}<button type="button" className="linkish" onClick={() => dropAsks().then((gone) => { if (gone) focusOn('ask-h'); })}>링크와 호수 지우기</button></p> : null}

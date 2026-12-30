@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { BRANDS, BULGARI, HO_PAGES, MAX_MM, MIN_MM, RULER_MM, TIFFANY, cartierSpan, growBy, idOfHo, memoText, middle, okPxPerMm, refit, rulerOf, sampleRing, scaleAt, sizesOf } from '../lib/ring.js';
-import { wordBlock, brandNums, brandPageBlock, askedAIs, freshLine, heroLine, keptLine, missLine, orderBlock, orderNote, orderRings, priceUrl, ringSource, rowSaid, saysBlock, shareQuatre, shareTry, quatreBlock, quatreFixTitle, mixedLine, pairLine, questionBlock, pairBlock, rulerBlock, sizesBlock, tableGaps, talkBlock, talkTitle, weekLine, wordLine } from '../lib/ring-html.js';
+import { wordBlock, brandNums, brandPageBlock, askedAIs, freshLine, heroLine, keptLine, missLine, orderBlock, orderNote, orderRings, priceUrl, ringSource, rowSaid, saidHead, saysBlock, shareQuatre, shareTry, quatreBlock, quatreFixTitle, mixedLine, pairLine, questionBlock, pairBlock, rulerBlock, sizesBlock, tableGaps, talkBlock, talkTitle, weekLine, wordLine } from '../lib/ring-html.js';
 import { RING_FACTS } from '../lib/ring-facts.js';
 import { readAnswer, readFix, readPair } from '../lib/ring-answers.js';
 import { buildUrl } from '../lib/genrank.js';
@@ -237,13 +237,13 @@ test('첫 HTML: 첫 화면과 호수 화면에 이번 주 숫자와 출처가 �
   await kv.putJSON('runs:state', { week_start: '2026-12-20', checked_at: NOW });
   await kv.putJSON('ring8:2026-12-20', { week_start: '2026-12-20', whole: true, window: null, talk: null, brands: [{ name: 'Cartier', slug: 'cartier', mentions: 78, trials: 192, on: 6, surfaces: 6, table: 'cartier' }] });
   const home = await firstPage(kv, new URL('https://x.test/'), NOW);
-  assert.ok(home.slots.both.includes('알려 준 답은 <b class="num">0편</b>') && home.slots.both.includes('genrank.com/ko-kr/q/') && home.slots.both.includes('/ring/cartier') && !home.slots.sizes && /출처: <a [^>]+>GenRank\.com/.test(home.slots.talk) && home.slots.order.includes('까르띠에 러브') && home.slots.hero.includes('까르띠에 러브, 부쉐론 콰트로처럼') && home.slots['hero-src'].includes('genrank.com/ko-kr/q/') && home.slots['quatre-h'].includes('적은 답은 3편') && home.slots.hero.includes('누르고 있다가 떼면 호수가 나와요') && home.slots.mixed.includes('98편 중 92편') && home.slots.word.includes('답 72편 중 <b class="num">52편</b>') && home.slots.talk.includes('href="#rt-copy"') && home.slots.quatre.includes('boucheron.com/ko/'));
+  assert.ok(home.slots.both.includes('알려 준 답은 <b class="num">0편</b>') && home.slots.both.includes('genrank.com/ko-kr/q/') && home.slots.both.includes('/ring/cartier') && !home.slots.sizes && /출처: <a [^>]+>GenRank\.com/.test(home.slots.talk) && home.slots.order.includes('까르띠에 러브') && home.slots.hero.includes('주문할 숫자도 나와요') && home.slots['hero-src'].includes('genrank.com/ko-kr/q/') && home.slots['quatre-h'].includes('적은 답은 3편') && home.slots.hero.includes('누르고 있다가 떼면 호수가 나와요') && home.slots.mixed.includes('98편 중 92편') && home.slots.mixed.includes('genrank.com/ko-kr/q/') && home.slots.word.includes('답 72편 중 <b class="num">52편</b>') && home.slots.talk.includes('href="#rt-copy"') && home.slots.quatre.includes('boucheron.com/ko/'));
   const p = await firstPage(kv, new URL('https://x.test/ring/14'), NOW);
   assert.equal(p.kind, 'ring');
   assert.ok(p.html.includes('14호') && p.html.includes('답 192번 중 78번') && p.html.includes('15호로 적어요'));
 });
 
-test('AI 답 읽기: 사이즈 때문에 다른 주얼리를 권한 답, 러브와 트리니티를 함께 권한 답', () => {
+test('AI 답 읽기: 사이즈 이야기를 하며 다른 주얼리를 권한 답, 러브와 트리니티를 함께 권한 답', () => {
   assert.equal(readAnswer('반지는 호수를 모르면 실패하기 쉽습니다. 조절 가능한 목걸이를 고르세요.').away, true);
   assert.equal(readAnswer('반지는 호수를 확인하세요. 색도 중요해요.').away, false);
   assert.equal(readAnswer('목걸이가 가장 무난해요.').away, false);
@@ -479,7 +479,7 @@ test('새 주 답을 세어 합계에 더한다. 같은 주를 두 번 세지 �
   assert.deepEqual(asked, [3]);
   assert.deepEqual([got.facts.answers, got.facts.need, got.facts.pair.answers, got.facts.pair.both, got.facts.to], [RING_FACTS.answers + 1, RING_FACTS.need + 1, RING_FACTS.pair.answers + 2, RING_FACTS.pair.both + 1, week]);
   assert.ok(talkTitle(got).includes(`${RING_FACTS.answers + 1}편 중`));
-  assert.equal(talkTitle({ facts: { ...RING_FACTS, answers: 70, away: 1 } }), 'AI 답 70편 중 1편은 사이즈 때문에 다른 주얼리를 권했어요.');
+  assert.equal(talkTitle({ facts: { ...RING_FACTS, answers: 70, away: 1 } }), 'AI 답 70편 중 1편은 사이즈 이야기를 하며 다른 주얼리를 권했어요.');
 });
 
 test('주소마다 공유 그림이 다르고 파일이 있다', () => {
@@ -535,7 +535,6 @@ test('첫 화면의 이번 주 한 줄과 저장한 반지: 조사와 링크, �
   assert.ok(brandPageBlock('boucheron', null).length && !/부쉐론를|불가리을/.test(['boucheron', 'bulgari', 'tiffany', 'cartier'].map((t) => brandPageBlock(t, { week_start: RING_FACTS.to, facts: RING_FACTS, brands: [{ table: t, slug: 'x', name: t, on: 6, surfaces: 6, mentions: 9, trials: 192 }] })).join()));
   assert.ok(!quatreBlock(null, true).split('<details')[0].includes('Gemini')); // AI끼리 견준 수는 접어 둔다
   assert.ok(!quatreBlock(null, true).split('<details')[0].includes(`${RING_FACTS.rings.quatre}편`) && /묻지는 않았어요/.test(quatreBlock(null, true))); // 첫 화면에서는 첫 장면의 수를 되풀이하지 않는다
-  assert.ok(heroLine(null).includes('까르띠에 러브, 부쉐론 콰트로처럼'));
   for (const h of [missLine(null)]) assert.ok(h.includes(`${RING_FACTS.pair.answers}편 중 ${RING_FACTS.rings.quatre}편`), h); // 데이터를 못 받아도 적어 둔 기록으로 말한다
   assert.ok(/묻지는 않았어요/.test(missLine(null)) && (missLine(null).match(/genrank\.com\/ko-kr\/q\//g) ?? []).length === 2);
   assert.ok(keptLine({ ring: 'quatre' }, d).startsWith('저장한 부쉐론 콰트로는 이번 주 답 12편 중 0편이 말했어요(지난주는 12편 중 0편). <b>콰트로는 구매 후'));
@@ -637,4 +636,10 @@ test('계산 방법의 첫 HTML: 센 표가 첫 화면과 같은 합계로 채�
   await kv.putJSON(`ring8:${RING_FACTS.to}`, { week_start: RING_FACTS.to, brands: [], whole: true, facts: { ...RING_FACTS, away: 999 } });
   const p = await firstPage(kv, new URL('https://x.test/how'), NOW);
   assert.ok(p.kind === 'how' && p.slots['how-counts'].includes('999편') && p.slots['how-weeks'].includes(`${RING_FACTS.weeks}주치`) && p.boot['/api/ring']);
+});
+
+test('물어본 AI를 고르면 그 AI가 답한 주 수를 적는다 (도중에 측정을 시작한 AI)', () => {
+  const late = RING_FACTS.ai.find((a) => a.weeks < RING_FACTS.weeks), ring = { id: 'quatre', name: '부쉐론 콰트로' }, d = { facts: RING_FACTS };
+  assert.ok(late);
+  for (const h of [ringSource(ring, d, late.name), saidHead(d, late.name), orderNote(sizesOf(16.3), d, '', late.name).split('<details')[0].split('출처: ')[1]]) assert.ok(h.includes(`${late.weeks}주`) && !h.includes(`${RING_FACTS.weeks}주`), h);
 });
