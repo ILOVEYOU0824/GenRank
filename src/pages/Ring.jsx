@@ -258,7 +258,6 @@ export default function Ring() {
       const same = info.demo ? null : r.find((x) => x.take === info.take && !x.demo);
       return [...r.filter((x) => x !== same && !x.old && !info.demo && !x.demo && x.fitted === info.fitted && x.scale === info.scale), { mm, at: same?.at ?? Date.now(), dpr: window.devicePixelRatio, ...info }];
     });
-    if (!info.demo && !info.fitted) setPick(Math.min(HO_PAGES.at(-1), Math.max(HO_PAGES[0], sizesOf(mm).ho)));
     showResult();
   }
   const showResult = () => requestAnimationFrame(() => requestAnimationFrame(() => { const el = document.getElementById('result'); el?.scrollIntoView(); el?.focus({ preventScroll: true }); }));
@@ -326,18 +325,13 @@ export default function Ring() {
 
   // 이 호수면 반지마다 몇인지. 재기 전에는 첫 장면 바로 아래에서 밀어 보고, 잰 뒤에는 결과 아래에서 눈금자로 본다
   const sizes = (
+    <>
     <section className="r-sec" aria-labelledby="sz-h">
       <h2 id="sz-h" className="sec-title" tabIndex={-1}>{measured ? `${s.ho}호 반지, 브랜드마다 숫자가 달라요.` : '같은 까르띠에인데, 러브와 트리니티는 숫자가 달라요.'}</h2>
       {measured ? <p className="r-sub">굵은 숫자가 그 브랜드에서 부르는 사이즈예요.</p> : (
         <>
           <div dangerouslySetInnerHTML={{ __html: pairNums(s) }} />
           <p className="r-sub num" data-slot="both" dangerouslySetInnerHTML={{ __html: pairLine(api.data) }} />
-          <h3 className="r-h3">호수를 이미 안다면, 밀어서 바꿔 보세요.</h3>
-          <div className="r-pick"><label htmlFor="ho-pick" className="num"><b>{keptId ? '저장한 ' : ''}{s.ho}호라면</b> <span>안지름 {s.id}mm</span></label><input id="ho-pick" type="range" min={HO_PAGES[0]} max={HO_PAGES.at(-1)} step="1" value={pick} aria-valuetext={`${pick}호`} onChange={(e) => setPick(Number(e.target.value))} /><p className="num" aria-hidden="true"><span>{HO_PAGES[0]}호</span><span>{HO_PAGES.at(-1)}호</span></p></div>
-          <div data-slot="order" dangerouslySetInnerHTML={{ __html: orderBlock(s, api.data, '', 'first') }} />
-          {/* 저장한 호수는 그때 잰 안지름으로 낸 숫자다. /ring/{호수}의 대표값과 하나 다를 수 있어 여기서 편다 */}
-          {keptId ? <details className="sz-more"><summary>눈금자와 다른 브랜드 보기</summary><div dangerouslySetInnerHTML={{ __html: sizesBlock(s, api.data) }} /></details> : <p className="r-note"><a href={`/ring/${HO_PAGES.includes(s.ho) ? s.ho : START_HO}`}>{s.ho}호를 눈금자와 다른 브랜드로 보기</a></p>}
-          <div data-slot="word" dangerouslySetInnerHTML={{ __html: wordBlock(api.data) }} />
         </>
       )}
       {measured ? <DataNote api={api} /> : null}
@@ -346,6 +340,15 @@ export default function Ring() {
       <details className="sz-more r-nums"><summary>5호부터 25호까지 따로 보기</summary><ul>{HO_PAGES.map((n) => <li key={n}><a href={`/ring/${n}`}>{n}호</a></li>)}</ul></details>
       <p className="sz-foot">공식 표끼리도 호수가 달라요. 둘레 {GAP.mm}mm를 불가리 표는 {GAP.bulgari}호, 티파니 표는 {GAP.tiffany}호로 적어요. 불가리는 손가락, 티파니는 반지 안쪽을 잰 둘레예요. 여기서는 반지 안쪽을 재니, 불가리와 까르띠에는 한 호쯤 다를 수 있어요.</p></details> : null}
     </section>
+    {measured ? null : <section className="r-sec" aria-labelledby="ho-h">
+      <h2 id="ho-h" className="sec-title">호수를 이미 알면, 밀어서 바꿔 보세요.</h2>
+      <div className="r-pick"><label htmlFor="ho-pick" className="num"><b>{keptId ? '저장한 ' : ''}{s.ho}호라면</b> <span>안지름 {s.id}mm</span></label><input id="ho-pick" type="range" min={HO_PAGES[0]} max={HO_PAGES.at(-1)} step="1" value={pick} aria-valuetext={`${pick}호`} onChange={(e) => setPick(Number(e.target.value))} /><p className="num" aria-hidden="true"><span>{HO_PAGES[0]}호</span><span>{HO_PAGES.at(-1)}호</span></p></div>
+      <div data-slot="order" dangerouslySetInnerHTML={{ __html: orderBlock(s, api.data, '', 'first') }} />
+      {/* 저장한 호수는 그때 잰 안지름으로 낸 숫자다. /ring/{호수}의 대표값과 하나 다를 수 있어 여기서 편다 */}
+      {keptId ? <details className="sz-more"><summary>눈금자와 다른 브랜드 보기</summary><div dangerouslySetInnerHTML={{ __html: sizesBlock(s, api.data) }} /></details> : <p className="r-note"><a href={`/ring/${HO_PAGES.includes(s.ho) ? s.ho : START_HO}`}>{s.ho}호를 눈금자와 다른 브랜드로 보기</a></p>}
+      <div data-slot="word" dangerouslySetInnerHTML={{ __html: wordBlock(api.data) }} />
+    </section>}
+    </>
   );
 
   // 왜 직접 재야 하나. 잰 뒤에는 맨 끝
@@ -379,7 +382,7 @@ export default function Ring() {
       </section>
       {cover ? <Cover onBack={() => setCover(false)} /> : null}
 
-      {rough ? <RoughResult runs={runs} data={api.data} onFit={openFix} onRedo={() => { setRuns([]); saveRough([]); again(); }} onDrop={drop} onHide={() => setCover(true)} /> : null}
+      {rough ? <RoughResult runs={runs} data={api.data} onFit={openFix} onRedo={() => { setRuns([]); again(); /* 보관한 어림값은 새로 잰 값이 대신할 때까지 둔다 */ }} onDrop={drop} onHide={() => setCover(true)} /> : null}
       {missed ? <MissedResult runs={runs} data={api.data} onDemo={() => again(true)} onAgain={() => again()} onPeek={() => { setPeek(last.at); showResult(); }} /> : measured ? <Result key={last.at} runs={runs} api={api} ai={ai} onAi={setAi} onAgain={() => again()} isSaved={mine.rings.some((r) => r.at === last.at)} onSaved={() => setMine((m) => ({ ...m, rings: savedRings() }))} toast={toast} day={dayTile} onHide={() => setCover(true)} choice={choice} /> : null}
 
       {saved}
