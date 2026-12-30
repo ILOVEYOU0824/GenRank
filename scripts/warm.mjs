@@ -70,7 +70,7 @@ async function images(key) {
 
 const t0 = Date.now();
 const fetched = new Set();
-let failed = 0;
+let failed = 0, stopped = false;
 try {
   const queue = [...LIST]; // 쉬는 동안 받아 보지도 못한 종류는 맨 뒤에 한 번 더. 받아 봤는데 모자란 종류까지 다시 부르면 하루 한도에 가까워진다
   for (const [n, c] of queue.entries()) {
@@ -87,9 +87,9 @@ try {
 } catch (e) {
   if (!(e instanceof Stop)) throw e;
   console.log(`멈춤: ${e.message}`);
-  failed++;
+  failed++; stopped = true; // 끝까지 못 채운 실행은 Actions에서 실패로 보인다
 }
 // 반지 화면(질문 셋, 3건), 선물 첫 화면, 설 특집은 위에서 채운 결과를 모아 만든다
-for (const p of ['/api/ring', '/api/home', '/api/overview']) { const { status, body } = await get(p); console.log(p, status, body?.week_start ?? body?.code ?? ''); }
+for (const p of ['/api/ring', '/api/home', '/api/overview']) { const { status, body } = await get(p); console.log(p, status, body?.week_start ?? body?.code ?? ''); if (status !== 200) failed++; }
 console.log(`끝: 새로 받은 종류 ${fetched.size}개, 실패 ${failed}개, ${Math.round((Date.now() - t0) / 1000)}초`);
-process.exitCode = failed > 5 ? 1 : 0;
+process.exitCode = stopped || failed > 5 ? 1 : 0;

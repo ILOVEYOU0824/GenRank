@@ -12,7 +12,7 @@ export function usePath(initial) {
   return path;
 }
 export function go(to, { hash } = {}) {
-  if (to === window.location.pathname + window.location.search && !hash) return;
+  if (to === window.location.pathname + window.location.search && !hash) { window.scrollTo(0, 0); focusAt(document.getElementById('main')); return; } // 지금 화면의 이름을 누르면 맨 위로
   window.history.pushState({}, '', to + (hash ? `#${hash}` : ''));
   window.dispatchEvent(new PopStateEvent('popstate'));
   if (!hash) window.scrollTo(0, 0);

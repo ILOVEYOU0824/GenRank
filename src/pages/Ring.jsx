@@ -238,7 +238,7 @@ export default function Ring() {
   const missed = isMissed(runs) && runs.at(-1).at !== peek;
   const measured = runs.length > 0 && !rough;
   useEffect(() => { if (last && !last.demo) { saveRough(rough ? runs : []); saveLast(rough ? [] : runs); } }, [runs]); // eslint-disable-line react-hooks/exhaustive-deps
-  const drop = () => { saveRough([]); saveLast([]); setTry(false); setRuns([]); setRound(0); setWiped((n) => n + 1); window.scrollTo(0, 0); focusOn('rt-copy'); };
+  const drop = () => { setPick(START_HO); saveRough([]); saveLast([]); setTry(false); setRuns([]); setRound(0); setWiped((n) => n + 1); window.scrollTo(0, 0); focusOn('rt-copy'); };
   // 저장한 호수에 맞춰져 있는 동안은 그때 잰 안지름으로. 호수의 대표값으로 하면 저장한 숫자와 하나 어긋날 수 있다
   const keptId = mine.rings.length && sizesOf(mine.rings[0].id).ho === pick ? mine.rings[0].id : 0;
   const s = sizesOf(measured ? sizeOf(runs) : keptId || (pick === START_HO ? START_MM : idOfHo(pick)));
@@ -304,7 +304,7 @@ export default function Ring() {
       {!runs.length && askRing ? <StoreAsk key={askKept.at} id="keep-next" s={sizesOf(askKept.id)} ring={askRing} finger={askKept.finger} label={`${askRing.name} 문의 글 복사`} /> : null}
       {mine.rings.length && api.data?.rings ? <p className="r-note" dangerouslySetInnerHTML={{ __html: `${keptLine(mine.rings[0], api.data) || weekLine(s, api.data)} ${pairSource(api.data)}` }} /> : null}
       {mine.rings.length ? <div className="r-says" dangerouslySetInnerHTML={{ __html: saysBlock({ id: mine.rings[0].ring }, api.data) }} /> : null}
-      <p className="r-note">{mine.rings.length ? '호수를 누르면 반지마다 몇인지 보여요. ' : ''}이 폰에만 있어요. 오래 안 열면 브라우저가 지울 수 있으니 숫자를 따로 적어 두세요. <button type="button" className="linkish" onClick={() => { clearRings(); setMine((m) => ({ ...m, rings: [], day: null })); dropAsks(); if (runs.length) drop(); else setTimeout(() => document.getElementById('sz-h')?.focus(), 60); }}>{mine.asks.length ? '부탁한 링크까지 모두 지우기' : '모두 지우기'}</button></p>
+      <p className="r-note">{mine.rings.length ? '호수를 누르면 반지마다 몇인지 보여요. ' : ''}이 폰에만 있어요. 오래 안 열면 브라우저가 지울 수 있으니 숫자를 따로 적어 두세요. <button type="button" className="linkish" onClick={() => { clearRings(); setPick(START_HO); setMine((m) => ({ ...m, rings: [], day: null })); dropAsks(); if (runs.length) drop(); else setTimeout(() => document.getElementById('sz-h')?.focus(), 60); }}>{mine.asks.length ? '부탁한 링크까지 모두 지우기' : '모두 지우기'}</button></p>
     </section>
   ) : null;
 

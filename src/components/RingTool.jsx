@@ -6,7 +6,7 @@
 //   quiz       시범 반지를 재기 전에 몇 호인지 눈으로 먼저 맞혀 본다
 //   onFit      잰 뒤에 카드만 맞추러 온 것. 맞춘 배율(그만두면 null)을 돌려준다
 import { useEffect, useRef, useState } from 'react';
-import { CARD_MM, COIN_MM, FAST_MM, MAX_MM, MIN_MM, clampMm, growBy, guessPxPerMm, okPxPerMm, refit, sampleRing, scaleAt, sizesOf } from '../../lib/ring.js';
+import { CARD_LONG_MM, CARD_MM, COIN_MM, FAST_MM, MAX_MM, MIN_MM, clampMm, growBy, guessPxPerMm, okPxPerMm, refit, sampleRing, scaleAt, sizesOf } from '../../lib/ring.js';
 import { saveScale, savedScale } from '../ring-store.js';
 import { IconMinus, IconPlus } from '../icons.jsx';
 
@@ -174,10 +174,12 @@ export default function RingTool({ children, foot = null, doneLabel = '결과 �
   const first = mode === 'intro';
   const fitting = mode === 'card' || mode === 'coin';
   const ref = mode === 'coin' ? COIN_MM : CARD_MM;
-  const px = draft ?? scale;
+  // 처음 맞출 때는 카드의 양옆이 화면 안에 다 보이는 크기에서 시작한다
+  const fitStart = (m) => (m === 'coin' ? Math.min(scale, 9) : fitted ? Math.min(scale, 7.5) : Math.min(scale, (Math.min(window.innerWidth, 560) - 40) / CARD_MM));
+  const px = draft ?? (fitting ? fitStart(mode) : scale);
   const pxMax = mode === 'coin' ? 9 : 7.5;
   const tooSmall = scale > 9; // 브라우저를 절반쯤으로 축소했다. 카드가 화면의 재는 자리보다 커서 맞출 수 없다
-  function openFit(m) { setDraft(Math.min(scale, m === 'coin' ? 9 : 7.5)); setMode(m); }
+  function openFit(m) { setDraft(fitStart(m)); setMode(m); }
   function saveFit() {
     if (!okPxPerMm(px)) return;
     // 재던 중에 맞추면, 화면에 보이던 원의 실제 크기는 그대로이므로 잰 값을 새 배율로 바로잡는다 (시범 반지는 그림도 같이 커져서 그대로)
@@ -213,7 +215,7 @@ export default function RingTool({ children, foot = null, doneLabel = '결과 �
       {fitting ? (
         <div className="rt-copy" ref={copy} tabIndex={-1}>
           <h1>{mode === 'card' ? cardFirst ? '먼저, 카드로 화면 크기를 맞춰요.' : '카드로 화면 크기를 맞춰요.' : '500원 동전에 맞추세요.'}</h1>
-          <p>{mode === 'card' ? '신용카드나 교통카드를 세워서 올리고, 밝은 면의 양옆이 카드와 같아질 때까지 움직이세요.' : '동전을 올리고, 밝은 원이 동전 밖으로 막 보이기 직전까지 움직이세요.'}</p>
+          <p>{mode === 'card' ? '신용카드나 교통카드를 그림처럼 세워서 올리고, 밝은 면의 양옆이 카드와 같아질 때까지 움직이세요.' : '동전을 올리고, 밝은 원이 동전 밖으로 막 보이기 직전까지 움직이세요.'}</p>
         </div>
       ) : (
         <div className="rt-copy" ref={copy} tabIndex={-1}><Steady as="h1" longest="반지를 빛 위에 올리세요.">{asking ? '이 반지, 몇 호 같아요?' : held ? '틈이 사라졌나요?' : quiz && demo ? '이제 재서 확인해요.' : '반지를 빛 위에 올리세요.'}</Steady><Steady as="p" id="rt-how" aria-live="polite" longest={LONGEST}>{zoomed ? ZOOMED : asking ? `눈으로 먼저 맞혀 보세요. ${fitted ? '그다음에 재서 확인해요.' : '화면 크기를 안 맞춰서 조금 다르게 보일 수 있어요.'}` : held ? '아직 틈이 보이면 + 단추로, 너무 커졌으면 - 단추로 고치세요.' : tapped ? '계속 누르고 있어야 빛이 커져요. 아주 작은 반지는 + 단추로 재세요.' : '단추를 누르고 있다가, 안쪽의 어두운 틈이 사라지면 손을 떼세요.'}</Steady><p className="sr-only" role="status">{held ? said : ''}</p></div>
@@ -221,7 +223,7 @@ export default function RingTool({ children, foot = null, doneLabel = '결과 �
 
       <div className="rt-stage">
         {fitting
-          ? <div className={`rt-ref rt-${mode}`} style={{ width: ref * px, height: (mode === 'card' ? 34 : ref) * px }} />
+          ? <div className={`rt-ref rt-${mode}`} style={mode === 'card' ? { width: ref * px, height: `min(${CARD_LONG_MM * px}px, 100%)`, borderRadius: `${3.2 * px}px ${3.2 * px}px 0 0` } : { width: ref * px, height: ref * px }} />
           : <>
             <div className="rt-disc" style={{ width: mm * scale, height: mm * scale }} />
             {demo ? <img className="rt-demo" src="/img/ring.webp" alt="" style={{ width: IMG_MM * scale * (demo.mm / DEMO_MM), height: IMG_MM * scale * (demo.mm / DEMO_MM) }} /> : null}
@@ -238,7 +240,7 @@ export default function RingTool({ children, foot = null, doneLabel = '결과 �
           {zoomed ? <p className="rt-later" role="status">{ZOOMED}</p> : null}
           {tooSmall ? <p className="rt-later" role="status">화면을 너무 작게 줄여 놓아서 맞출 수 없어요. 브라우저 확대를 100%로 되돌려 주세요.</p> : null}
           {cardFirst && !fitted ? <p className="rt-later">카드도 500원도 없으면 나중에 이 링크를 다시 여세요. 맞추지 않고 재면 몇 호씩 틀릴 수 있어요.</p> : null}
-          {fitted || cardFirst ? null : <div className="rt-links"><button type="button" onClick={() => { setDraft(null); if (onFit) onFit(null); else setMode('measure'); }}>나중에 맞추기</button></div>}
+          {cardFirst && !fitted ? null : <div className="rt-links"><button type="button" onClick={() => { setDraft(null); if (onFit) onFit(null); else setMode('measure'); }}>{fitted ? '바꾸지 않고 나가기' : '나중에 맞추기'}</button></div>}
         </div>
       ) : (
         <div className={`rt-ctl${asking ? ' rt-asking' : ''}`}>
