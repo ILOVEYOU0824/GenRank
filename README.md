@@ -39,7 +39,7 @@
 - **'커플링' 대신 '웨딩 밴드'라고 물으면 많이 나오는 반지가 달라져요.** 티파니 밀그레인은 "커플링 인기 있는 브랜드 추천해 줘" 답 72편 중 12편, "웨딩 밴드 유명한 브랜드 추천해 줘" 답 72편 중 **52편**에 나왔어요. 커플링으로만 물으면 여섯 편에 한 번꼴로만 나오는 반지예요. 그래서 결과의 반지 줄마다 두 질문의 편수를 따로 적어요([티파니 화면](https://gift-overlap.pages.dev/ring/tiffany)).
 - **AI가 두 번째로 많이 말한 부쉐론 콰트로는 사고 나면 사이즈를 못 고쳐요.** 부쉐론은 [구매 후 사이즈 조절이 불가하다](https://www.boucheron.com/ko/choose-my-quatre-ring)고 안내해요(2026-12-28 확인). 답 144편 중 81편이 콰트로를 말했고, 고칠 수 없거나 어렵다고 적은 답은 **3편**이에요(질문이 수선을 묻지는 않았어요). [커플링 답](https://gift-overlap.pages.dev/q/fashion-jewelry-best-couple-ring), [웨딩 밴드 답](https://gift-overlap.pages.dev/q/fashion-jewelry-best-couple-ring-2)
 - **AI 답 72편 중 42편은 사이즈 이야기를 하며 반지 말고 다른 주얼리를 권했어요.** "선물하기 좋은 주얼리는?"의 답이에요. 사이즈를 말한 문장이나 바로 옆 문장에서 목걸이 같은 다른 주얼리를 권하면 셌어요. 그중 2편은 권한 문장이 취향을 까닭으로 들어요. 반지 재는 방법을 말한 답은 0편이에요(질문이 묻지는 않았어요). [답 72편 하나씩](https://gift-overlap.pages.dev/q/jewelry-pieces-make-gifts-ko)
-- **물어본 AI에 따라 나오는 반지가 달라요.** 콰트로를 말한 답이 Gemini 3.5 Flash-Lite에서는 14편 중 14편, Naver AI Tab에서는 20편 중 1편이에요(답 수가 적어 몇 편 차이는 우연일 수 있어요). 그래서 물어본 AI를 고르면 주문할 반지가 그 AI가 많이 말한 순서로 바뀌어요.
+- **물어본 AI에 따라 나오는 반지가 달라요.** 콰트로를 말한 답이 Gemini 3.5 Flash-Lite에서는 14편 중 14편, Naver AI Tab에서는 20편 중 1편이에요(커플링과 웨딩 밴드 합계, 답 수가 적어 몇 편 차이는 우연일 수 있어요). 그래서 물어본 AI를 고르면 주문할 반지가 그 AI가 많이 말한 순서로 바뀌어요.
 
 세는 규칙은 이 답들을 보며 맞춘 낱말 규칙이라 한두 편은 다르게 셀 수 있어요. 답마다의 판정은 [docs/ring-answers.md](docs/ring-answers.md)에 있어요. 답 수가 주마다 다른 것은 GenRank.com이 답을 받는 AI가 8곳에서 6곳으로 바뀌었기 때문이에요.
 
@@ -144,6 +144,7 @@ http://localhost:8788 에서 열려요. 테스트는 `npm test`예요. 카드 �
 - 화면(`src/`), 서버(`functions/api/`), 계산 규칙과 저장(`lib/`), 테스트(`test/`), 다시 세기(`scripts/ring-answers.mjs`)
 - 반지 화면의 그림은 Blender로, 선물 화면의 상자는 three.js로 직접 만든 3D예요. 아이콘은 Phosphor, 글꼴은 Pretendard에서 쓰는 글자만 모은 'Gift Sans'(OFL 1.1)예요.
 - AI 도구: 코드와 화면 문구는 Claude Code(Anthropic)와 함께 썼어요. 다른 선물 화면의 아이디어, 기능과 디자인 방향, 화면 확인은 만든 사람이 했어요. 반지 재기는 만든 사람의 요청으로 Claude가 후보를 견줘 제안하고 만들었어요.
+- 부탁 링크와 선물 방에서 무엇을 언제까지 저장하는지는 [계산 방법 화면](https://gift-overlap.pages.dev/how#count)에 적었어요. 연락처는 묻지 않아요.
 - API 키는 서버 비밀 값으로만 들어가고, 저장소와 화면 어디에도 없어요. `test/key.test.js`가 저장소의 파일과 빌드한 화면 파일에 키 모양 글자가 없는지 확인해요.
 
 ## 출처

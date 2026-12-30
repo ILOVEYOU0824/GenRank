@@ -8,7 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 import { CATALOG } from '../lib/catalog.js';
 import { QUESTIONS } from '../lib/ring-question.js';
-import { HO_PAGES, cartierSpan, idOfHo, sizesOf } from '../lib/ring.js';
+import { HO_PAGES, idOfHo, sizesOf, tiffanySpan } from '../lib/ring.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'public', 'og');
@@ -76,14 +76,14 @@ const ringPage = async (name, big, small, note) => {
   const png = await sharp(new Resvg(s, { font: { fontFiles, loadSystemFonts: false, defaultFontFamily: 'Pretendard' }, fitTo: { mode: 'width', value: 1200 } }).render().asPng()).png({ palette: true, quality: 85 }).toBuffer();
   writeFileSync(join(OUT, `ring-${name}.png`), png);
 };
-const cartierOf = (s) => { const c = cartierSpan(s); return c.min === c.max ? c.min : `${c.min}~${c.max}`; };
+const cartierOf = (s, line) => s.cartier.find((c) => c.line === line)?.size;
 for (const n of HO_PAGES) {
   const s = sizesOf(idOfHo(n));
-  await ringPage(n, `${n}호`, `안지름 ${s.id}mm, 둘레 ${s.around}mm`, `티파니 ${s.tiffany.size}, 불가리 ${s.bulgari}, 까르띠에 ${cartierOf(s)}`);
+  await ringPage(n, `${n}호`, `안지름 ${s.id}mm, 둘레 ${s.around}mm`, [`티파니 ${tiffanySpan(s)}`, `불가리 ${s.bulgari}`, cartierOf(s, '러브 스몰') && `까르띠에 러브 스몰 ${cartierOf(s, '러브 스몰')}`].filter(Boolean).join(', '));
 }
 const s11 = sizesOf(idOfHo(11));
-await ringPage('cartier', '까르띠에', `국내 11호 반지는 ${cartierOf(s11)}`, '같은 손가락도 라인마다 숫자가 달라요');
-await ringPage('tiffany', '티파니', `국내 11호 반지는 ${s11.tiffany.size}`, '0.5 단위로 나가는 티파니 사이즈');
+await ringPage('cartier', '까르띠에', `러브 스몰 ${cartierOf(s11, '러브 스몰')}, 트리니티 라지 ${cartierOf(s11, '트리니티 라지')}`, '국내 11호. 같은 손가락도 라인마다 숫자가 달라요');
+await ringPage('tiffany', '티파니', `국내 11호 반지는 ${tiffanySpan(s11)}`, '0.5 단위로 나가는 티파니 사이즈');
 await ringPage('bulgari', '불가리', `국내 11호 반지는 ${s11.bulgari}`, '국내 호수에 40을 더한 숫자');
 await ringPage('boucheron', '부쉐론', `국내 11호 반지는 콰트로 ${s11.boucheron.quatre}`, '구매 후 사이즈를 조절할 수 없는 반지');
 for (const [slug, text] of Object.entries(QUESTIONS)) await ringPage(slug, 'AI 답 하나씩', `“${text}”`, '주마다 세고, 답 속 문장을 적었어요');

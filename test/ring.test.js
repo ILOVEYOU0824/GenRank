@@ -261,7 +261,7 @@ test('첫 HTML: 첫 화면과 호수 화면에 이번 주 숫자와 출처가 �
   await kv.putJSON('runs:state', { week_start: '2026-12-20', checked_at: NOW });
   await kv.putJSON('ring9:2026-12-20', { week_start: '2026-12-20', whole: true, window: null, talk: null, brands: [{ name: 'Cartier', slug: 'cartier', mentions: 78, trials: 192, on: 6, surfaces: 6, table: 'cartier' }] });
   const home = await firstPage(kv, new URL('https://x.test/'), NOW);
-  assert.ok(home.slots.both.includes('알려 준 답은 <b class="num">0편</b>') && home.slots.both.includes('genrank.com/ko-kr/q/') && home.slots.both.includes('/ring/cartier') && !home.slots.sizes && /출처: <a [^>]+>GenRank\.com/.test(home.slots.talk) && home.slots.order.includes('까르띠에 러브') && home.slots.hero.includes('브랜드별 주문 사이즈까지 보여 줘요') && home.slots['hero-src'].includes('genrank.com/ko-kr/q/') && home.slots.quatre.includes('81편</b>, 그중 고치기 어렵다고 적은 답은 <b class="num">3편') && home.slots.hero.includes('누르고 있다가 떼면 몇 호쯤인지 나와요') && !('mixed' in home.slots) && home.slots.word.includes('답 72편 중 <b class="num">52편</b>') && home.slots.talk.includes('href="#rt-copy"') && home.slots.quatre.includes('boucheron.com/ko/'));
+  assert.ok(home.slots.both.includes('알려 준 답은 <b class="num">0편</b>') && home.slots.both.includes('genrank.com/ko-kr/q/') && home.slots.both.includes('/ring/cartier') && !home.slots.sizes && /출처: <a [^>]+>GenRank\.com/.test(home.slots.talk) && home.slots.order.includes('까르띠에 러브') && home.slots.hero.includes('주문할 숫자까지 나와요') && home.slots['hero-src'].includes('genrank.com/ko-kr/q/') && home.slots.quatre.includes('81편</b>, 그중 고치기 어렵다고 적은 답은 <b class="num">3편') && home.slots.hero.includes('누르고 있다가 떼면 몇 호쯤인지 나와요') && !('mixed' in home.slots) && home.slots.word.includes('답 72편 중 <b class="num">52편</b>') && home.slots.talk.includes('href="#rt-copy"') && home.slots.quatre.includes('boucheron.com/ko/'));
   const p = await firstPage(kv, new URL('https://x.test/ring/14'), NOW);
   assert.equal(p.kind, 'ring');
   assert.ok(p.html.includes('14호') && p.html.includes('답 192번 중 78번') && p.html.includes('15호로 적어요'));
@@ -297,7 +297,7 @@ test('재자마자 보는 답: 답에서 많이 나온 반지부터, 표가 없�
   const html = orderBlock(s, { week_start: '2026-12-27', facts, rings: { answers: 12, n: { love: 8, bzero: 3 } } });
   const at = (t) => html.indexOf(t);
   assert.ok(at('/ring/cartier') < at('/ring/bulgari') && at('/ring/bulgari') < at('/ring/boucheron'));
-  assert.ok(html.includes('>51<') && html.includes('>52<') && html.includes('>49/50<') && html.includes('>5.5<'));
+  assert.ok(html.includes('>51<') && html.includes('>52<') && html.includes('>49, 50<') && html.includes('>5.5<'));
   assert.ok(html.includes('이번 주 3편') && html.includes('쇼메 비 마이 러브(10주 합계 3편)') && html.includes('2026년 12월 27일 주 답 12편에서는 까르띠에 러브가 8편') && html.includes('GenRank.com'));
   assert.ok(ringSource({ id: 'love', name: '까르띠에 러브' }, { facts }).includes('GenRank.com') && orderRings(s, { facts })[0].num === '52' && orderRings(s, { facts })[1].num === '51');
   assert.ok(!orderBlock(sizesOf(13), { facts }).includes('>티파니 T<'));
@@ -568,7 +568,7 @@ test('첫 화면의 이번 주 한 줄과 저장한 반지: 조사와 링크, �
 test('같은 손가락인데 숫자가 다른 답: 답 속 반지 이름을 공식 표와 겹쳐 센다', () => {
   const s = sizesOf(idOfHo(11));
   assert.equal(mixedSizes(['love', 'bzero'], s), false); // 러브 클래식이면 둘 다 51
-  assert.equal(mixedSizes(['love', 'trinity'], s), true); // 52/51과 49/50
+  assert.equal(mixedSizes(['love', 'trinity'], s), true); // 52, 51과 49, 50
   assert.equal(mixedSizes(['love', 'quatre'], s), false); // 러브 스몰이면 둘 다 52
   assert.equal(mixedSizes(['trinity', 'juste'], s), false); // 트리니티는 모델에 따라 50일 수도 있다
   for (const ids of [['love'], ['love', 'coco'], [], undefined]) assert.equal(mixedSizes(ids, s), null); // 표가 있는 반지가 둘이 안 된다

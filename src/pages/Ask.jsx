@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { getJSON, postJSON, visitToken } from '../lib.js';
 import { sizesOf } from '../../lib/ring.js';
+import { ringLabel } from '../../lib/ring-lines.js';
 import { orderBlock, orderRings, ringFigure, sizesBlock, storesBlock } from '../../lib/ring-html.js';
 import RingTool from '../components/RingTool.jsx';
 import Cover from '../components/Cover.jsx';
@@ -63,7 +64,7 @@ export default function Ask({ id }) {
         {cover ? <Cover onBack={() => setCover(false)} /> : null}
         <section className="r-out"><button type="button" className="linkish r-hide" onClick={() => setCover(true)}>가리기</button><div className="r-top"><h1><span className="r-ho num">{s.ho}호</span></h1><div dangerouslySetInnerHTML={{ __html: ringFigure(s) }} /></div><p className="r-mm num">친구가 잰 안지름 {s.id}mm, 둘레 {s.around}mm <button type="button" className="linkish" aria-disabled={kept === now} onClick={() => { if (kept === now) return; if (addRing({ id: ask.mm, ho: s.ho, at, ask: id, ring: want?.id })) { setKept(now); if (want) setBuy(want.id); } else toast('이 브라우저에는 저장할 수 없어요'); }}>{kept === now ? '저장했어요' : kept ? '바꾼 대로 저장' : '이 폰에 저장'}</button></p><p className="r-note">이 링크에서는 {koDay(kstDay(Date.parse(ask.expires_at)))}까지만 보여요.</p><p className="r-note">화면으로 잰 값이라 한 호쯤 다를 수 있어요. 교환되는지 먼저 확인하고 사세요.</p></section>
         <section className="r-sec"><h2 className="sec-title">반지마다 이 숫자로 주문하세요.</h2><DataNote api={ring} /><div dangerouslySetInnerHTML={{ __html: orderBlock(s, ring.data) }} />
-          {want ? <div className="r-kept"><p className="od-ai"><label htmlFor="buy">살 반지</label><select id="buy" value={want.id} onChange={(e) => setBuy(e.target.value)}>{rings.map((r) => <option key={r.id} value={r.id}>{r.name} {r.num}</option>)}</select></p><StoreAsk key={want.id} id="ask-next" s={s} ring={want} /></div> : null}
+          {want ? <div className="r-kept"><p className="od-ai"><label htmlFor="buy">살 반지</label><select id="buy" value={want.id} onChange={(e) => setBuy(e.target.value)}>{rings.map((r) => <option key={r.id} value={r.id}>{ringLabel(r)}</option>)}</select></p><StoreAsk key={want.id} id="ask-next" s={s} ring={want} /></div> : null}
           <div dangerouslySetInnerHTML={{ __html: storesBlock() + sizesBlock(s, ring.data) }} /></section>
         {toastNode}
       </>

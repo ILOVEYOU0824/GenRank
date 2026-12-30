@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { focusOn, postJSON, roomToken, useApi, shortDate } from '../lib.js';
 import { BRANDS, FINGERS, HO_PAGES, START_MM, fingerNote, idOfHo, memoText, middle, refit, scaleAt, sizesOf } from '../../lib/ring.js';
-import { askText, ringsFor } from '../../lib/ring-lines.js';
+import { askText, ringLabel, ringsFor } from '../../lib/ring-lines.js';
 import { LEAD_DAYS, remindDate } from '../../lib/remind.js';
 import { roughLine, brandNums, brandPageBlock, daysBlock, freshLine, heroLine, keptLine, missLine, orderBlock, askedAIs, orderNote, orderRings, pairLine, pairNums, pairSource, priceUrl, quatreBlock, quatreFixTitle, heroFrom, wordBlock, naverNote, questionBlock, questionTitle, resizeLine, ringFigure, ringSource, saidCells, saidHead, saysBlock, shareQuatre, shareTry, sizesBlock, storeUrl, storesBlock, tableGaps, talkBlock, talkTitle, weekLine } from '../../lib/ring-html.js';
 import { ringDays } from '../../lib/dates.js';
@@ -92,7 +92,7 @@ export function StoreAsk({ id, s, ring, finger = '', demo = false, label = '매�
     setSent(ask);
     requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: 'nearest' })));
   }
-  const price = <a className="btn ghost" href={priceUrl(ring)} target="_blank" rel="noopener" aria-label={`${ring.name} ${demo ? '' : `${ring.num} `}가격 보기`}>가격 보기</a>;
+  const price = <a className="btn ghost" href={priceUrl(ring)} target="_blank" rel="noopener" aria-label={`${demo ? ring.name : ringLabel(ring)} 가격 보기`}>가격 보기</a>;
   return (
     <>
       <div className="btns">{first}{demo ? <button type="button" className="btn ghost" onClick={copyAsk}>매장 문의 글 보기</button> : <><button type="button" className="btn" onClick={copyAsk}>{label}</button>{price}</>}{end}</div>
@@ -205,7 +205,7 @@ function keptHello(r) {
   return `저장한 ${sizesOf(r.id).ho}호${name ? `, ${name}` : ''}.`;
 }
 /** 저장할 때 고른 반지 → '까르띠에 러브 52' */
-const ringName = (r) => { const x = ringsFor(sizesOf(r.id), { [r.ring]: 1 })[0]; return x ? `${x.name}${x.num ? ` ${x.num}` : ''}` : ''; };
+const ringName = (r) => { const x = ringsFor(sizesOf(r.id), { [r.ring]: 1 })[0]; return x ? ringLabel(x) : ''; };
 
 export default function Ring() {
   useEffect(() => { document.title = RING_TITLE; }, []);
