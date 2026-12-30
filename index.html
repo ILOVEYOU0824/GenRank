@@ -23,7 +23,7 @@
     <link rel="preload" href="/src/fonts/gift-sans.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <!-- 다시 온 사람의 첫 장면은 말이 짧다. 화면이 그려지기 전에 자리를 맞춰 단추가 튀지 않게 한다(ring.css의 .back). Ring.jsx가 뗀다 -->
-    <script>try{var g=function(s,k){return JSON.parse(s.getItem(k))||''},l=localStorage,d=g(l,'gr-ring-day'),c=document.documentElement.classList;if(d||g(l,'gr-ring-saved').length||g(l,'gr-ring-rough').length||g(sessionStorage,'gr-ring-last').length)c.add('back');if(d)c.add('back-day')}catch(e){}</script>
+    <script>try{var g=function(s,k){return JSON.parse(s.getItem(k))||''},l=localStorage,d=g(l,'gr-ring-day'),r=g(l,'gr-ring-rough'),c=document.documentElement.classList;if(d||g(l,'gr-ring-saved').length||(r[0]&&r[0].at>Date.now()-6048e5)||g(sessionStorage,'gr-ring-last').length)c.add('back');if(d)c.add('back-day')}catch(e){}</script>
   </head>
   <body>
     <div id="root"></div>

@@ -200,7 +200,7 @@ test('편수가 같은 반지가 여럿이면 모두 적는다', () => {
 
 test('티파니에서 두 사이즈의 한가운데면 어느 쪽일지 모른다고 적는다', () => {
   assert.deepEqual([16.1, 16.3, 16.5, 16.34].map((mm) => [sizesOf(mm).tiffany.size, sizesOf(mm).tiffany.or]), [[5.5, null], [5.5, 6], [6, null], [6, 5.5]]);
-  assert.ok(orderBlock(sizesOf(16.3), null).includes('티파니 표의 5.5~6 사이') && !orderBlock(sizesOf(16.1), null).includes('사이<'));
+  assert.ok(orderBlock(sizesOf(16.3), null).includes('>5.5~6</b>') && !orderBlock(sizesOf(16.1), null).includes('사이<'));
   const milgrain = ringsFor(sizesOf(16.3), { milgrain: 1 })[0];
   assert.ok(askText(sizesOf(16.3), milgrain).includes('사이즈: 5.5 또는 6\n'));
 });
@@ -261,7 +261,7 @@ test('첫 HTML: 첫 화면과 호수 화면에 이번 주 숫자와 출처가 �
   await kv.putJSON('runs:state', { week_start: '2026-12-20', checked_at: NOW });
   await kv.putJSON('ring9:2026-12-20', { week_start: '2026-12-20', whole: true, window: null, talk: null, brands: [{ name: 'Cartier', slug: 'cartier', mentions: 78, trials: 192, on: 6, surfaces: 6, table: 'cartier' }] });
   const home = await firstPage(kv, new URL('https://x.test/'), NOW);
-  assert.ok(home.slots.both.includes('알려 준 답은 <b class="num">0편</b>') && home.slots.both.includes('genrank.com/ko-kr/q/') && home.slots.both.includes('/ring/cartier') && !home.slots.sizes && /출처: <a [^>]+>GenRank\.com/.test(home.slots.talk) && home.slots.order.includes('까르띠에 러브') && home.slots.hero.includes('주문할 숫자까지 나와요') && home.slots['hero-src'].includes('genrank.com/ko-kr/q/') && home.slots.quatre.includes('81편</b>, 그중 고치기 어렵다고 적은 답은 <b class="num">3편') && home.slots.hero.includes('누르고 있다가 떼면 몇 호쯤인지 나와요') && !('mixed' in home.slots) && home.slots.word.includes('답 72편 중 <b class="num">52편</b>') && home.slots.talk.includes('href="#rt-copy"') && home.slots.quatre.includes('boucheron.com/ko/'));
+  assert.ok(home.slots.both.includes('알려 준 답은 <b class="num">0편</b>') && home.slots.both.includes('genrank.com/ko-kr/q/') && home.slots.both.includes('/ring/cartier') && !home.slots.sizes && /출처: <a [^>]+>GenRank\.com/.test(home.slots.talk) && home.slots.order.includes('까르띠에 러브') && home.slots.hero.includes('주문할 숫자까지 나와요') && home.slots['hero-src'].includes('genrank.com/ko-kr/q/') && home.slots.quatre.includes('81편</b>, 그중 고치기 어렵다고 적은 답은 <b class="num">3편') && home.slots.hero.includes('누르고\u00a0있다가 떼면 몇 호쯤인지 나와요') && !('mixed' in home.slots) && home.slots.word.includes('답 72편 중 <b class="num">52편</b>') && home.slots.talk.includes('href="#rt-copy"') && home.slots.quatre.includes('boucheron.com/ko/'));
   const p = await firstPage(kv, new URL('https://x.test/ring/14'), NOW);
   assert.equal(p.kind, 'ring');
   assert.ok(p.html.includes('14호') && p.html.includes('답 192번 중 78번') && p.html.includes('15호로 적어요'));
@@ -297,7 +297,7 @@ test('재자마자 보는 답: 답에서 많이 나온 반지부터, 표가 없�
   const html = orderBlock(s, { week_start: '2026-12-27', facts, rings: { answers: 12, n: { love: 8, bzero: 3 } } });
   const at = (t) => html.indexOf(t);
   assert.ok(at('/ring/cartier') < at('/ring/bulgari') && at('/ring/bulgari') < at('/ring/boucheron'));
-  assert.ok(html.includes('>51<') && html.includes('>52<') && html.includes('>49, 50<') && html.includes('>5.5<'));
+  assert.ok(html.includes('>51<') && html.includes('>52<') && html.includes('>49, 50<') && html.includes('>5.5~6<'));
   assert.ok(html.includes('이번 주 3편') && html.includes('쇼메 비 마이 러브(10주 합계 3편)') && html.includes('2026년 12월 27일 주 답 12편에서는 까르띠에 러브가 8편') && html.includes('GenRank.com'));
   assert.ok(ringSource({ id: 'love', name: '까르띠에 러브' }, { facts }).includes('GenRank.com') && orderRings(s, { facts })[0].num === '52' && orderRings(s, { facts })[1].num === '51');
   assert.ok(!orderBlock(sizesOf(13), { facts }).includes('>티파니 T<'));
@@ -390,7 +390,7 @@ test('콰트로: 고칠 수 없다고 알린 답만 세고, 공식 안내대로 
   const html = quatreBlock({ facts: { ...RING_FACTS, by: undefined, pair: { answers: 9, both: 1, warn: 0 } } }); // 질문마다 센 수가 없는 예전 저장본
   assert.ok(html.includes(`${RING_FACTS.rings.quatre}편`) && html.includes(`${RING_FACTS.pair.fix}편`) && html.includes('GenRank.com'));
   const shown = html.split('<details')[0]; // 접힌 곳을 열지 않아도 출처와 '묻지는 않았다'가 보인다
-  assert.ok(shown.includes('출처: ') && shown.includes('질문이 수선을 묻지는 않았어요') && !shown.includes('qt-ai'));
+  assert.ok(shown.includes('출처: ') && shown.includes('질문이 사이즈 조절을 묻지는 않았어요') && !shown.includes('qt-ai'));
   // 지난 주 저장본을 보여 주는 동안에는 '이번 주'라고 하지 않는다
   const old = { state: 'stale', week_start: '2026-12-20', facts: RING_FACTS, rings: { answers: 12, n: { love: 6, quatre: 5 } }, prev: { answers: 12, n: { love: 4 } } };
   for (const h of [quatreBlock(old), freshLine(old), keptLine({ ring: 'love' }, old), ringSource({ id: 'love', name: '까르띠에 러브' }, { ...old, rings: { ...old.rings, by: RING_FACTS.by } })]) assert.ok(h.includes('12월 20일 주') && !h.includes('이번 주') && !h.includes('지난주'));
