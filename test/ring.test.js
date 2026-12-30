@@ -531,7 +531,7 @@ test('첫 화면의 이번 주 한 줄과 저장한 반지: 조사와 링크, �
   // 지난주와 가장 달라진 반지: 두 편 이상 달라졌고 받은 답 수가 같을 때만
   assert.ok(freshLine(d).includes('지난주와 가장 달라진 반지는 <b>까르띠에 러브</b>, 8편에서 10편으로 늘었어요'));
   assert.ok(!freshLine({ ...d, prev: { answers: 11, n: { love: 2 } } }).includes('달라진') && !freshLine({ ...d, prev: { answers: 12, n: { love: 9, milgrain: 2 } } }).includes('달라진'));
-  assert.ok(quatreFixTitle(null).includes(`${RING_FACTS.rings.quatre}편 중, 고치기 어렵다고 적은 답은 ${RING_FACTS.pair.fix}편`) && quatreBlock(null, true).includes(`답 ${RING_FACTS.pair.answers}편에서 셌어요`));
+  assert.ok(quatreFixTitle(null).includes(`${RING_FACTS.rings.quatre}편 중, 사이즈를 고치기 어렵다고 적은 답은 ${RING_FACTS.pair.fix}편`) && quatreBlock(null, true).includes(`답 ${RING_FACTS.pair.answers}편에서 셌어요`));
   assert.ok(brandPageBlock('boucheron', null).length && !/부쉐론를|불가리을/.test(['boucheron', 'bulgari', 'tiffany', 'cartier'].map((t) => brandPageBlock(t, { week_start: RING_FACTS.to, facts: RING_FACTS, brands: [{ table: t, slug: 'x', name: t, on: 6, surfaces: 6, mentions: 9, trials: 192 }] })).join()));
   assert.ok(!quatreBlock(null, true).split('<details')[0].includes('Gemini')); // AI끼리 견준 수는 접어 둔다
   assert.ok(!quatreBlock(null, true).split('<details')[0].includes(`${RING_FACTS.rings.quatre}편`) && /묻지는 않았어요/.test(quatreBlock(null, true))); // 첫 화면에서는 첫 장면의 수를 되풀이하지 않는다

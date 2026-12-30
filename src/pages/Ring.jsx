@@ -55,7 +55,7 @@ const isMissed = (runs) => { const { demo } = runs.at(-1) ?? {}; return Boolean(
 /** 결과에 쓰는 안지름: 시범은 정답 크기, 진짜 반지는 잰 값의 가운데 */
 const sizeOf = (runs) => runs.at(-1).demo ?? middle(runs.map((r) => r.mm));
 
-function MissedResult({ runs, data, onDemo, onAgain }) {
+function MissedResult({ runs, data, onDemo, onAgain, onPeek }) {
   const s = sizesOf(middle(runs.map((r) => r.mm)));
   const { demo, guess } = runs.at(-1), { ho } = sizesOf(demo);
   return (
@@ -63,7 +63,7 @@ function MissedResult({ runs, data, onDemo, onAgain }) {
       <div className="r-top"><h2 id="out-h"><span className="r-ho num">{ho}호</span></h2><div dangerouslySetInnerHTML={{ __html: ringFigure(sizesOf(demo)) }} /></div>
       <p className="r-mm r-demo num">정답은 {ho}호예요. {guess ? `눈으로는 ${guess}호, ` : ''}재서는 {s.ho}호가 나왔어요.</p>
       <p className="r-sub">{s.ho < ho ? '일찍 뗐어요. 안쪽의 어두운 틈이 다 사라진 순간에 떼세요.' : '늦게 뗐어요. 안쪽의 어두운 틈이 막 사라진 순간에 떼세요.'}</p>
-      <div className="btns"><button type="button" className="btn" onClick={onDemo}>한 번 더 해 보기</button><button type="button" className="btn ghost" onClick={onAgain}>진짜 반지 재기</button></div>
+      <div className="btns"><button type="button" className="btn" onClick={onDemo}>한 번 더 해 보기</button><button type="button" className="btn ghost" onClick={onAgain}>진짜 반지 재기</button><button type="button" className="linkish" onClick={onPeek}>정답 크기로 결과 보기</button></div>
       <div className="r-miss num" dangerouslySetInnerHTML={{ __html: missLine(data) }} />
     </section>
   );
@@ -92,7 +92,8 @@ function Result({ runs, api, ai, onAi, onAgain, isSaved, onSaved, toast, day }) 
   // 살 반지. 아래 단추 둘이 이 반지로 움직인다. 시범에서는 사고 나면 못 고치는 콰트로를 먼저 보여 준다
   const ring = rings.find((r) => r.id === pick) ?? (demo && rings.find((r) => r.id === 'quatre')) ?? rings[0];
   const [finger, setFinger] = useState(null); // 고르기 전에는 넘겨짚지 않는다
-  const [sent, setSent] = useState(''); // 복사한 문의 글. 다음에 할 일(매장 찾기)을 단추 아래에 잇는다
+  const [sent, setSent] = useState(''); // 문의 글. 다음에 할 일(매장 찾기)을 단추 아래에 잇는다
+  const [copied, setCopied] = useState(true); // 브라우저가 복사를 막았으면 복사했다고 말하지 않는다
   const [last, setKept] = useState(null); // 저장한 반지와 손가락. 저장한 뒤에 바꾸면 다시 저장할 수 있다
   const kept = isSaved ? last : null; // '모두 지우기'를 누르면 다시 저장할 수 있다
   const now = `${ring?.id} ${finger}`;
@@ -100,7 +101,7 @@ function Result({ runs, api, ai, onAi, onAgain, isSaved, onSaved, toast, day }) 
   const ask = askText(s, ring, { finger: !finger || finger === 'unknown' ? '' : FINGERS[finger] });
   async function copyAsk() {
     // 시범으로 잰 숫자는 복사하지 않고 어떤 글인지만 보여 준다. 가짜 호수가 매장에 가면 안 된다
-    if (!demo) try { await navigator.clipboard.writeText(ask); } catch { window.prompt('아래 글을 복사해 주세요', ask); }
+    if (!demo) try { await navigator.clipboard.writeText(ask); setCopied(true); } catch { setCopied(false); }
     setSent(ask);
     requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('od-next')?.scrollIntoView({ block: 'nearest' })));
   }
@@ -136,7 +137,7 @@ function Result({ runs, api, ai, onAi, onAgain, isSaved, onSaved, toast, day }) 
             : <button type="button" className="btn" onClick={copyAsk}>매장 문의 글 복사</button>}
           {demo ? <button type="button" className="linkish" onClick={() => shareLink(shareTry, toast)}>친구도 맞혀 보기</button> : <a className="btn ghost" href={priceUrl(ring)} target="_blank" rel="noopener" aria-label={`${ring.name} ${ring.num} 가격 보기`}>가격 보기</a>}
         </div>
-        <div id="od-next" className="od-next" role="status">{sent && sent === ask ? <><p>{demo ? <><b>진짜 반지를 재면 이 글이 복사돼요.</b> 지금은 시범 숫자예요.</> : <><b>문의 글을 복사했어요.</b> 매장 채팅이나 문자에 붙여 넣으세요.</>}</p><blockquote>{sent}</blockquote><a className="btn ghost" href={storeUrl(ring.table)} target="_blank" rel="noopener">{BRANDS[ring.table]} 매장 찾기</a>{demo ? <a className="btn ghost" href={priceUrl(ring)} target="_blank" rel="noopener" aria-label={`${ring.name} 가격 보기`}>가격 보기</a> : null}<small>네이버 검색으로 열려요. 광고가 아니에요.</small></> : null}</div>
+        <div id="od-next" className="od-next" role="status">{sent && sent === ask ? <><p>{demo ? <><b>진짜 반지를 재면 이 글이 복사돼요.</b> 지금은 시범 숫자예요.</> : copied ? <><b>문의 글을 복사했어요.</b> 매장 채팅이나 문자에 붙여 넣으세요.</> : <><b>이 브라우저에서는 바로 복사할 수 없어요.</b> 아래 글을 길게 눌러 복사해 주세요.</>}</p><blockquote>{sent}</blockquote><a className="btn ghost" href={storeUrl(ring.table)} target="_blank" rel="noopener">{BRANDS[ring.table]} 매장 찾기</a>{demo ? <a className="btn ghost" href={priceUrl(ring)} target="_blank" rel="noopener" aria-label={`${ring.name} 가격 보기`}>가격 보기</a> : null}<small>네이버 검색으로 열려요. 광고가 아니에요.</small></> : null}</div>
         <AskedAI id="od-ai" label="내가 물어본 AI의 답만 보기" data={data} ai={ai} onAi={onAi} />
       </section>
       <section className="r-sec r-before" aria-labelledby="bf-h">
@@ -182,12 +183,13 @@ export const koDay = (d) => `${Number(d.slice(5, 7))}월 ${Number(d.slice(8))}�
 const nextDay = () => kstDay(Date.now() + 24 * 3600_000);
 /** 기념일까지 며칠, 언제까지 주문하면 사이즈를 바꿀 수 있나 */
 const daysLeft = (day) => Math.round((Date.parse(day) - Date.parse(kstDay(Date.now()))) / 86400_000);
+const dday = (day) => { const left = daysLeft(day); return left === 0 ? '오늘이 우리 기념일이에요.' : `우리 기념일까지 ${left}일 남았어요.`; };
 function dayLine(day) {
   const left = daysLeft(day);
   const by = new Date(Date.parse(day) - LEAD_DAYS * 86400_000).toISOString().slice(0, 10);
   if (left < 0) return ''; // 지난 날은 savedDay가 이미 거른다
-  if (left === 0) return '오늘이 우리 기념일이에요.';
-  return `우리 기념일까지 ${left}일 남았어요. ${left > LEAD_DAYS ? `${koDay(by)}까지 주문하면 안 맞을 때 교환할 시간이 있어요.` : '안 맞으면 교환할 시간이 짧으니 지금 주문하세요.'}`;
+  if (left === 0) return dday(day);
+  return `${dday(day)} ${left > LEAD_DAYS ? `${koDay(by)}까지 주문하면 안 맞을 때 교환할 시간이 있어요.` : '안 맞으면 교환할 시간이 짧으니 지금 주문하세요.'}`;
 }
 /** 다시 온 사람의 첫 문장: 저장한 호수와 주문할 숫자. 데이터를 기다리지 않는 말만 둔다(늦게 붙으면 단추가 밀린다) */
 function keptHello(r) {
@@ -223,7 +225,8 @@ export default function Ring() {
   const last = runs.at(-1);
   useEffect(() => { const rest = savedRough(), old = rest.length ? rest : savedLast(); if (old.length && new URLSearchParams(window.location.search).get('demo') !== 'ring') setRuns(old); }, []);
   const rough = !!last && !last.demo && !last.fitted; // 화면 크기를 안 맞춘 값은 주문에 쓰지 않게
-  const missed = isMissed(runs);
+  const [peek, setPeek] = useState(null); // 크게 틀린 시범에서 '정답 크기로 결과 보기'를 누른 때. 다시 재면 at이 달라져 저절로 풀린다
+  const missed = isMissed(runs) && runs.at(-1).at !== peek;
   const measured = runs.length > 0 && !rough;
   useEffect(() => { if (last && !last.demo) { saveRough(rough ? runs : []); saveLast(rough ? [] : runs); } }, [runs]); // eslint-disable-line react-hooks/exhaustive-deps
   const drop = () => { saveRough([]); saveLast([]); setTry(false); setRuns([]); setRound(0); setWiped((n) => n + 1); window.scrollTo(0, 0); focusOn('rt-copy'); };
@@ -331,7 +334,7 @@ export default function Ring() {
         <RingTool key={`${wiped}-${round}`} quiz intro={round === 0} autoDemo={round === 0} startDemo={tryDemo && !fix} onFit={fix ? fixed : null} fitWith={fix || 'card'} onDone={done} onHide={() => setCover(true)} foot={runs.length ? null : <><DataNote api={api} />{mine.rings.length || mine.day ? null : <p className="rt-src num" data-slot="hero-src" dangerouslySetInnerHTML={{ __html: heroFrom(api.data) }} />}</>}>
           <div className="rt-copy" id="rt-copy" tabIndex={-1}>
             <h1>상대 몰래, 반지 호수 재기.</h1>
-            {rough ? <p>{sizesOf(middle(runs.map((r) => r.mm))).ho}호쯤으로 잰 값이 남아 있어요. <a href="#result">바로잡기</a></p> : last && !last.demo ? <p>{s.ho}호로 잰 값이 남아 있어요. <a href="#result">다시 보기</a> <button type="button" className="linkish" onClick={drop}>지우기</button></p> : mine.rings.length ? <p>{keptHello(mine.rings[0])}{mine.day ? ` 우리 기념일까지 ${daysLeft(mine.day)}일 남았어요.` : ''} <a href="#keep">다시 보기</a></p> : mine.day ? <p>우리 기념일까지 {daysLeft(mine.day)}일 남았어요. 반지가 보이면 지금 재세요.</p> : <><p className="num" data-slot="hero" dangerouslySetInnerHTML={{ __html: heroLine(api.data) }} /></>}
+            {rough ? <p>{sizesOf(middle(runs.map((r) => r.mm))).ho}호쯤으로 잰 값이 남아 있어요. <a href="#result">바로잡기</a></p> : last && !last.demo ? <p>{s.ho}호로 잰 값이 남아 있어요. <a href="#result">다시 보기</a> <button type="button" className="linkish" onClick={drop}>지우기</button></p> : mine.rings.length ? <p>{keptHello(mine.rings[0])}{mine.day ? ` ${dday(mine.day)}` : ''} <a href="#keep">다시 보기</a></p> : mine.day ? <p>{dday(mine.day)} 반지가 보이면 지금 재세요.</p> : <><p className="num" data-slot="hero" dangerouslySetInnerHTML={{ __html: heroLine(api.data) }} /></>}
           </div>
         </RingTool>
         <figure className="r-qr"><img src="/img/qr.svg" width="132" height="132" alt="이 주소를 폰으로 여는 QR 코드" loading="lazy" /><figcaption>진짜 반지는 이 QR 코드를 찍어 폰에서 재세요.</figcaption></figure>
@@ -339,7 +342,7 @@ export default function Ring() {
       {cover ? <Cover onBack={() => setCover(false)} /> : null}
 
       {rough ? <RoughResult runs={runs} onFit={openFix} onDrop={drop} /> : null}
-      {missed ? <MissedResult runs={runs} data={api.data} onDemo={() => again(true)} onAgain={() => again()} /> : measured ? <Result key={last.at} runs={runs} api={api} ai={ai} onAi={setAi} onAgain={() => again()} isSaved={mine.rings.some((r) => r.at === last.at)} onSaved={() => setMine((m) => ({ ...m, rings: savedRings() }))} toast={toast} day={dayTile} /> : null}
+      {missed ? <MissedResult runs={runs} data={api.data} onDemo={() => again(true)} onAgain={() => again()} onPeek={() => { setPeek(last.at); showResult(); }} /> : measured ? <Result key={last.at} runs={runs} api={api} ai={ai} onAi={setAi} onAgain={() => again()} isSaved={mine.rings.some((r) => r.at === last.at)} onSaved={() => setMine((m) => ({ ...m, rings: savedRings() }))} toast={toast} day={dayTile} /> : null}
 
       {saved}
 
