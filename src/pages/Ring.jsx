@@ -102,7 +102,7 @@ export function StoreAsk({ id, s, ring, finger = '', demo = false, label = '매�
   );
 }
 
-function Result({ runs, api, ai, onAi, onAgain, isSaved, onSaved, toast, day, onHide }) {
+function Result({ runs, api, ai, onAi, onAgain, isSaved, onSaved, toast, day, onHide, choice }) {
   const id = sizeOf(runs);
   const s = sizesOf(id);
   const { demo, guess } = runs.at(-1);
@@ -112,10 +112,13 @@ function Result({ runs, api, ai, onAi, onAgain, isSaved, onSaved, toast, day, on
   const by = own.length ? ai : '';
   const rings = by ? own : orderRings(s, data);
   const [saved] = useState(() => (isSaved ? savedRings().find((r) => r.at === runs.at(-1).at) : null)); // 새로고침해도 저장한 반지와 손가락에서 이어 간다. 안 그러면 다시 저장할 때 지워진다
-  const [pick, setPick] = useState(saved?.ring ?? null);
+  // 같은 반지를 '한 번 더 재기'로 다시 쟀으면 앞에서 고른 반지와 손가락을 이어 간다. 섞지 않는 값(시범, 되살린 값)이면 처음부터
+  const [was] = useState(() => saved ?? (!demo && runs.some((r) => r.at === choice.current?.at) ? choice.current : null));
+  const [pick, setPick] = useState(was?.ring ?? null);
   // 살 반지. 아래 단추 둘이 이 반지로 움직인다. 시범에서는 사고 나면 못 고치는 콰트로를 먼저 보여 준다
   const ring = rings.find((r) => r.id === pick) ?? (demo && rings.find((r) => r.id === 'quatre')) ?? rings[0];
-  const [finger, setFinger] = useState(saved?.finger ?? null); // 고르기 전에는 넘겨짚지 않는다
+  const [finger, setFinger] = useState(was?.finger ?? null); // 고르기 전에는 넘겨짚지 않는다
+  useEffect(() => { choice.current = { at: runs.at(-1).at, ring: pick, finger }; }, [runs, pick, finger, choice]);
   const [last, setKept] = useState(saved ? `${saved.ring} ${saved.finger ?? null} ${saved.id}` : null); // 저장한 반지와 손가락. 저장한 뒤에 바꾸면 다시 저장할 수 있다
   const kept = isSaved ? last : null; // '모두 지우기'를 누르면 다시 저장할 수 있다
   const now = `${ring?.id} ${finger} ${id}`; // 잰 값을 고쳤거나 바로잡았으면 다시 저장할 수 있다
@@ -217,6 +220,7 @@ export default function Ring() {
   const [round, setRound] = useState(0);
   const [tryDemo, setTry] = useState(false); // 시범 반지로 한 번 더
   const [wiped, setWiped] = useState(0); // 잰 값을 지우면 재는 화면을 처음부터
+  const choice = useRef(null); // 결과에서 고른 반지와 손가락
   const [mine, setMine] = useState({ rings: [], asks: [], days: [], day: null });
   const [tuned, setTuned] = useState(false); // 이 폰의 화면 크기를 맞춰 뒀나
   const [fix, setFix] = useState(false); // 잰 뒤에 카드만 맞추러 온 동안
@@ -305,6 +309,7 @@ export default function Ring() {
   const lookRing = mine.rings.find((r) => r.at === look);
   const askKept = lookRing ?? mine.rings[0]; // 저장할 때 고른 반지로 매장에 묻는다
   const askRing = askKept?.ring ? ringsFor(sizesOf(askKept.id), { [askKept.ring]: 1 }).find((r) => r.num) : null;
+  if (askRing) askRing.num = numOf(askRing, sizesOf(askKept.id));
   const saved = mine.rings.length || mine.day ? (
     <section className="r-sec r-keep" id="keep" aria-labelledby="keep-h">
       <h2 id="keep-h" className="sec-title">{mine.rings.length ? '저장한 호수.' : '적어 둔 기념일.'}</h2>
@@ -373,7 +378,7 @@ export default function Ring() {
       {cover ? <Cover onBack={() => setCover(false)} /> : null}
 
       {rough ? <RoughResult runs={runs} data={api.data} onFit={openFix} onDrop={drop} onHide={() => setCover(true)} /> : null}
-      {missed ? <MissedResult runs={runs} data={api.data} onDemo={() => again(true)} onAgain={() => again()} onPeek={() => { setPeek(last.at); showResult(); }} /> : measured ? <Result key={last.at} runs={runs} api={api} ai={ai} onAi={setAi} onAgain={() => again()} isSaved={mine.rings.some((r) => r.at === last.at)} onSaved={() => setMine((m) => ({ ...m, rings: savedRings() }))} toast={toast} day={dayTile} onHide={() => setCover(true)} /> : null}
+      {missed ? <MissedResult runs={runs} data={api.data} onDemo={() => again(true)} onAgain={() => again()} onPeek={() => { setPeek(last.at); showResult(); }} /> : measured ? <Result key={last.at} runs={runs} api={api} ai={ai} onAi={setAi} onAgain={() => again()} isSaved={mine.rings.some((r) => r.at === last.at)} onSaved={() => setMine((m) => ({ ...m, rings: savedRings() }))} toast={toast} day={dayTile} onHide={() => setCover(true)} choice={choice} /> : null}
 
       {saved}
 
