@@ -44,6 +44,7 @@ test('안지름 → 사이즈: 공식 표의 줄 그대로', () => {
   assert.deepEqual([c['러브 스몰'], c['저스트 앵 끌루'], c['트리니티 라지']], [53, 51, 50]);
   for (const t of TIFFANY) assert.equal(sizesOf(t.mm / Math.PI).tiffany.size, t.size);
   for (const n of HO_PAGES) assert.equal(sizesOf(idOfHo(n)).ho, n);
+  assert.deepEqual([12, 19].map((n) => sizesOf(idOfHo(n)).boucheron.usual), [53, 60]); // 둘레 52.5, 59.5는 같은 쪽으로 반올림
   assert.deepEqual(cartierSpan(sizesOf(52 / Math.PI)), { min: 50, max: 53 });
 });
 

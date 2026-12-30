@@ -79,7 +79,7 @@ function sideLine(s, ring) {
   const mid = s.ho === START_HO ? START_MM : idOfHo(s.ho);
   const at = mid && ring ? sizesOf(mid) : null, r = at && ringsFor(at, { [ring.id]: 1 })[0];
   const usual = r ? numOf(r, at) : null;
-  return usual && usual !== ring.num ? `${s.ho}호 중 ${s.id > mid ? '큰' : '작은'} 쪽이라 보통(${usual})과 숫자가 달라요.` : '';
+  return usual && usual !== ring.num ? `${s.ho}호 중 ${s.mm > mid ? '큰' : '작은'} 쪽이라 보통(${usual})과 숫자가 달라요.` : '';
 }
 
 /** 고른 반지를 매장에 묻는 글. 복사하면 그 글과 매장 찾기가 바로 아래에 이어진다. 잰 결과, 저장한 호수, 친구가 재 준 결과가 같이 쓴다 */
@@ -115,7 +115,7 @@ function Result({ runs, api, ai, onAi, onAgain, isSaved, onSaved, toast, day, on
   // 같은 반지를 '한 번 더 재기'로 다시 쟀으면 앞에서 고른 반지와 손가락을 이어 간다. 섞지 않는 값(시범, 되살린 값)이면 처음부터
   const [was] = useState(() => saved ?? (!demo && runs.some((r) => r.at === choice.current?.at) ? choice.current : null));
   const [pick, setPick] = useState(was?.ring ?? null);
-  // 살 반지. 아래 단추 둘이 이 반지로 움직인다. 시범에서는 사고 나면 못 고치는 콰트로를 먼저 보여 준다
+  // 살 반지. 아래 단추 둘이 이 반지로 움직인다. 시범에서는 산 뒤에 못 고치는 콰트로를 먼저 보여 준다
   const ring = rings.find((r) => r.id === pick) ?? (demo && rings.find((r) => r.id === 'quatre')) ?? rings[0];
   const [finger, setFinger] = useState(was?.finger ?? null); // 고르기 전에는 넘겨짚지 않는다
   useEffect(() => { if (!demo) choice.current = { at: runs.at(-1).at, ring: pick, finger }; }, [demo, runs, pick, finger, choice]);

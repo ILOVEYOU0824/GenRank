@@ -145,6 +145,7 @@ html:has(.rt-dark), html:has(.is-ring #result) { scroll-padding-top: 0; }
 .r-out .btns { justify-content: flex-start; margin-top: 4px; }
 .r-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .r-ho { font-size: clamp(80px, 25vw, 156px); line-height: 1; font-weight: 700; letter-spacing: -0.06em; white-space: nowrap; }
+.r-out:not(.r-size) .r-top { margin-bottom: -20px; } /* 반지 그림 아래의 빈 자리만큼 당겨 단추까지 한 화면에 */
 .r-ho.num { font-variant-numeric: normal; } /* 이만큼 크면 같은 폭 숫자는 1 옆이 벌어져 보인다 */
 /* 위에서 본 반지. 가운데 선 길이가 안지름 */
 .fig { position: relative; width: clamp(120px, 40vw, 220px); aspect-ratio: 1; flex: none; }
