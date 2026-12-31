@@ -447,9 +447,9 @@ dialog[open] { position: fixed; z-index: 100; }
 
 /* 받은 AI 답 붙여 넣기 */
 .r-paste { scroll-margin-top: 0; }
-.ps-in { display: block; width: 100%; max-width: 560px; min-height: 132px; margin: 24px auto 0; padding: 14px 16px; border: 1px solid var(--field); border-radius: 12px; background: var(--bg); color: var(--ink); font: inherit; font-size: 16px; line-height: 1.5; resize: vertical; }
+.ps-in { display: block; width: 100%; max-width: 560px; min-height: 104px; margin: 24px auto 0; padding: 14px 16px; border: 1px solid var(--field); border-radius: 12px; background: var(--bg); color: var(--ink); font: inherit; font-size: 16px; line-height: 1.5; resize: vertical; }
 .ps-in::placeholder { color: var(--ink-2); opacity: 1; }
-.ps-do { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; min-height: 44px; max-width: 560px; margin: 12px auto 0; font-size: 14px; color: var(--ink-2); }
+.ps-do { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; min-height: 44px; max-width: 560px; margin: 4px auto 0; font-size: 14px; color: var(--ink-2); }
 .ps-do .linkish { font-size: 15px; }
 .ps-out { max-width: 560px; margin: 0 auto; }
 .r-sec .ps-out .r-note { text-align: left; }

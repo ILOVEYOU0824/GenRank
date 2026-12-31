@@ -17,7 +17,7 @@ export default function ZeroRing({ onExit, onSave, onRefit, onHide }) {
   return (
     <div className="rt rt-dark rt-zero">
       <div className="rt-copy" ref={copy} tabIndex={-1}>
-        <h1>{far ? '두 호 넘게 달라요.' : '이 반지, 원래 몇 호예요?'}</h1>
+        <h1>{far ? '차이가 너무 커요.' : '이 반지, 원래 몇 호예요?'}</h1>
         <p className="num">{far ? `${ho}호 반지인데 화면에서는 ${sizesOf(mm).ho}호로 나왔어요. 호수를 잘못 골랐거나 화면 크기가 안 맞을 때 이렇게 돼요.` : '다르게 나온 만큼을 이 폰에 적어 두고, 다음에 잰 값에 더해요.'}</p>
       </div>
       {far ? <div className="btns"><button type="button" className="btn" onClick={() => setMm(null)}>카드부터 다시 맞추기</button><button type="button" className="btn ghost" onClick={() => setFar(false)}>호수 다시 고르기</button></div> : <div className="btns">
