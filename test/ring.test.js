@@ -299,7 +299,7 @@ test('재자마자 보는 답: 답에서 많이 나온 반지부터, 표가 없�
   const html = orderBlock(s, { week_start: '2026-12-27', facts, rings: { answers: 12, n: { love: 8, bzero: 3 } } });
   const at = (t) => html.indexOf(t);
   assert.ok(at('/ring/cartier') < at('/ring/bulgari') && at('/ring/bulgari') < at('/ring/boucheron'));
-  assert.ok(html.includes('>51<') && html.includes('>52<') && html.includes('>49, 50<') && html.includes('>5.5~6<'));
+  assert.ok(html.includes('>51<') && html.includes('>52<') && html.includes('<span>49 <i>라지</i></span><span>50 <i>클래식 스몰</i></span>') && html.includes('>5.5~6<'));
   assert.ok(html.includes('이번 주 3편') && html.includes('쇼메 비 마이 러브(10주 합계 3편)') && html.includes('2026년 12월 27일 주 답 12편에서는 까르띠에 러브가 8편') && html.includes('GenRank.com'));
   assert.ok(ringSource({ id: 'love', name: '까르띠에 러브' }, { facts }).includes('GenRank.com') && orderRings(s, { facts })[0].num === '52' && orderRings(s, { facts })[1].num === '51');
   assert.ok(!orderBlock(sizesOf(13), { facts }).includes('>티파니 T<'));
@@ -526,7 +526,7 @@ test('화면 크기를 나중에 맞춰도 잰 값이 바로잡힌다: 화면에
 
 test('반지 줄: AI가 말한 이름 그대로 적고, 모델과 숫자를 나누고, 줄마다 GenRank.com 링크와 잰 숫자로 찾는 링크가 있다', () => {
   const s = sizesOf(idOfHo(11)), html = orderBlock(s, null), rows = orderRings(s, null);
-  assert.ok(!html.includes('까르띠에 러브 스몰') && html.includes('스몰 52, 클래식 51')); // 러브 클래식은 공식 표의 '다른 컬렉션' 줄
+  assert.ok(!html.includes('까르띠에 러브 스몰') && html.includes('<span>52 <i>스몰</i></span><span>51 <i>클래식</i></span>') && !html.includes('52, 51')); // 숫자마다 어느 모델인지. 러브 클래식은 공식 표의 '다른 컬렉션' 줄
   // 브랜드 화면에서 호수를 고르면 나오는 숫자는 공식 표에서 읽은 그대로다
   for (const c of s.cartier) assert.ok(brandNums('cartier', s).includes(`<dt>${c.line}</dt><dd class="num">${c.size}</dd>`));
   assert.ok(brandNums('boucheron', s).includes(`<dd class="num">${s.boucheron.quatre}</dd>`) && brandNums('tiffany', s).includes(`${tiffanySpan(s)}</dd>`));
@@ -560,7 +560,7 @@ test('첫 화면의 이번 주 한 줄과 저장한 반지: 조사와 링크, �
   // 지난주와 가장 달라진 반지: 두 편 이상 달라졌고 받은 답 수가 같을 때만
   assert.ok(freshLine(d).includes('지난주와 가장 달라진 반지는 <b>까르띠에 러브</b>, 7편에서 10편으로 늘었어요'));
   assert.ok(!freshLine({ ...d, prev: { answers: 11, n: { love: 2 } } }).includes('달라진') && !freshLine({ ...d, prev: { answers: 12, n: { love: 9, milgrain: 2 } } }).includes('달라진'));
-  assert.ok(quatreBlock(null, true).includes(`${RING_FACTS.rings.quatre}편</b>, 그중 고치기 어렵다고 적은 답은 <b class="num">${RING_FACTS.pair.fix}편</b>`) && quatreBlock(null, true).includes(`답 ${RING_FACTS.pair.answers}편에서 셌어요`));
+  assert.ok(quatreBlock(null, true).includes(`${RING_FACTS.rings.quatre}편</b>, 그중 고치기 어렵다고 적은 답은 <b class="num">${RING_FACTS.pair.fix}편</b>`) && quatreBlock(null, true).includes(`답 ${RING_FACTS.pair.answers}편에서 셌고`));
   assert.ok(brandPageBlock('boucheron', null).length && !/부쉐론를|불가리을/.test(['boucheron', 'bulgari', 'tiffany', 'cartier'].map((t) => brandPageBlock(t, { week_start: RING_FACTS.to, facts: RING_FACTS, brands: [{ table: t, slug: 'x', name: t, on: 6, surfaces: 6, mentions: 9, trials: 192 }] })).join()));
   assert.ok(!quatreBlock(null, true).split('<details')[0].includes('Gemini')); // AI끼리 견준 수는 접어 둔다
   assert.equal(quatreBlock(null, true).split('<details')[0].split(`${RING_FACTS.rings.quatre}편`).length, 2); // 첫 화면에서 센 수는 한 번만
@@ -696,4 +696,11 @@ test('고른 반지는 많이 말한 순서에서 밀려도 목록 끝에 남는
   assert.ok(out);
   assert.deepEqual(orderRings(s, null, null, out).map((r) => r.id), [...top, out]);
   assert.deepEqual(orderRings(s, null, null, top[0]).map((r) => r.id), top);
+});
+
+test('첫 화면의 반지 줄: 질문마다 센 수를 되풀이하지 않고, 출처 링크는 목록 아래에 한 번 있다', () => {
+  const s = sizesOf(idOfHo(11)), home = orderBlock(s, null, '', 'first'), full = orderBlock(s, null, null, true);
+  const rows = (h) => h.match(/<ol class="od">.*?<\/ol>/s)[0];
+  assert.ok(!rows(home).includes('genrank.com/ko-kr/q/') && rows(full).includes('genrank.com/ko-kr/q/'));
+  assert.ok(PAIR_QUESTIONS.every((q) => home.includes(`/ko-kr/q/${q.slug}`)));
 });

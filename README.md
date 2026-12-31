@@ -12,6 +12,15 @@
 
 360 × 740 휴대폰 크기에서 찍은 화면이에요. 첫 화면은 제목과 짧은 두 문장 다음에 재는 단추가 있고, 결과는 호수, 반지 다섯 줄, 단추까지 한 화면이에요(320 × 568처럼 작은 폰에서는 단추까지 화면 절반쯤 내려야 해요). 320px 폭까지 가로로 넘치지 않아요. 잰 값은 [docs/phone-check.md](docs/phone-check.md)에 있어요.
 
+**어디에서 확인하나요**
+
+| 볼 것 | 화면 | 코드 |
+|---|---|---|
+| 잰 다음 바로 할 일 | 결과의 "매장 문의 글 복사", 누르면 바로 아래에 복사한 글과 그 브랜드의 매장 찾기 | [`src/pages/Ring.jsx`](src/pages/Ring.jsx)의 `StoreAsk`, [`lib/ring-lines.js`](lib/ring-lines.js)의 `askText()` |
+| 비었을 때, 느릴 때, 못 받았을 때 | [빔](https://gift-overlap.pages.dev/?demo=empty), [느림](https://gift-overlap.pages.dev/?demo=slow), [오류](https://gift-overlap.pages.dev/?demo=error) | [`src/pages/Ring.jsx`](src/pages/Ring.jsx)의 `DataNote` |
+| 답을 저장하고, 새 주가 되면 다시 받기 | 숫자 옆의 측정 주 | [`lib/ring-data.js`](lib/ring-data.js)의 `getRing()`, [`lib/service.js`](lib/service.js)의 `latestWeek()`, [`test/ring.test.js`](test/ring.test.js) |
+| 휴대폰 배치와 색, 글꼴 | 아래 [화면 디자인](#화면-디자인) | [`src/ring.css`](src/ring.css), 폭마다 잰 값은 [docs/phone-check.md](docs/phone-check.md) |
+
 **다시 여는 까닭이 있어요.**
 
 - **재기 전에 한 번**: 신용카드를 화면에 대서 크기를 맞춰 두면, 상대가 씻으러 간 몇 분 동안 바로 잴 수 있어요. 기념일도 미리 적어 둘 수 있고, 다시 열면 며칠 남았는지부터 보여요.

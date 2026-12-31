@@ -3,7 +3,7 @@ import { focusOn, postJSON, roomToken, useApi, shortDate } from '../lib.js';
 import { BRANDS, FINGERS, HO_PAGES, START_MM, fingerNote, idOfHo, memoText, middle, refit, scaleAt, sizesOf } from '../../lib/ring.js';
 import { askText, numOf, ringLabel, ringsFor } from '../../lib/ring-lines.js';
 import { annivDay, LEAD_DAYS, remindDate } from '../../lib/remind.js';
-import { roughLine, brandNums, brandPageBlock, daysBlock, freshBlock, heroLine, keptLine, missLine, orderBlock, askedAIs, orderNote, orderRings, pairLine, pairNums, pairSource, priceUrl, quatreBlock, quatreFixTitle, heroFrom, wordBlock, naverNote, questionBlock, questionTitle, resizeLine, ringFigure, ringSource, saidCells, saidHead, saysBlock, shareQuatre, shareSame, sizesBlock, storeUrl, storesBlock, tableGaps, talkBlock, talkTitle, weekLine } from '../../lib/ring-html.js';
+import { numHtml, rowNote, roughLine, brandNums, brandPageBlock, daysBlock, freshBlock, heroLine, keptLine, missLine, orderBlock, askedAIs, orderNote, orderRings, pairLine, pairNums, pairSource, priceUrl, quatreBlock, quatreFixTitle, heroFrom, wordBlock, naverNote, questionBlock, questionTitle, resizeLine, ringFigure, ringSource, saidCells, saidHead, saysBlock, shareQuatre, shareSame, sizesBlock, storeUrl, storesBlock, tableGaps, talkBlock, talkTitle, weekLine } from '../../lib/ring-html.js';
 import { ringDays } from '../../lib/dates.js';
 import { weekLabel } from '../../lib/ko.js';
 import { RING_FACTS } from '../../lib/ring-facts.js';
@@ -79,7 +79,7 @@ function sideLine(s, ring) {
   const mid = s.ho === START_HO ? START_MM : idOfHo(s.ho);
   const at = mid && ring ? sizesOf(mid) : null, r = at && ringsFor(at, { [ring.id]: 1 })[0];
   const usual = r ? numOf(r, at) : null;
-  return usual && usual !== ring.num ? `${s.ho}호 중 ${s.mm > mid ? '큰' : '작은'} 쪽이라 보통(${usual})과 숫자가 달라요.` : '';
+  return usual && usual !== ring.num ? `${s.ho}호 중 ${s.mm > mid ? '큰' : '작은'} 쪽이라 보통${usual.includes(', ') ? '과 숫자가 하나 ' : `(${usual})과 숫자가 `}달라요.` : '';
 }
 
 /** 고른 반지를 매장에 묻는 글. 복사하면 그 글과 매장 찾기가 바로 아래에 이어진다. 잰 결과, 저장한 호수, 친구가 재 준 결과가 같이 쓴다 */
@@ -137,12 +137,12 @@ function Result({ runs, api, ai, onAi, onAgain, isSaved, onSaved, toast, day, on
         {!demo && runs.length > 1 && spread > 0.4 ? <p className="r-warn">잴 때마다 {spread.toFixed(1)}mm 차이가 났어요. 반지 바로 위에서 내려다보고 한 번 더 재세요.</p> : null}
         <h3 id="od-h" className="od-h">살 반지를 고르세요.</h3>
         <DataNote api={api} />
-        <p className="od-note">{ai && !by ? `${ai} 답에는 사이즈표를 확인한 반지가 없어서 모든 AI로 보여 드려요. ` : ''}{demo ? '진짜 반지라면 이 숫자로 주문해요.' : '순서는 AI 답에 많이 나온 대로, 주문할 숫자는 브랜드 공식 안내대로예요.'} <span>{sideLine(s, ring) || '한 호쯤 다를 수 있어요.'}</span></p>
+        <p className="od-note">{ai && !by ? `${ai} 답에는 사이즈표를 확인한 반지가 없어서 모든 AI로 보여 드려요. ` : ''}{demo ? '진짜 반지라면 이 숫자로 주문해요.' : 'AI 답에 많이 나온 순서, 숫자는 브랜드 공식 안내예요.'} <span>{sideLine(s, ring) || '한 호쯤 다를 수 있어요.'}</span></p>
         <div className="od-pick" role="radiogroup" aria-labelledby="od-h">
           <p className="od-cols num" dangerouslySetInnerHTML={{ __html: saidHead(data, by) }} />
           {rings.map((r) => (
             <div key={r.id}>
-              <label><input type="radio" name="ring" checked={r === ring} onChange={() => setPick(r.id)} /><b className="num">{r.num}</b><span>{r.name}{r.note ? <small className="num">{r.note}</small> : null}</span></label>
+              <label><input type="radio" name="ring" checked={r === ring} onChange={() => setPick(r.id)} /><b className={r.num.includes(', ') ? 'num od-two' : 'num'} dangerouslySetInnerHTML={{ __html: numHtml(r) }} /><span>{r.name}{rowNote(r) ? <small className="num">{rowNote(r)}</small> : null}</span></label>
               <span className="od-said num" dangerouslySetInnerHTML={{ __html: saidCells(r, data, by) }} />
             </div>
           ))}
