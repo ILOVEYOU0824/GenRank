@@ -3,13 +3,15 @@ import { focusOn, postJSON, roomToken, useApi, shortDate } from '../lib.js';
 import { BRANDS, FINGERS, HO_PAGES, START_MM, fingerNote, idOfHo, memoText, middle, refit, scaleAt, sizesOf } from '../../lib/ring.js';
 import { askText, numOf, ringLabel, ringsFor } from '../../lib/ring-lines.js';
 import { annivDay, LEAD_DAYS, remindDate } from '../../lib/remind.js';
-import { numHtml, rowNote, roughLine, brandNums, brandPageBlock, daysBlock, freshBlock, heroLine, keptLine, missLine, orderBlock, askedAIs, orderNote, orderRings, pairLine, pairNums, pairSource, priceUrl, quatreBlock, quatreFixTitle, heroFrom, wordBlock, naverNote, questionBlock, questionTitle, resizeLine, ringFigure, ringSource, saidCells, saidHead, saysBlock, shareQuatre, shareSame, sizesBlock, storeUrl, storesBlock, tableGaps, talkBlock, talkTitle, weekLine } from '../../lib/ring-html.js';
+import { numHtml, rowNote, roughLine, brandNums, brandPageBlock, daysBlock, freshBlock, heroLine, keptLine, missLine, orderBlock, askedAIs, orderNote, orderRings, pairSource, priceUrl, quatreBlock, quatreFixTitle, heroFrom, wordBlock, naverNote, questionBlock, questionTitle, resizeLine, ringFigure, ringSource, saidCells, saidHead, saysBlock, shareQuatre, shareSame, sizesBlock, storeUrl, storesBlock, tableGaps, talkBlock, talkTitle, weekLine } from '../../lib/ring-html.js';
+import { canSample, sampleText } from '../../lib/paste.js';
 import { ringDays } from '../../lib/dates.js';
 import { weekLabel } from '../../lib/ko.js';
 import { RING_FACTS } from '../../lib/ring-facts.js';
 import { QUESTIONS } from '../../lib/ring-question.js';
 import RingTool from '../components/RingTool.jsx';
 import Cover from '../components/Cover.jsx';
+import PasteAnswer from '../components/PasteAnswer.jsx';
 import AskStart from '../components/AskStart.jsx';
 import { shareLink, useToast } from '../components/Share.jsx';
 import { addRing, clearRings, forgetAsks, myAsks, saveDay, savedDay, savedRings, savedLast, savedRough, savedScale, saveLast, saveRough } from '../ring-store.js';
@@ -325,29 +327,24 @@ export default function Ring() {
       {!runs.length && askRing ? <StoreAsk key={askKept.at} id="keep-next" s={sizesOf(askKept.id)} ring={askRing} finger={askKept.finger} label={`${askRing.name} 문의 글 복사`} /> : null}
       {mine.rings.length && api.data?.rings ? <p className="r-note" dangerouslySetInnerHTML={{ __html: `${keptLine(askKept, api.data) || weekLine(s, api.data)} ${pairSource(api.data)}` }} /> : null}
       {mine.rings.length ? <div className="r-says" dangerouslySetInnerHTML={{ __html: saysBlock({ id: askKept.ring }, api.data) }} /> : null}
-      <p className="r-note">{mine.rings.length ? '호수를 누르면 반지마다 몇인지 보여요. ' : ''}이 폰에만 있어요. 오래 안 열면 브라우저가 지울 수 있으니 숫자를 따로 적어 두세요. <button type="button" className="linkish" onClick={() => { clearRings(); setPick(START_HO); setMine((m) => ({ ...m, rings: [], day: null })); dropAsks(); if (runs.length) drop(); else setTimeout(() => document.getElementById('sz-h')?.focus(), 60); }}>{mine.asks.length ? '부탁한 링크까지 모두 지우기' : '모두 지우기'}</button></p>
+      <p className="r-note">{mine.rings.length ? '호수를 누르면 반지마다 몇인지 보여요. ' : ''}이 폰에만 있어요. 오래 안 열면 브라우저가 지울 수 있으니 숫자를 따로 적어 두세요. <button type="button" className="linkish" onClick={() => { clearRings(); setPick(START_HO); setMine((m) => ({ ...m, rings: [], day: null })); dropAsks(); if (runs.length) drop(); else setTimeout(() => document.getElementById('ho-h')?.focus(), 60); }}>{mine.asks.length ? '부탁한 링크까지 모두 지우기' : '모두 지우기'}</button></p>
     </section>
   ) : null;
 
   // 이 호수면 반지마다 몇인지. 재기 전에는 첫 장면 바로 아래에서 밀어 보고, 잰 뒤에는 결과 아래에서 눈금자로 본다
   const sizes = (
     <>
-    <section className="r-sec" aria-labelledby="sz-h">
-      <h2 id="sz-h" className="sec-title" tabIndex={-1}>{measured ? `${s.ho}호 반지, 브랜드마다 숫자가 달라요.` : '같은 까르띠에인데, 러브와 트리니티는 숫자가 달라요.'}</h2>
-      {measured ? <p className="r-sub">굵은 숫자가 그 브랜드에서 부르는 사이즈예요.</p> : (
-        <>
-          <div dangerouslySetInnerHTML={{ __html: pairNums(s) }} />
-          <p className="r-sub num" data-slot="both" dangerouslySetInnerHTML={{ __html: pairLine(api.data) }} />
-        </>
-      )}
-      {measured ? <DataNote api={api} /> : null}
-      {/* 재기 전에는 싣지 않는다: 첫 화면은 재기와 사실, 바꿔 보는 호수만. 눈금자는 /ring/{호수}에 있다 */}
-      {measured ? <details className="sz-more sz-all" open><summary>눈금자와 다른 브랜드 보기</summary><div dangerouslySetInnerHTML={{ __html: sizesBlock(s, api.data) }} />
+    {measured ? <section className="r-sec" aria-labelledby="sz-h">
+      <h2 id="sz-h" className="sec-title" tabIndex={-1}>{s.ho}호 반지, 브랜드마다 숫자가 달라요.</h2>
+      <p className="r-sub">굵은 숫자가 그 브랜드에서 부르는 사이즈예요.</p>
+      <DataNote api={api} />
+      {/* 재기 전에는 싣지 않는다: 첫 화면은 재기와 붙여 넣은 답, 바꿔 보는 호수만. 눈금자는 /ring/{호수}에 있다 */}
+      <details className="sz-more sz-all" open><summary>눈금자와 다른 브랜드 보기</summary><div dangerouslySetInnerHTML={{ __html: sizesBlock(s, api.data) }} />
       <details className="sz-more r-nums"><summary>5호부터 25호까지 따로 보기</summary><ul>{HO_PAGES.map((n) => <li key={n}><a href={`/ring/${n}`}>{n}호</a></li>)}</ul></details>
-      <p className="sz-foot">공식 표끼리도 호수가 달라요. 둘레 {GAP.mm}mm를 불가리 표는 {GAP.bulgari}호, 티파니 표는 {GAP.tiffany}호로 적어요. 불가리는 손가락, 티파니는 반지 안쪽을 잰 둘레예요. 여기서는 반지 안쪽을 재니, 불가리와 까르띠에는 한 호쯤 다를 수 있어요.</p></details> : null}
-    </section>
+      <p className="sz-foot">공식 표끼리도 호수가 달라요. 둘레 {GAP.mm}mm를 불가리 표는 {GAP.bulgari}호, 티파니 표는 {GAP.tiffany}호로 적어요. 불가리는 손가락, 티파니는 반지 안쪽을 잰 둘레예요. 여기서는 반지 안쪽을 재니, 불가리와 까르띠에는 한 호쯤 다를 수 있어요.</p></details>
+    </section> : null}
     {measured ? null : <section className="r-sec" aria-labelledby="ho-h">
-      <h2 id="ho-h" className="sec-title">호수를 이미 알면, 밀어서 바꿔 보세요.</h2>
+      <h2 id="ho-h" className="sec-title" tabIndex={-1}>호수를 이미 알면, 밀어서 바꿔 보세요.</h2>
       <div className="r-pick"><label htmlFor="ho-pick" className="num"><b>{keptId ? '저장한 ' : ''}{s.ho}호라면</b> <span>안지름 {s.id}mm</span></label><input id="ho-pick" type="range" min={HO_PAGES[0]} max={HO_PAGES.at(-1)} step="1" value={pick} aria-valuetext={`${pick}호`} onChange={(e) => setPick(Number(e.target.value))} /><p className="num" aria-hidden="true"><span>{HO_PAGES[0]}호</span><span>{HO_PAGES.at(-1)}호</span></p></div>
       <div data-slot="order" dangerouslySetInnerHTML={{ __html: orderBlock(s, api.data, '', 'first') }} />
       {/* 저장한 호수는 그때 잰 안지름으로 낸 숫자다. /ring/{호수}의 대표값과 하나 다를 수 있어 여기서 편다 */}
@@ -356,6 +353,17 @@ export default function Ring() {
     </section>}
     </>
   );
+
+  // 받은 AI 답. 재기 전에는 첫 장면 바로 아래, 잰 뒤에는 결과 아래에서 잰 호수로 이어진다. ?demo=answer 주소는 이번 주 답으로 열어 둔다
+  const [answer, setAnswer] = useState({ text: '', sample: false });
+  const opened = useRef(false);
+  useEffect(() => {
+    if (opened.current || !canSample(api.data) || new URLSearchParams(window.location.search).get('demo') !== 'answer') return;
+    opened.current = true;
+    setAnswer({ text: sampleText(api.data), sample: true });
+    requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('answer')?.scrollIntoView()));
+  }, [api.data]);
+  const paste = <PasteAnswer s={s} data={api.data} value={answer} onChange={setAnswer} measured={(measured && !missed && !last.demo) || !!keptId} onMeasure={() => again()} />;
 
   // 왜 직접 재야 하나. 잰 뒤에는 맨 끝
   const talk = (
@@ -392,6 +400,8 @@ export default function Ring() {
       {missed ? <MissedResult runs={runs} data={api.data} onDemo={() => again(true)} onAgain={() => again()} onPeek={() => { setPeek(last.at); showResult(); }} /> : measured ? <Result key={last.at} runs={runs} api={api} ai={ai} onAi={setAi} onAgain={() => again()} isSaved={mine.rings.some((r) => r.at === last.at)} onSaved={() => setMine((m) => ({ ...m, rings: savedRings() }))} toast={toast} day={dayTile} onHide={() => setCover(true)} choice={choice} /> : null}
 
       {saved}
+
+      {missed || rough ? null : paste}
 
       {runs.length ? null : (
         <section className="r-sec r-ready" aria-labelledby="rd-h">
