@@ -2,7 +2,7 @@ import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
-import { BRANDS, BULGARI, HO_PAGES, MAX_MM, MIN_MM, RULER_MM, TIFFANY, cartierSpan, growBy, guessPxPerMm, idOfHo, memoText, middle, okPxPerMm, refit, rulerOf, sampleRing, scaleAt, sizesOf, tiffanySpan } from '../lib/ring.js';
+import { BRANDS, BULGARI, HO_PAGES, MAX_MM, MIN_MM, RULER_MM, TIFFANY, cartierSpan, growBy, zeroOf, guessPxPerMm, idOfHo, memoText, middle, okPxPerMm, refit, rulerOf, sampleRing, scaleAt, sizesOf, tiffanySpan } from '../lib/ring.js';
 import { wordBlock, brandNums, brandPageBlock, askedAIs, freshLine, heroLine, keptLine, missLine, orderBlock, orderNote, orderRings, priceUrl, ringSource, rowSaid, saidHead, saysBlock, shareQuatre, shareSame, shareTry, quatreBlock, quatreFixTitle, mixedLine, questionBlock, pairBlock, rulerBlock, sizesBlock, tableGaps, talkBlock, talkTitle, weekLine, wordLine } from '../lib/ring-html.js';
 import { RING_FACTS } from '../lib/ring-facts.js';
 import { readAnswer, readFix, readPair } from '../lib/ring-answers.js';
@@ -713,4 +713,14 @@ test('카드로 맞추기 전에도 갤럭시에서 서너 호씩 작게 나오�
   for (const real of [5.31, 5.46, 5.54, 5.69]) assert.ok(Math.abs(read(real, galaxy) - 11) <= 2, `${real}: ${read(real, galaxy)}호`);
   assert.equal(read(6.06, iphone), 11);
   assert.equal(guessPxPerMm(''), 6.04);
+});
+
+test('영점: 호수를 아는 내 반지로 잰 차이만큼 다음 값을 바로잡고, 두 호를 넘게 다르면 쓰지 않는다', () => {
+  const small = idOfHo(10); // 11호 반지를 한 호 작게 쟀다
+  assert.equal(sizesOf(idOfHo(14) - (idOfHo(11) - small) + zeroOf(small, 11)).ho, 14);
+  assert.equal(zeroOf(idOfHo(11), 11), 0); // 맞게 쟀으면 고치지 않는다
+  assert.equal(zeroOf(idOfHo(11) + 0.05, 11), 0); // 같은 호수 안의 차이는 재는 버릇이 아니라 호수의 폭일 수 있다
+  assert.ok(zeroOf(idOfHo(12), 11) < 0);
+  assert.equal(zeroOf(idOfHo(8), 11), null);
+  assert.equal(zeroOf(NaN, 11), null);
 });

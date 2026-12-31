@@ -77,7 +77,7 @@ function Range({ id, label, value, min, max, step, onChange, text }) {
   );
 }
 
-export default function RingTool({ children, foot = null, doneLabel = '결과 보기', onDone, onHide, busy = false, autoDemo = false, startDemo = false, intro = false, startLabel = '반지 재기', cardFirst = false, quiz = false, onFit = null, onRefit = null, fitWith = 'card' }) {
+export default function RingTool({ children, foot = null, doneLabel = '결과 보기', onDone, onHide, busy = false, autoDemo = false, startDemo = false, intro = false, startLabel = '반지 재기', cardFirst = false, quiz = false, onFit = null, onRefit = null, fitWith = 'card', zero = 0, cardAgain = false, own = null }) {
   const [scale, setScale] = useState(guessPxPerMm()); // 화면 1mm가 몇 px인지
   const [fitted, setFitted] = useState(false);
   const [mode, setMode] = useState(onFit ? fitWith : intro ? 'intro' : 'measure'); // intro | card | coin | measure
@@ -92,13 +92,14 @@ export default function RingTool({ children, foot = null, doneLabel = '결과 �
   const [draft, setDraft] = useState(null);
   const lastHo = useRef(null);
   const [take] = useState(() => Date.now()); // 이 화면에서 잰 한 번. 고쳐서 '결과 보기'를 다시 눌러도 두 번 잰 것으로 세지 않게
-  const s = sizesOf(mm);
+  const fixMm = (v) => (fitted && !demo ? clampMm(v + zero) : v); // 내 반지로 맞춘 영점. 원의 크기는 그대로 두고 읽는 값에만 더한다
+  const s = sizesOf(fixMm(mm));
 
   useEffect(() => {
     const v = savedScale();
     if (v) { setScale(v); setFitted(true); }
     else if (!window.matchMedia('(pointer: coarse)').matches) setScale(96 / 25.4); // 컴퓨터 화면의 어림값
-    if (!v && !intro && cardFirst) setMode('card');
+    if ((!v && !intro && cardFirst) || cardAgain) setMode('card');
     const q = new URLSearchParams(window.location.search);
     if (autoDemo && q.get('demo') === 'ring') { setDemo(sampleRing(Math.random, q.get('r') ?? '')); setMode('measure'); }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -153,7 +154,7 @@ export default function RingTool({ children, foot = null, doneLabel = '결과 �
     const next = clampMm(v);
     setMm(next);
     if (root.current && window.scrollY <= 40 && root.current.getBoundingClientRect().bottom <= window.innerHeight + 2) setLock(true);
-    const ho = sizesOf(next).ho;
+    const ho = sizesOf(fixMm(next)).ho;
     if (lastHo.current !== null && lastHo.current !== ho) navigator.vibrate?.(8);
     lastHo.current = ho;
   }
@@ -162,7 +163,7 @@ export default function RingTool({ children, foot = null, doneLabel = '결과 �
   const byHold = useRef(false);
   const letGo = useRef(-Infinity); // 손을 뗀 터치가 같은 자리에 새로 나온 '결과 보기'까지 누르지 않게
   useEffect(() => { if (held && byHold.current) doneBtn.current?.focus({ preventScroll: true }); byHold.current = false; }, [held]);
-  function tell(v) { const now = sizesOf(clampMm(v)); setSaid(`${now.ho}호, 안지름 ${now.id.toFixed(1)}mm`); }
+  function tell(v) { const now = sizesOf(fixMm(clampMm(v))); setSaid(`${now.ho}호, 안지름 ${now.id.toFixed(1)}mm`); }
   function release(v) {
     if (v <= FAST_MM) { change(MIN_MM); setTapped(true); setLock(false); return; } // 반지보다 작을 때 뗐다
     setTapped(false);
@@ -219,7 +220,7 @@ export default function RingTool({ children, foot = null, doneLabel = '결과 �
           <p>{mode === 'card' ? '신용카드나 교통카드를 그림처럼 세워서 올리고, 밝은 면의 양옆이 카드와 같아질 때까지 움직이세요.' : '동전을 올리고, 밝은 원이 동전 밖으로 막 보이기 직전까지 움직이세요.'}</p>
         </div>
       ) : (
-        <div className="rt-copy" ref={copy} tabIndex={-1}><Steady as="h1" longest="반지를 빛 위에 올리세요.">{asking ? '이 반지, 몇 호 같아요?' : held ? '틈이 사라졌나요?' : quiz && demo ? '이제 재서 확인해요.' : '반지를 빛 위에 올리세요.'}</Steady><Steady as="p" id="rt-how" aria-live="polite" longest={LONGEST}>{zoomed ? ZOOMED : asking ? `눈으로 먼저 맞혀 보세요. ${fitted ? '그다음에 재서 확인해요.' : '화면 크기를 안 맞춰서 조금 다르게 보일 수 있어요.'}` : held ? '아직 틈이 보이면 + 단추로, 너무 커졌으면 - 단추로 고치세요.' : tapped ? '계속 누르고 있어야 빛이 커져요. 아주 작은 반지는 + 단추로 재세요.' : '단추를 누르고 있다가, 안쪽의 어두운 틈이 사라지면 손을 떼세요.'}</Steady><p className="sr-only" role="status">{held ? said : ''}</p></div>
+        <div className="rt-copy" ref={copy} tabIndex={-1}><Steady as="h1" longest={own ? '내 반지를 빛 위에 올리세요.' : '반지를 빛 위에 올리세요.'}>{asking ? '이 반지, 몇 호 같아요?' : held ? '틈이 사라졌나요?' : quiz && demo ? '이제 재서 확인해요.' : own ? '내 반지를 빛 위에 올리세요.' : '반지를 빛 위에 올리세요.'}</Steady><Steady as="p" id="rt-how" aria-live="polite" longest={LONGEST}>{zoomed ? ZOOMED : asking ? `눈으로 먼저 맞혀 보세요. ${fitted ? '그다음에 재서 확인해요.' : '화면 크기를 안 맞춰서 조금 다르게 보일 수 있어요.'}` : held ? '아직 틈이 보이면 + 단추로, 너무 커졌으면 - 단추로 고치세요.' : tapped ? '계속 누르고 있어야 빛이 커져요. 아주 작은 반지는 + 단추로 재세요.' : '단추를 누르고 있다가, 안쪽의 어두운 틈이 사라지면 손을 떼세요.'}</Steady><p className="sr-only" role="status">{held ? said : ''}</p></div>
       )}
 
       <div className="rt-stage">
@@ -240,8 +241,8 @@ export default function RingTool({ children, foot = null, doneLabel = '결과 �
           </div>
           {zoomed ? <p className="rt-later" role="status">{ZOOMED}</p> : null}
           {tooSmall ? <p className="rt-later" role="status">화면을 너무 작게 줄여 놓아서 맞출 수 없어요. 브라우저 확대를 100%로 되돌려 주세요.</p> : null}
-          {cardFirst && !fitted ? <p className="rt-later">카드도 500원도 없으면 나중에 이 링크를 다시 여세요. 맞추지 않고 재면 몇 호씩 틀릴 수 있어요.</p> : null}
-          {cardFirst && !fitted ? null : <div className="rt-links"><button type="button" onClick={() => { setDraft(null); if (onFit) onFit(null); else setMode('measure'); }}>{fitted ? '바꾸지 않고 나가기' : '나중에 맞추기'}</button></div>}
+          {cardFirst && !fitted && !own ? <p className="rt-later">카드도 500원도 없으면 나중에 이 링크를 다시 여세요. 맞추지 않고 재면 몇 호씩 틀릴 수 있어요.</p> : null}
+          {own && !fitted ? <div className="rt-links"><button type="button" onClick={own}>그만두기</button></div> : cardFirst && !fitted ? null : <div className="rt-links"><button type="button" onClick={() => { setDraft(null); if (onFit) onFit(null); else setMode('measure'); }}>{fitted ? '바꾸지 않고 나가기' : '나중에 맞추기'}</button></div>}
         </div>
       ) : (
         <div className={`rt-ctl${asking ? ' rt-asking' : ''}`}>
@@ -255,7 +256,7 @@ export default function RingTool({ children, foot = null, doneLabel = '결과 �
           </div>
           <div className="rt-links">
             {asking ? <button type="button" onClick={() => setGuess(null)}>바로 재기</button> : <button type="button" onClick={() => openFit('card')}>{fitted ? '화면 크기 다시 맞추기' : '카드로 화면 크기 맞추기'}</button>}
-            <button type="button" onClick={() => { setDemo(demo ? null : sampleRing()); setGuess(undefined); change(MIN_MM); setHeld(false); if (demo && !fitted && cardFirst) openFit('card'); }}>{demo ? '시범 반지 치우기' : '시범 반지로 해 보기'}</button>
+            {own ? <button type="button" onClick={own}>그만두기</button> : <button type="button" onClick={() => { setDemo(demo ? null : sampleRing()); setGuess(undefined); change(MIN_MM); setHeld(false); if (demo && !fitted && cardFirst) openFit('card'); }}>{demo ? '시범 반지 치우기' : '시범 반지로 해 보기'}</button>}
           </div>
         </div>
       )}
