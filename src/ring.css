@@ -80,7 +80,7 @@ html.back .rt-intro [data-slot="hero-src"] { display: none; }
 .rt-now { display: flex; align-items: baseline; gap: 12px; }
 .rt-now b { font-size: clamp(44px, 13vw, 64px); line-height: 1; font-weight: 800; letter-spacing: -0.04em; min-width: 2.1em; }
 .rt-now span { font-size: 16px; color: var(--ink-2); }
-.rt-now.idle b { color: var(--ink-2); font-weight: 600; }
+.rt-now.idle b { width: 0; min-width: 0; margin-right: -12px; visibility: hidden; } /* 줄 높이만 남겨, 재기 시작할 때 빛의 자리가 움직이지 않게 */
 /* 누르고 있는 단추: 길게 눌러도 글자가 골라지거나 메뉴가 뜨지 않게 */
 .rt-hold { touch-action: none; }
 .rt-hold, .rt-range button { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
@@ -131,7 +131,7 @@ div.r-hide { right: var(--gutter); display: flex; justify-content: space-between
 .r-guess { margin-top: 16px; }
 .r-out:not(.r-size) .r-top:not(.r-guess) .fig { transform: translateY(8px); } /* 보석이 위의 글자에 닿지 않게 그림만 내린다. 단추 자리는 그대로 */
 .r-hide > .linkish { min-height: 44px; font-size: inherit; }
-@media (max-width: 340px) { .r-out:has(> .r-hide) { padding-top: 48px; } }
+@media (max-width: 340px) { .r-out:has(> .r-hide) { padding-top: 48px; } .r-demo { margin-top: 14px; } }
 .r-out { position: relative; max-width: 640px; margin: 0 auto; padding: 20px var(--gutter); display: flex; flex-direction: column; justify-content: center; gap: 12px; }
 #result { justify-content: flex-start; }
 .r-out:focus { outline: none; }
@@ -159,42 +159,42 @@ html:has(.rt-dark), html:has(.is-ring #result) { scroll-padding-top: 0; }
 /* AI가 답에서 이름을 말한 반지마다 주문할 숫자. 숫자끼리 줄이 맞게 왼쪽 칸 폭을 고정한다 */
 .od { list-style: none; margin: 4px 0 0; padding: 0; display: grid; row-gap: 14px; }
 .od li { display: flex; flex-wrap: wrap; gap: 0 12px; align-items: center; min-height: 50px; }
-.od b { min-width: clamp(82px, 25vw, 112px); font-size: clamp(27px, 7.6vw, 36px); line-height: 1.1; font-weight: 700; letter-spacing: -0.04em; white-space: nowrap; }
+.od b { order: 1; text-align: right; font-size: clamp(27px, 7.6vw, 36px); line-height: 1.1; font-weight: 700; letter-spacing: -0.04em; white-space: nowrap; }
 .od li > div { display: grid; flex: 1 1 0; min-width: min-content; overflow-wrap: normal; }
 .od li > div a { color: var(--ink); font-size: 16px; font-weight: 600; line-height: 1.3; padding: 4px 0 1px; }
 .od li > div a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .od li > div span a { display: inline; white-space: nowrap; padding: 6px 0; font-size: 14px; font-weight: 400; color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line); }
 .od li > div span { font-size: 14px; line-height: 1.3; color: var(--ink-2); }
-.od li > a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; white-space: nowrap; }
+.od li > a { order: 2; display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; white-space: nowrap; }
 /* 잰 결과: 살 반지를 하나 고르면 아래 단추가 그 반지로 움직인다 */
 .od-h { margin-top: 8px; font-size: 16px; font-weight: 600; white-space: nowrap; }
 .r-out .od-src { margin-top: 0; }
-.od-pick > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: center; }
-/* 글자를 키워 이름이 들어갈 자리가 없으면 이름만 다음 줄로 내린다 */
-.od-pick label { display: flex; flex-wrap: wrap; gap: 0 10px; align-items: center; min-height: 44px; cursor: pointer; }
+.od-pick { display: grid; }
+/* 이름이 먼저, 주문할 숫자는 오른쪽 끝에 맞춘다. 고른 줄만 회색 바탕. 글자를 키워 자리가 없으면 숫자를 다음 줄로 내린다 */
+.od-pick label { display: flex; flex-wrap: wrap; gap: 0 12px; align-items: center; min-height: 48px; margin: 0 -12px; padding: 1px 12px; border-radius: 12px; cursor: pointer; }
+.od-pick label.on { background: var(--tile); }
 .od-pick input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--accent); }
-.od-pick b { min-width: clamp(88px, 21vw, 104px); font-size: clamp(24px, 6.7vw, 33px); line-height: 1.1; font-weight: 700; letter-spacing: -0.04em; white-space: nowrap; }
-.od-pick label > span { flex: 1 1 0; min-width: min-content; overflow-wrap: normal; font-size: 16px; font-weight: 600; line-height: 1.25; }
-.od-pick small { display: block; font-size: 13px; font-weight: 400; color: var(--ink-2); }
-.od .od-two, .od-pick .od-two { font-size: 21px; line-height: 22px; letter-spacing: -0.03em; }
+.od-name { flex: 1 1 0; min-width: min-content; overflow-wrap: normal; font-size: 17px; font-weight: 600; line-height: 1.25; }
+.od-name small, .od-num small { display: block; font-size: 13px; line-height: 24px; font-weight: 400; color: var(--ink-2); white-space: nowrap; }
+.od-name a { display: inline-block; padding-right: 6px; color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line); }
+.od-num { margin-left: auto; text-align: right; }
+.od-num small { line-height: 16px; }
+.od-num b { display: block; font-size: clamp(26px, 7.4vw, 34px); line-height: 1; font-weight: 700; letter-spacing: -0.04em; white-space: nowrap; }
+.od .od-two, .od-num .od-two { font-size: 21px; line-height: 23px; letter-spacing: -0.03em; }
 .od-two span { display: block; }
 .od-two i { font-style: normal; font-size: 13px; line-height: 1; font-weight: 500; letter-spacing: -0.02em; color: var(--ink-2); }
 .r-out .od-ai { margin: 26px 0 0; } /* 360×740에서 반쯤 걸쳐 잘린 것처럼 보이지 않게 */
 .od-note span { display: inline-block; }
 .od-note { text-wrap: pretty; margin-top: -8px; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
-.od-said { display: grid; grid-template-columns: repeat(2, minmax(35px, max-content)); font-size: 14px; color: var(--ink-2); white-space: nowrap; text-align: right; }
-.od-cols { display: flex; justify-content: space-between; align-items: end; font-size: 13px; line-height: 20px; color: var(--ink-2); }
-.od-cols > .od-n { padding-left: 33px; }
-@media (max-width: 345px) { .od-cols > .od-n { padding-left: 0; } }
 .r-from { display: block; margin-top: 8px; font-size: 13px; line-height: 1.5; color: var(--ink-2); font-weight: 400; }
 .r-from a, .r-sub .r-from a, .r-fresh .r-from a, .r-asked a, .r-sub .r-asked a { color: inherit; font-size: inherit; text-decoration: underline; text-underline-offset: 3px; }
+/* 답 한 편이 반지 하나. 센 수를 글 말고 눈으로도 */
+.ty { display: flex; flex-wrap: wrap; gap: 6px; max-width: 560px; margin: 20px 0 0; }
+.ty i { width: 15px; height: 15px; border: 2px solid var(--field); border-radius: 50%; }
+.ty i.on { border-color: var(--accent); background: var(--accent); }
+.ty-n { display: block; text-align: left; margin-top: 10px; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
 .r-h3 { margin: 40px auto 0; max-width: 560px; font-size: 21px; font-weight: 700; letter-spacing: -0.02em; }
-.od-cols i { font-style: normal; font-size: 13px; }
-.od-cols > .od-n + span { margin-left: auto; padding-right: 10px; }
-.od-said > * + * { padding-left: 6px; }
-.od-said a { line-height: 44px; color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line); }
-@media (max-width: 350px) { .od-pick b { min-width: 70px; font-size: 21px; } .od-pick .od-two i { font-size: 12px; } .od-pick label { column-gap: 8px; } }
-@media (max-height: 700px) { .r-out { gap: 6px; padding-block: 12px; } .r-out:not(.r-size) .r-top > :last-child { max-width: 104px; } .r-out:not(.r-size) .fig span { font-size: 12px; } .r-out:not(.r-size) .r-ho { font-size: 72px; } .od-pick label { min-height: 44px; } }
+@media (max-height: 700px) { .r-out { gap: 6px; padding-block: 12px; } .r-out:not(.r-size) .r-top > :last-child { max-width: 104px; } .r-out:not(.r-size) .fig span { font-size: 12px; } .r-out:not(.r-size) .r-ho { font-size: 72px; } .od-pick label { min-height: 46px; padding-block: 0; } }
 .od-fix { font-size: 15px; line-height: 1.45; min-height: 2.9em; text-wrap: pretty; }
 .od-fix a { color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 .od-head { margin: 18px auto 4px; max-width: 560px; font-size: 15px; color: var(--ink-2); }
@@ -314,11 +314,11 @@ html:has(.rt-dark), html:has(.is-ring #result) { scroll-padding-top: 0; }
 .sz-rest { margin-top: 36px; }
 .sz-rest p { margin-top: 4px; font-size: 15px; color: var(--ink-2); }
 .sz-rest ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; }
-.sz-rest li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 14px; align-items: baseline; font-size: 15px; }
-.sz-rest li > a { padding: 11px 0; }
+.sz-rest li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 14px; align-items: center; padding: 6px 0; font-size: 15px; }
+.sz-rest li > a { padding: 4px 0; }
+.sz-rest li > a:last-child { grid-area: 1 / 2 / 3 / 3; padding: 11px 0; }
 .sz-rest li > span { color: var(--ink); font-weight: 600; }
 .sz-rest li > a:nth-child(2) { color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line); }
-@media (max-width: 350px) { .sz-rest li { font-size: 14px; gap: 8px; } }
 .sz-foot { margin-top: 18px; font-size: 13px; line-height: 1.55; color: var(--ink-2); }
 .sz-foot a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 
@@ -438,3 +438,14 @@ dialog[open] { position: fixed; z-index: 100; }
 .cover button { position: absolute; right: 16px; top: 18px; min-height: 44px; padding: 0 12px; border: 0; background: none; color: #1d1d1f; font-weight: 600; }
 #ask > .r-note { margin-top: 18px; text-align: center; }
 #ask > .r-note :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; margin: 0 7px; padding: 0; }
+
+/* 폰: 첫 장면 아래는 모두 왼쪽에 맞춘다. 구역마다 가운데와 왼쪽이 섞이면 읽는 자리가 매번 바뀐다 */
+@media (max-width: 759px) {
+  .is-ring :is(.r-sec, .r-tile) :is(.sec-title, .r-sub, .pr-for, .pr-more, .tk-main, .tk-lines), .is-ring :is(.r-sec, .r-tile) > .r-note, .r-talk, .r-remind .r-note, #ask > .r-note, .ask-made { text-align: left; }
+  .r-sec .pr { justify-content: start; }
+  .is-ring :is(.r-sec, .r-tile) .btns { justify-content: flex-start; }
+  .r-solo { align-items: stretch; }
+  .r-solo .btns { padding: 0 24px; }
+  .r-solo > :not(img) { max-width: none; }
+  .rt-intro .btns .btn { min-width: 208px; min-height: 52px; }
+}

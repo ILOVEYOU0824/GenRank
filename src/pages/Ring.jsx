@@ -137,14 +137,14 @@ function Result({ runs, api, ai, onAi, onAgain, isSaved, onSaved, toast, day, on
         {!demo && runs.length > 1 && spread > 0.4 ? <p className="r-warn">잴 때마다 {spread.toFixed(1)}mm 차이가 났어요. 반지 바로 위에서 내려다보고 한 번 더 재세요.</p> : null}
         <h3 id="od-h" className="od-h">살 반지를 고르세요.</h3>
         <DataNote api={api} />
-        <p className="od-note">{ai && !by ? `${ai} 답에는 사이즈표를 확인한 반지가 없어서 모든 AI로 보여 드려요. ` : ''}{demo ? '진짜 반지라면 이 숫자로 주문해요.' : 'AI 답에 많이 나온 순서, 숫자는 브랜드 공식 안내예요.'} <span>{sideLine(s, ring) || '한 호쯤 다를 수 있어요.'}</span></p>
+        <p className="od-note">{ai && !by ? `${ai} 답에는 사이즈표를 확인한 반지가 없어서 모든 AI로 보여 드려요. ` : ''}{demo ? `진짜 반지라면 이 숫자로 주문해요. ${saidHead(data, by)}예요.` : <>{saidHead(data, by)}, 숫자는 공식 안내예요. <span>{sideLine(s, ring) || '한 호쯤 다를 수 있어요.'}</span></>}</p>
         <div className="od-pick" role="radiogroup" aria-labelledby="od-h">
-          <p className="od-cols num" dangerouslySetInnerHTML={{ __html: saidHead(data, by) }} />
           {rings.map((r) => (
-            <div key={r.id}>
-              <label><input type="radio" name="ring" checked={r === ring} onChange={() => setPick(r.id)} /><b className={r.num.includes(', ') ? 'num od-two' : 'num'} dangerouslySetInnerHTML={{ __html: numHtml(r) }} /><span>{r.name}{rowNote(r) ? <small className="num">{rowNote(r)}</small> : null}</span></label>
-              <span className="od-said num" dangerouslySetInnerHTML={{ __html: saidCells(r, data, by) }} />
-            </div>
+            <label key={r.id} className={r === ring ? 'on' : undefined}>
+              <input type="radio" name="ring" checked={r === ring} onChange={() => setPick(r.id)} aria-label={`${r.name}, ${r.num}${rowNote(r) ? `, ${rowNote(r)}` : ''}`} />
+              <span className="od-name">{r.name}<small className="num" dangerouslySetInnerHTML={{ __html: saidCells(r, data, by) }} /></span>
+              <span className="od-num"><b className={r.num.includes(', ') ? 'num od-two' : 'num'} dangerouslySetInnerHTML={{ __html: numHtml(r) }} />{rowNote(r) ? <small className="num">{rowNote(r)}</small> : null}</span>
+            </label>
           ))}
         </div>
         <p className="od-fix" aria-live="polite" dangerouslySetInnerHTML={{ __html: resizeLine(ring) }} />

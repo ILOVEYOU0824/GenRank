@@ -565,6 +565,8 @@ test('첫 화면의 이번 주 한 줄과 저장한 반지: 조사와 링크, �
   assert.ok(!quatreBlock(null, true).split('<details')[0].includes('Gemini')); // AI끼리 견준 수는 접어 둔다
   assert.equal(quatreBlock(null, true).split('<details')[0].split(`${RING_FACTS.rings.quatre}편`).length, 2); // 첫 화면에서 센 수는 한 번만
   assert.ok(/묻지는 않았어요/.test(quatreBlock(null, true)));
+  const dots = quatreBlock(null, true); // 그린 반지의 수가 글로 적은 수와 같다
+  assert.deepEqual([dots.split('<i class="on"></i>').length - 1, dots.split('<i></i>').length - 1], [RING_FACTS.pair.fix, RING_FACTS.rings.quatre - RING_FACTS.pair.fix]);
   for (const h of [missLine(null)]) assert.ok(h.includes(`${RING_FACTS.pair.answers}편 중 ${RING_FACTS.rings.quatre}편`), h); // 데이터를 못 받아도 적어 둔 기록으로 말한다
   assert.ok(/묻지는 않았어요/.test(missLine(null)) && (missLine(null).match(/genrank\.com\/ko-kr\/q\//g) ?? []).length === 2);
   assert.ok(keptLine({ ring: 'quatre' }, d).startsWith('저장한 부쉐론 콰트로는 이번 주 답 12편 중 0편이 말했어요(지난주는 12편 중 0편). <b>콰트로는 구매 후'));
