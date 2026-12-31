@@ -2,7 +2,7 @@ import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
-import { BRANDS, BULGARI, HO_PAGES, MAX_MM, MIN_MM, RULER_MM, TIFFANY, cartierSpan, growBy, idOfHo, memoText, middle, okPxPerMm, refit, rulerOf, sampleRing, scaleAt, sizesOf, tiffanySpan } from '../lib/ring.js';
+import { BRANDS, BULGARI, HO_PAGES, MAX_MM, MIN_MM, RULER_MM, TIFFANY, cartierSpan, growBy, guessPxPerMm, idOfHo, memoText, middle, okPxPerMm, refit, rulerOf, sampleRing, scaleAt, sizesOf, tiffanySpan } from '../lib/ring.js';
 import { wordBlock, brandNums, brandPageBlock, askedAIs, freshLine, heroLine, keptLine, missLine, orderBlock, orderNote, orderRings, priceUrl, ringSource, rowSaid, saidHead, saysBlock, shareQuatre, shareSame, shareTry, quatreBlock, quatreFixTitle, mixedLine, pairLine, questionBlock, pairBlock, rulerBlock, sizesBlock, tableGaps, talkBlock, talkTitle, weekLine, wordLine } from '../lib/ring-html.js';
 import { RING_FACTS } from '../lib/ring-facts.js';
 import { readAnswer, readFix, readPair } from '../lib/ring-answers.js';
@@ -703,4 +703,12 @@ test('첫 화면의 반지 줄: 질문마다 센 수를 되풀이하지 않고, 
   const rows = (h) => h.match(/<ol class="od">.*?<\/ol>/s)[0];
   assert.ok(!rows(home).includes('genrank.com/ko-kr/q/') && rows(full).includes('genrank.com/ko-kr/q/'));
   assert.ok(PAIR_QUESTIONS.every((q) => home.includes(`/ko-kr/q/${q.slug}`)));
+});
+
+test('카드로 맞추기 전에도 갤럭시에서 서너 호씩 작게 나오지 않는다', () => {
+  const galaxy = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36', iphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)';
+  const read = (real, ua) => sizesOf((idOfHo(11) * real) / guessPxPerMm(ua)).ho; // 11호 반지의 틈이 사라진 픽셀을 어림값으로 읽는다
+  for (const real of [5.31, 5.46, 5.54, 5.69]) assert.ok(Math.abs(read(real, galaxy) - 11) <= 2, `${real}: ${read(real, galaxy)}호`);
+  assert.equal(read(6.06, iphone), 11);
+  assert.equal(guessPxPerMm(''), 6.04);
 });
