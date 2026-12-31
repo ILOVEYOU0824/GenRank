@@ -420,7 +420,7 @@ export default function Ring() {
           <h2 id="rd-h" className="sec-title">상대가 반지를 빼기 전에.</h2>
           <ul>
             <li><div><b>화면 크기</b><span>{tuned ? '맞춰 뒀어요. 바로 재면 돼요.' : '신용카드로 한 번 맞춰 두면, 잰 뒤 주문할 숫자까지 바로 나와요.'}</span></div><button type="button" className="btn ghost" onClick={() => openFix()}>{tuned ? '다시 맞추기' : '카드로 맞추기'}</button></li>
-            <li><div><b>내 반지</b><span>{zero ? `잰 값을 ${Math.abs(zero).toFixed(1)}mm ${zero > 0 ? '크게' : '작게'} 바로잡고 있어요.` : '호수를 아는 내 반지를 먼저 재면, 다르게 나온 만큼 다음부터 바로잡아요.'}</span></div><button type="button" className="btn ghost" onClick={openZero}>{zero ? '다시 맞추기' : '내 반지로 맞추기'}</button></li>
+            <li><div><b>내 반지</b><span>{zero ? `잰 값을 ${Math.abs(zero).toFixed(1)}mm ${zero > 0 ? '크게' : '작게'} 바로잡고 있어요.` : '호수를 아는 반지를 재 두면, 다르게 나온 만큼 바로잡아요.'}</span></div><button type="button" className="btn ghost" onClick={openZero}>{zero ? '다시 재기' : '내 반지 재기'}</button></li>
             <li><div><b>누가 오면</b><span>가리기를 누르면 장보기 메모로 바뀌어요. 완료를 누르면 돌아와요.</span></div><button type="button" className="btn ghost" onClick={() => setCover(true)}>메모 보기</button></li>
             <li><div><b>기념일</b><span>적어 두면, 다음에 열 때 남은 날부터 보여요.</span></div><button type="button" className="btn ghost" aria-expanded={dating} onClick={openDay}>{mine.day ? '기념일 바꾸기' : '기념일 적기'}</button></li>
           </ul>
